@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الانضباط"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e7e4df"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<title>الانضباط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, personal, a paper planner that ticks itself
+   IDEA: the printed discipline sheet, now in the hand
+   PICTURE: today's card — prayers and habits as big tappable marks
+   COLOUR/TYPE: stone ground, white sheets, black ink, one brick accent; Reem Kufi + Cairo
+   LAYOUT: one column for the phone, sticky tabs, nothing beside it */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--card:light-dark(#fff,#221f1c);--ink:light-dark(#151312,#efebe6);--mute:light-dark(#6d6862,#a39d95);--line:light-dark(#d8d3cc,#3a3530);--acc:#c8371e;--accs:light-dark(#f7e3de,#3d211b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 14px calc(60px + env(safe-area-inset-bottom))}
+h1,h2,.k{font-family:"Reem Kufi",Cairo,sans-serif;font-weight:700}
+h1{font-size:32px;line-height:1.05;margin:0}
+h2{font-size:19px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-family:Cairo;font-size:13px;color:var(--mute);font-weight:400}
+.top{padding:18px 0 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.top .sub{color:var(--mute);font-size:14px}
+.badge{background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 12px;text-align:center;line-height:1.2;flex:none}
+.badge b{font-family:"Reem Kufi";font-size:20px;display:block}.badge span{font-size:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px 0}
+nav button{flex:1;min-height:44px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:12px;font:600 15px Cairo}
+nav button.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 0 var(--line)}
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.dnav .mid{flex:1;text-align:center}.dnav .mid b{font-family:"Reem Kufi";font-size:22px;display:block;line-height:1.1}.dnav .mid span{font-size:14px;color:var(--mute)}
+.today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
+.carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
+.carry b{display:block;font-size:13px;color:var(--acc)}
+.pr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pr button,.chk{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:14px;min-height:56px;font:600 14px Cairo;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pr button.on,.chk.on{background:var(--ink);color:var(--bg)}
+.pr button i{font-style:normal;font-size:18px;line-height:1}
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.hl li:last-child{border:0}
+.box{width:30px;height:30px;border:2px solid var(--ink);border-radius:8px;flex:none;display:grid;place-items:center;background:transparent;color:var(--bg);font-size:18px;padding:0}
+.box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hl .t{flex:1}.hl .t b{display:block;font-weight:600}.hl .t small{color:var(--mute);font-size:13px}
+.qp{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute);margin-top:4px}
+input,textarea{font:16px Cairo;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:6px 2px;width:100%;border-radius:0}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.qp input{width:64px;text-align:center}
+textarea{resize:vertical;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:8px}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Cairo}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:10px;align-items:center}
+.idea{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.idea span{flex:1;overflow-wrap:anywhere}.idea small{color:var(--mute);font-size:12px}
+.add{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:700 15px Cairo;flex:none}
+.x{border:0;background:none;color:var(--mute);font-size:20px;min-width:36px;min-height:36px}
+.en{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.en button{min-height:44px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:700 16px Cairo}
+.en button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tmr{background:var(--ink);color:var(--bg)}
+.tmr h2 small{color:inherit;opacity:.7}.tmr textarea{color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.big{font-family:"Reem Kufi";font-size:clamp(44px,14vw,64px);line-height:1;color:var(--acc)}
+.grid{overflow-x:auto;margin:0 -16px;padding:0 16px}
+.grid table{border-collapse:collapse;font-size:12px}
+.grid th,.grid td{border:1px solid var(--line);text-align:center;padding:0}
+.grid th{height:26px;min-width:30px;font-weight:600}.grid th.fri,.grid td.fri{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.grid td.c{width:30px;height:34px;cursor:pointer;font-size:15px}
+.grid td.c.on{color:var(--acc);font-weight:700}
+.grid td.c.part{color:var(--mute)}
+.grid .hn{position:sticky;right:0;background:var(--card);text-align:right;padding:0 8px;white-space:nowrap;font-weight:600;min-width:110px;z-index:1}
+.grid td.pc{font-weight:700;min-width:44px}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--acc)}
+.st{display:flex;justify-content:space-between;font-size:15px;padding:6px 0}
+.st b{white-space:nowrap}
+.pp{border-bottom:1px dashed var(--line);padding:10px 0}.pp:last-child{border:0}
+.pp .row b{flex:1}
+.sort{display:flex;gap:4px}.sort button{min-height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 13px Cairo}
+.sort button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+.save{position:fixed;bottom:12px;inset-inline-start:12px;background:var(--ink);color:var(--bg);border-radius:20px;padding:6px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.save.show{opacity:.9}
+button{cursor:pointer}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.save{transition:none}}
+</style></head><body>
+<div id="app"></div><div class="save" id="sv"></div>
+<script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
+<script id="code">{
+const START='2026-12-01',END='2027-02-28';
+const PR=['الفجر','الظهر','العصر','المغرب','العشاء'];
+const HB=[['paper','الورقة / الرسالة','40 دقيقة'],['quran','قرآن صفحتين',''],['sleep','النوم قبل 11:30',''],['phone','بلا هاتف أول 30 د',''],['side','المشروع الجانبي','30 دقيقة · اختياري']];
+const PAPERS=[['P1','الورقة 1'],['JSCCA','الورقة 2'],['P3','الورقة 3'],['TH','الرسالة']];
+const SIDES=['BKT Tutor','Troubleshooting Lab','NetDevOps Portal','كتاب هندسة النفس'];
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DL=['ح','ن','ث','ر','خ','ج','س'];
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+let S;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S={days:{},ideas:[],papers:{},side:'',weeks:{},ts:0}}
+try{const L=JSON.parse(localStorage.getItem('dsys')||'null');if(L&&L.ts>S.ts)S=L}catch(e){}
+let view='day',cur=iso(new Date()),art=null,timer=null;
+const D=k=>S.days[k]||(S.days[k]={p:[0,0,0,0,0],h:{},top:[{t:'',d:0},{t:'',d:0},{t:'',d:0}]});
+const peek=k=>S.days[k];
+const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(Boolean).length/5;return d.h[h]?1:0};
+const TR=[['pray','الصلوات الخمس'],...HB.map(h=>[h[0],h[1]])];
+function weekOf(k){const d=parse(k);const back=(d.getDay()+1)%7;const s=add(k,-back);return [s,add(s,6)]}
+function pct(keys,h){if(!keys.length)return 0;let t=0;keys.forEach(k=>t+=habitDone(k,h));return Math.round(100*t/keys.length)}
+function range(a,b){const r=[];for(let k=a;k<=b;k=add(k,1))r.push(k);return r}
+const todayK=()=>iso(new Date());
+function save(){S.ts=Date.now();try{localStorage.setItem('dsys',JSON.stringify(S))}catch(e){}
+ flash('✓ انحفظ')}
+function flash(t){const e=document.getElementById('sv');e.textContent=t;e.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>e.classList.remove('show'),1500)}
+async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){clearTimeout(timer);timer=setTimeout(publish,2500);return}const json=JSON.stringify(S).replace(/</g,'\\u003c');
+ const doc='<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head>'+document.head.innerHTML+'</head><body>\n<div id="app"></div><div class="save" id="sv"></div>\n<script type="application/json" id="state">'+json+'<\/script>\n<script id="code">'+document.getElementById('code').textContent+'<\/script>\n</body></html>';
+ try{await art.publish(doc)}catch(e){flash('محفوظ على هذا الجهاز فقط')}}
+
+function head(){const t=todayK();const n=diff(START,t)+1,left=diff(t,END);
+ const b=n<1?`<b>${-n+1}</b><span>يوم للبداية</span>`:n>90?`<b>✓</b><span>خلصت الـ90</span>`:`<b>${n}/90</b><span>باقي ${left} يوم</span>`;
+ return `<div class="top"><div><h1>نظام الانضباط</h1><div class="sub">بالتكرار أتغيّر، بهدوء ✿</div></div><div class="badge">${b}</div></div>
+ <nav>${[['day','اليوم'],['month','الشهر'],['week','الأسبوع'],['proj','مشاريعي']].map(([v,l])=>`<button data-v="${v}" class="${view===v?'on':''}">${l}</button>`).join('')}</nav>`}
+function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
+ const carry=prev&&prev.next?`<div class="card carry"><b>خطوتج الأولى اليوم (كتبتيها البارحة)</b>${esc(prev.next)}</div>`:'';
+ return `<div class="card"><div class="dnav"><button data-nav="1" aria-label="اليوم السابق">›</button><div class="mid"><b>${DN[dt.getDay()]}</b><span>${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</span>${cur!==todayK()?'<br><button class="today" data-nav="0">رجوع لليوم</button>':''}</div><button data-nav="-1" aria-label="اليوم التالي">‹</button></div></div>
+ ${carry}
+ <div class="card"><h2>الصلوات <small>${d.p.filter(Boolean).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pr="${i}" class="${d.p[i]?'on':''}"><i>${d.p[i]?'✓':'○'}</i>${p}</button>`).join('')}</div></div>
+ <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${d.h[k]?'on':''}" data-h="${k}" aria-label="${t}">${d.h[k]?'✓':''}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
+ <div class="card"><h2>مهمة الورقة اليوم</h2><div class="chips">${PAPERS.map(([k,l])=>`<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}</button>`).join('')}</div>
+ <label class="f">المهمة</label><input data-f="task" value="${esc(d.task)}"><label class="f">وين وصلت</label><input data-f="reach" value="${esc(d.reach)}"></div>
+ <div class="card"><h2>أهم 3 أشياء اليوم</h2><ul class="hl">${d.top.map((x,i)=>`<li><button class="box ${x.d?'on':''}" data-top="${i}" aria-label="تم">${x.d?'✓':''}</button><div class="t"><input data-tt="${i}" value="${esc(x.t)}" placeholder="${i+1}"></div></li>`).join('')}</ul></div>
+ ${ideasCard(false)}
+ <div class="card"><h2>طاقتي اليوم</h2><div class="en">${[1,2,3,4,5].map(n=>`<button data-en="${n}" class="${d.energy===n?'on':''}">${n}</button>`).join('')}</div>
+ <label class="f">ملاحظات</label><textarea data-f="notes">${esc(d.notes)}</textarea></div>
+ <div class="card tmr"><h2>أول خطوة باجر <small>اكتبيها قبل النوم</small></h2><textarea data-f="next" placeholder="مثلاً: أفتح Paper 1 وأعدّل جدول 3">${esc(d.next)}</textarea></div>`}
+function ideasCard(sort){const list=S.ideas.map((x,i)=>({...x,i})).filter(x=>sort?!x.s||x.s!=='del':x.s!=='del');
+ return `<div class="card"><h2>موقف الأفكار <small>${sort?'افرزيها':'فكرة جديدة؟ اكتبيها وارجعي لشغلج'}</small></h2>
+ <div class="row"><input id="ni" placeholder="فكرة…"><button class="add" data-addidea>أضيفي</button></div>
+ ${list.map(x=>`<div class="idea"><span>${esc(x.t)} <small>${esc(x.date||'')}</small></span>${sort?`<div class="sort">${[['do','تنفّذ'],['wait','تنتظر'],['del','تنشطب']].map(([s,l])=>`<button data-sort="${x.i}:${s}" class="${x.s===s?'on':''}">${l}</button>`).join('')}</div>`:`<button class="x" data-rm="${x.i}" aria-label="حذف">×</button>`}</div>`).join('')||'<p class="note">ماكو أفكار مركونة</p>'}</div>`}
+function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=new Date(y,m+1,0).getDate();
+ const ks=range(iso(new Date(y,m,1)),iso(new Date(y,m,n)));const past=ks.filter(k=>k<=todayK());
+ const all=Math.round(TR.filter(h=>h[0]!=='side').reduce((a,h)=>a+pct(past,h[0]),0)/5);
+ return `<div class="card"><div class="dnav"><button data-mn="-1" aria-label="الشهر السابق">›</button><div class="mid"><b>${MN[m]} ${y}</b><span>اضغطي على أي خانة حتى تأشرينها</span></div><button data-mn="1" aria-label="الشهر التالي">‹</button></div></div>
+ <div class="card"><h2>الالتزام الكلي <small>هدفي 70% مو 100%</small></h2><div class="big">${past.length?all+'%':'—'}</div><div class="meter"><i style="width:${all}%"></i></div></div>
+ <div class="card"><div class="grid"><table><tr><th class="hn">العادة</th>${ks.map(k=>{const d=parse(k);return `<th class="${d.getDay()===5?'fri':''}">${d.getDate()}<br>${DL[d.getDay()]}</th>`}).join('')}<th>%</th></tr>
+ ${TR.map(([h,l])=>`<tr><td class="hn">${l}</td>${ks.map(k=>{const v=habitDone(k,h),f=parse(k).getDay()===5?' fri':'';return `<td class="c${f}${v===1?' on':v>0?' part':''}" data-cell="${k}|${h}">${v===1?'✓':v>0?Math.round(v*5):''}</td>`}).join('')}<td class="pc">${past.length?pct(past,h)+'%':''}</td></tr>`).join('')}</table></div>
+ <p class="note">الصلوات: الرقم = كم صلاة · الأيام الرمادية جمعة</p></div>`}
+function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const w=S.weeks[s]||(S.weeks[s]={});
+ const ds=ks.map(k=>peek(k)).filter(Boolean);const prog=ds.filter(d=>d.task||d.reach);
+ return `<div class="card"><div class="dnav"><button data-wk="-7" aria-label="الأسبوع السابق">›</button><div class="mid"><b>مراجعة الأسبوع</b><span dir="ltr">${parse(s).getDate()}/${parse(s).getMonth()+1} – ${parse(e).getDate()}/${parse(e).getMonth()+1}</span></div><button data-wk="7" aria-label="الأسبوع التالي">‹</button></div></div>
+ <div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
+ <div class="card"><h2>شنو تقدّم بالأوراق؟</h2>${prog.length?ks.filter(k=>peek(k)&&(peek(k).task||peek(k).reach)).map(k=>{const d=peek(k);return `<div class="pp"><small>${DN[parse(k).getDay()]} · ${esc(d.pp||'')}</small><div>${esc(d.task)}${d.reach?' ← '+esc(d.reach):''}</div></div>`}).join(''):'<p class="note">ماكو مهام مسجّلة هذا الأسبوع</p>'}</div>
+ ${ideasCard(true)}
+ <div class="card"><label class="f">شنو نجح؟</label><textarea data-w="wins">${esc(w.wins)}</textarea><label class="f">شنو عرقلني؟</label><textarea data-w="block">${esc(w.block)}</textarea><label class="f">أهم 3 أهداف للأسبوع الجاي</label><textarea data-w="goals">${esc(w.goals)}</textarea><label class="f">شي واحد راح أبسّطه</label><input data-w="simp" value="${esc(w.simp)}"></div>`}
+function projView(){return `<div class="card"><h2>الأولوية: النشر <small>قبل نهاية شباط</small></h2>${PAPERS.map(([k,l])=>{const p=S.papers[k]||{};return `<div class="pp"><div class="row"><button class="box ${p.done?'on':''}" data-pd="${k}" aria-label="منجز">${p.done?'✓':''}</button><b>${l}</b></div><label class="f">الخطوة الجاية</label><input data-pn="${k}" value="${esc(p.next)}"></div>`}).join('')}</div>
+ <div class="card"><h2>مشروع جانبي واحد فعّال <small>واحد بس</small></h2><div class="chips">${SIDES.map(x=>`<button data-side="${esc(x)}" class="${S.side===x?'on':''}">${x}</button>`).join('')}</div><p class="note">نصيحتي: خليه فاضي لحد ما يوصل كتاب القبول</p></div>
+ <div class="card"><h2>نسخة احتياطية <small>بياناتج محفوظة بهذا التلفون بس</small></h2><div class="row"><button class="add" data-exp>انسخي النسخة</button><button class="add" data-imp>استرجعي</button></div><textarea id="bk" placeholder="الصقي النسخة هنا ثم اضغطي استرجعي" style="margin-top:10px"></textarea></div>
+ <div class="card"><h2>منجز</h2><div class="st"><span>Helpdesk Ticket System</span><b>✓</b></div>${PAPERS.filter(([k])=>S.papers[k]?.done).map(([k,l])=>`<div class="st"><span>${l}</span><b>✓</b></div>`).join('')}</div>`}
+const app=document.getElementById('app');
+function render(){const y=scrollY;app.innerHTML=head()+({day:dayView,month:monthView,week:weekView,proj:projView})[view]();scrollTo(0,y)}
+app.addEventListener('click',e=>{const b=e.target.closest('button,td.c');if(!b)return;const a=b.dataset,d=()=>D(cur);
+ if(a.v){view=a.v;render();scrollTo(0,0);return}
+ if(a.nav!==undefined){cur=a.nav==='0'?todayK():add(cur,a.nav==='1'?-1:1);render();return}
+ if(a.mn){const t=parse(cur);cur=iso(new Date(t.getFullYear(),t.getMonth()+Number(a.mn),1));render();return}
+ if(a.wk){cur=add(cur,Number(a.wk));render();return}
+ if(a.pr){const x=d();x.p[a.pr]=x.p[a.pr]?0:1}
+ else if(a.h){const x=d();x.h[a.h]=!x.h[a.h]}
+ else if(a.pp){const x=d();x.pp=x.pp===a.pp?'':a.pp}
+ else if(a.top){const x=d();x.top[a.top].d=x.top[a.top].d?0:1}
+ else if(a.en){const x=d();x.energy=x.energy==+a.en?0:+a.en}
+ else if(a.addidea!==undefined){const i=document.getElementById('ni');const t=i.value.trim();if(!t)return;S.ideas.unshift({t,date:cur.slice(5).split('-').reverse().join('/'),s:''})}
+ else if(a.rm){S.ideas.splice(+a.rm,1)}
+ else if(a.sort){const[i,s]=a.sort.split(':');S.ideas[i].s=S.ideas[i].s===s?'':s}
+ else if(a.exp!==undefined){const t=JSON.stringify(S);document.getElementById('bk').value=t;navigator.clipboard?.writeText(t).then(()=>flash('✓ انتسخت، الصقيها بالملاحظات'),()=>flash('انسخيها من المربع'));return}
+ else if(a.imp!==undefined){try{const n=JSON.parse(document.getElementById('bk').value);if(!n.days)throw 0;S=n;flash('✓ رجعت البيانات')}catch(err){flash('النسخة مو صحيحة');return}}
+ else if(a.pd){const p=S.papers[a.pd]||(S.papers[a.pd]={});p.done=!p.done}
+ else if(a.side){S.side=S.side===a.side?'':a.side}
+ else if(a.cell){const[k,h]=a.cell.split('|'),x=D(k);if(h==='pray'){const all=x.p.every(Boolean);x.p=x.p.map(()=>all?0:1)}else x.h[h]=!x.h[h]}
+ else return;
+ save();render()});
+app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
+ if(a.f){D(cur)[a.f]=t.value}else if(a.tt!==undefined){D(cur).top[a.tt].t=t.value}
+ else if(a.w){const[s]=weekOf(cur);(S.weeks[s]||(S.weeks[s]={}))[a.w]=t.value}
+ else if(a.pn){(S.papers[a.pn]||(S.papers[a.pn]={})).next=t.value}else return;save()});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni'){e.preventDefault();app.querySelector('[data-addidea]').click()}});
+render();
+}</script>
+</body></html>
