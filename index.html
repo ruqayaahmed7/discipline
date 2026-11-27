@@ -38,6 +38,13 @@ nav button.on{background:var(--ink);color:var(--bg)}nav button.gear{flex:0 0 48p
 .dnav .mid{flex:1;text-align:center}.dnav .mid b{font-family:"Reem Kufi";font-size:22px;display:block;line-height:1.1}.dnav .mid span{font-size:14px;color:var(--mute)}
 .today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
 .carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
+.pg{padding:8px 0;border-bottom:1px dashed var(--line)}.pg:last-of-type{border:0}
+.pgh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.pgh span{color:var(--acc);font-weight:600;font-size:13px;white-space:nowrap}
+.stp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
+.stp>i{height:8px;border-radius:4px;background:var(--line)}.stp>i.on{background:var(--acc)}
+.stp button{border:0;background:none;padding:0;color:var(--mute);display:flex;flex-direction:column;gap:4px;min-height:44px;font:600 11px Cairo;line-height:1.2;text-align:center}
+.stp button i{height:8px;border-radius:4px;background:var(--line);display:block}.stp button.on i{background:var(--acc)}.stp button.cur{color:var(--ink)}
+.rj{margin-top:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--mute);font:600 13px Cairo}
 fieldset{border:0;padding:0;margin:0;min-width:0}fieldset.locked{opacity:.7}
 .lockb,.endb{font-size:14px}.lockb b,.endb b{display:block;font-family:"Reem Kufi";font-size:17px}
 .lockb{background:var(--ink);color:var(--bg)}.endb{background:var(--acc);color:#fff}
@@ -140,6 +147,13 @@ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
 let sheet=null;
+const STG=['كتابة','فحص الاستلال','إرسال','تعديلات','قبول'];
+const PUB=PAPERS.filter(p=>p[0]!=='TH');
+function pst(k){const p=S.papers[k]||(S.papers[k]={});if(p.st===undefined)p.st={P1:0,JSCCA:3,P3:1}[k]??0;return p}
+function pubCard(full){const t=todayK(),left=Math.max(0,diff(t,END)),acc=PUB.filter(([k])=>pst(k).st>=4).length;
+ return `<div class="card pub"><h2>كتاب القبول <small>${acc?'وصل ✓':'باقي '+left+' يوم'}</small></h2>${PUB.map(([k,l])=>{const p=pst(k);
+ return `<div class="pg"><div class="pgh"><b>${esc(l)}</b><span>${STG[p.st]}${p.rej?` · رجعت ${p.rej}`:''}</span></div><div class="stp">${STG.map((x,i)=>full?`<button data-st="${k}:${i}" class="${i<=p.st?'on':''} ${i===p.st?'cur':''}" aria-label="${x}"><i></i><small>${x}</small></button>`:`<i class="${i<=p.st?'on':''}"></i>`).join('')}</div>${full&&p.st>=2&&p.st<4?`<button class="tg rj" data-rej="${k}">انرفضت؟ رجّعيها للكتابة</button>`:''}</div>`}).join('')}
+ ${full?'':`<p class="note">حدّثي المراحل من تبويب مشاريعي</p>`}</div>`}
 const LOCK=k=>{const t=todayK();if(k>=t)return false;if(S.cfg&&S.cfg.grace&&k===add(t,-1)&&new Date().getHours()<10)return false;return true};
 const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
 let TR=[];cfg();
@@ -161,7 +175,7 @@ function head(){const t=todayK();const n=diff(START,t)+1,left=diff(t,END);
 function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
  const carry=prev&&prev.next?`<div class="card carry"><b>خطوتج الأولى اليوم (كتبتيها البارحة)</b>${esc(prev.next)}</div>`:'';
  return `<div class="card"><div class="dnav"><button data-nav="1" aria-label="اليوم السابق">›</button><div class="mid"><b>${DN[dt.getDay()]}</b><span>${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</span>${cur!==todayK()?'<br><button class="today" data-nav="0">رجوع لليوم</button>':''}</div><button data-nav="-1" aria-label="اليوم التالي">‹</button></div></div>
- ${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ ${cur===todayK()?pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>الصلوات <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
  <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${t}">${MK(d.h[k])}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  <div class="card"><h2>مهمة اليوم <button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></h2><div class="chips">${(PT(d),TASKS).map(([k,l])=>{const t=d.pt[k];const has=t&&(t.task||t.reach);return `<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}${has?' •':''}</button>`}).join('')}</div>
@@ -194,7 +208,7 @@ function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=toda
 
  ${ideasCard(true)}
  <div class="card"><label class="f">شنو نجح؟</label><textarea data-w="wins">${esc(w.wins)}</textarea><label class="f">شنو عرقلني؟</label><textarea data-w="block">${esc(w.block)}</textarea><label class="f">أهم 3 أهداف للأسبوع الجاي</label><textarea data-w="goals">${esc(w.goals)}</textarea><label class="f">شي واحد راح أبسّطه</label><input data-w="simp" value="${esc(w.simp)}"></div>`}
-function projView(){return `<div class="card"><h2>الأولوية: النشر <small>قبل نهاية شباط</small></h2>${PAPERS.map(([k,l])=>{const p=S.papers[k]||{};return `<div class="pp"><div class="row"><button class="box ${p.done?'on':''}" data-pd="${k}" aria-label="منجز">${p.done?'✓':''}</button><b>${l}</b></div><label class="f">الخطوة الجاية</label><input data-pn="${k}" value="${esc(p.next)}"></div>`}).join('')}</div>
+function projView(){return pubCard(true)+`<div class="card"><h2>الخطوة الجاية لكل ورقة</h2>${PAPERS.map(([k,l])=>{const p=S.papers[k]||{};return `<div class="pp"><b>${l}</b><input data-pn="${k}" value="${esc(p.next)}" placeholder="شنو أول شي لازم يصير؟"></div>`}).join('')}</div>
  <div class="card"><h2>مشروع جانبي واحد فعّال <small>واحد بس</small></h2><div class="chips">${SIDES.map(x=>`<button data-side="${esc(x)}" class="${S.side===x?'on':''}">${x}</button>`).join('')}</div><p class="note">نصيحتي: خليه فاضي لحد ما يوصل كتاب القبول</p></div>
  <div class="card"><h2>نسخة احتياطية <small>بياناتج محفوظة بهذا التلفون بس</small></h2><div class="row"><button class="add" data-exp>انسخي النسخة</button><button class="add" data-imp>استرجعي</button></div><textarea id="bk" placeholder="الصقي النسخة هنا ثم اضغطي استرجعي" style="margin-top:10px"></textarea></div>
  <div class="card"><h2>منجز</h2><div class="st"><span>Helpdesk Ticket System</span><b>✓</b></div>${PAPERS.filter(([k])=>S.papers[k]?.done).map(([k,l])=>`<div class="st"><span>${l}</span><b>✓</b></div>`).join('')}</div>`}
@@ -253,6 +267,8 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.hoff){const h=S.cfg.habits[+a.hoff];h.off=!h.off;cfg()}
  else if(a.hdel){S.cfg.habits.splice(+a.hdel,1);cfg()}
  else if(a.tdel){S.cfg.tasks.splice(+a.tdel,1);cfg()}
+ else if(a.st){const[k,i]=a.st.split(':');const p=pst(k);p.st=+i;(p.log||(p.log=[])).push([todayK(),+i]);if(+i===4)flash('مبروك! 🎉')}
+ else if(a.rej){const p=pst(a.rej);p.st=0;p.rej=(p.rej||0)+1;(p.log||(p.log=[])).push([todayK(),'rej'])}
  else if(a.pd){const p=S.papers[a.pd]||(S.papers[a.pd]={});p.done=!p.done}
  else if(a.side){S.side=S.side===a.side?'':a.side}
  else if(a.cell){const[k,h]=a.cell.split('|');if(LOCK(k)){flash('هذا اليوم مقفول');return}const x=D(k);if(h==='pray'){const all=x.p.every(OK),nn=x.p.every(NO);x.p=x.p.map(()=>all?'x':nn?0:1)}else x.h[h]=OK(x.h[h])?'x':NO(x.h[h])?0:1}
