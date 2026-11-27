@@ -38,6 +38,8 @@ nav button.on{background:var(--ink);color:var(--bg)}nav button.gear{flex:0 0 48p
 .dnav .mid{flex:1;text-align:center}.dnav .mid b{font-family:"Reem Kufi";font-size:22px;display:block;line-height:1.1}.dnav .mid span{font-size:14px;color:var(--mute)}
 .today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
 .carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
+.msg{position:relative;border-top:3px solid var(--ink)}.msg p{margin:0 0 8px;font-size:16px;line-height:1.7;padding-inline-end:30px}.msg small{color:var(--mute);font-size:12px;display:block;direction:auto}.msg .x{position:absolute;top:8px;inset-inline-end:6px}
+.evh{background:var(--accs);color:var(--acc);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;margin-top:10px}
 .pg{padding:8px 0;border-bottom:1px dashed var(--line)}.pg:last-of-type{border:0}
 .pgh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.pgh span{color:var(--acc);font-weight:600;font-size:13px;white-space:nowrap}
 .stp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
@@ -147,6 +149,16 @@ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
 let sheet=null;
+const MSG=[["خطط بصيغة «إذا… راح…» تزيد الالتزام أكثر من النية العامة. قاعدتج: إذا صليت العشاء، أفتح الموقع دقيقتين.", "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493–503."], ["تحليل لـ94 دراسة لكى إن نوايا التنفيذ («إذا… راح…») ترفع تحقيق الأهداف بأثر متوسط إلى كبير (d ≈ 0.65).", "Gollwitzer, P. M., & Sheeran, P. (2006). Advances in Experimental Social Psychology, 38, 69–119."], ["تكوين العادة أخذ بالمتوسط 66 يوم، ويتراوح من 18 إلى 254. ويوم واحد فايت ما أثّر بشكل واضح على تكوّن العادة، فلا توقفين.", "Lally, P., et al. (2010). How are habits formed. European Journal of Social Psychology, 40(6), 998–1009."], ["طلاب توقعوا يخلصون رسالة التخرج بحدود 34 يوم، وخلصوها فعلياً بحدود 55. هذا اسمه «مغالطة التخطيط»: احسبي وقت أكثر من اللي تتوقعيه.", "Buehler, R., Griffin, D., & Ross, M. (1994). Journal of Personality and Social Psychology, 67(3), 366–381."], ["المهام اللي ما خلصت تبقى تدور بالراس وتشتت، بس كتابة خطة محددة إلها تهدّي هالتفكير. هذا سبب مربع «أول خطوة باجر» و«موقف الأفكار».", "Masicampo, E. J., & Baumeister, R. F. (2011). Journal of Personality and Social Psychology, 101(4), 667–683."], ["من بين أشياء كثيرة ترفع الحماس بالشغل، أقواها الإحساس بالتقدم، حتى لو كان صغير. خطوة صغيرة اليوم تكفي.", "Amabile, T. M., & Kramer, S. J. (2011). The Progress Principle. Harvard Business Review Press."], ["تخيّلي الهدف، وبعدها تخيّلي العقبة الحقيقية اللي راح توكفج، وخططي إلها بـ«إذا… راح…». هذا أنفع من التخيّل الإيجابي وحده.", "Oettingen, G. (2014). Rethinking Positive Thinking: Inside the New Science of Motivation. Current/Penguin."], ["سقراط بمحاكمته: «الحياة اللي ما تُفحص ما تستاهل تنعاش». المراجعة الأسبوعية هي فحصج لحياتج.", "Plato, Apology 38a."], ["سقراط كال إنه أحكم من غيره بس لأنه ما يدّعي إنه يعرف شي ما يعرفه. اعترافج بـ✗ صادقة هو نفس هالحكمة.", "Plato, Apology 21d."], ["ابن الهيثم: الباحث عن الحقيقة لازم يجعل نفسه خصماً لكل ما يقرأ، ويشك حتى بنفسه، حتى ما يميل ويا هواه.", "ابن الهيثم، الشكوك على بطليموس (القرن 11م)."], ["جملة «نحن ما نفعله بتكرار، فالتميز عادة» مشهورة إنها لأرسطو، بس صاحبها فعلياً Will Durant يشرح أرسطو. دائماً اسألي عن المصدر.", "Durant, W. (1926). The Story of Philosophy. Simon & Schuster."], ["«إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ»", "سورة الرعد، الآية 11."], ["«أحبّ الأعمال إلى الله أدومها وإن قلّ». القليل الدائم أحسن من الكثير المنقطع.", "صحيح البخاري (6464)، صحيح مسلم (783)."], ["سينيكا: بينما نأجّل، الحياة تمرّ مسرعة. خذي من وقتج ولا تخليه ينسرق منج.", "Seneca, Letters to Lucilius, Letter 1."]];
+function msgCard(){const n=Date.now(),m=S.msg||(S.msg={seen:[],i:-1,next:0,hide:0});
+ if(n>=m.next||m.i<0){let pool=MSG.map((_,i)=>i).filter(i=>!m.seen.includes(i));if(!pool.length){m.seen=[];pool=MSG.map((_,i)=>i).filter(i=>i!==m.i)}
+  m.i=pool[Math.floor(Math.random()*pool.length)];m.seen.push(m.i);m.next=n+(2+Math.random()*7)*36e5;m.hide=0;try{localStorage.setItem('dsys',JSON.stringify(S))}catch(e){}}
+ if(m.hide)return '';const[t,src]=MSG[m.i];return `<div class="card msg"><button class="x" data-msgx aria-label="إخفاء">×</button><p>${esc(t)}</p><small>المصدر: ${esc(src)}</small></div>`}
+function ev(key,x){const[t,i]=key.split(':');
+ if(t==='h'&&i==='paper'){const pt=PT(x);if(!Object.values(pt).some(v=>v&&v.reach&&v.reach.trim()))return 'اكتبي «وين وصلت» بمهمة اليوم أول، هذا دليلج';}
+ if(t==='h'&&i==='quran'&&!(String(x.qf||'').trim()&&String(x.qt||'').trim()))return 'اكتبي من صفحة كم لكم أول';
+ if(t==='top'&&!String(x.top[i].t||'').trim())return 'اكتبي المهمة أول، وبعدين أشري عليها';
+ return ''}
 const STG=['كتابة','فحص الاستلال','إرسال','تعديلات','قبول'];
 const PUB=PAPERS.filter(p=>p[0]!=='TH');
 function pst(k){const p=S.papers[k]||(S.papers[k]={});if(p.st===undefined)p.st={P1:0,JSCCA:3,P3:1}[k]??0;return p}
@@ -175,7 +187,7 @@ function head(){const t=todayK();const n=diff(START,t)+1,left=diff(t,END);
 function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
  const carry=prev&&prev.next?`<div class="card carry"><b>خطوتج الأولى اليوم (كتبتيها البارحة)</b>${esc(prev.next)}</div>`:'';
  return `<div class="card"><div class="dnav"><button data-nav="1" aria-label="اليوم السابق">›</button><div class="mid"><b>${DN[dt.getDay()]}</b><span>${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</span>${cur!==todayK()?'<br><button class="today" data-nav="0">رجوع لليوم</button>':''}</div><button data-nav="-1" aria-label="اليوم التالي">‹</button></div></div>
- ${cur===todayK()?pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ ${cur===todayK()?msgCard()+pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>الصلوات <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
  <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${t}">${MK(d.h[k])}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  <div class="card"><h2>مهمة اليوم <button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></h2><div class="chips">${(PT(d),TASKS).map(([k,l])=>{const t=d.pt[k];const has=t&&(t.task||t.reach);return `<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}${has?' •':''}</button>`}).join('')}</div>
@@ -220,10 +232,10 @@ function ics(dt,tm,title,rr){const st=dt.replace(/-/g,'')+'T'+tm.replace(':','')
  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//discipline//ar','BEGIN:VEVENT','UID:'+Date.now()+'@discipline','DTSTAMP:'+now,'DTSTART:'+st,'DURATION:PT15M','SUMMARY:'+clean,...(rr?[rr]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+clean,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const u=URL.createObjectURL(new Blob([body],{type:'text/calendar'}));const l=document.createElement('a');l.href=u;l.download='reminder.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);flash('افتحي الملف واختاري Add')}
 function sheetHTML(){if(!sheet)return '';const x=D(cur),[t,i]=sheet.key.split(':');const ttl=label(sheet.key,x);
- const cv=t==='pr'?x.p[i]:t==='h'?x.h[i]:t==='top'?x.top[i].d:null;const nd=t==='next'?add(cur,1):cur;const tm=(x.rem&&x.rem[sheet.key])||(t==='next'?'08:00':'');
+ const er=sheet.err?`<div class="evh">${esc(sheet.err)}</div>`:'';const cv=t==='pr'?x.p[i]:t==='h'?x.h[i]:t==='top'?x.top[i].d:null;const nd=t==='next'?add(cur,1):cur;const tm=(x.rem&&x.rem[sheet.key])||(t==='next'?'08:00':'');
  const rem=`<div class="rm"><label class="f">اليوم<input id="rd" type="date" value="${nd}"></label><label class="f">الساعة<input id="rt" type="time" value="${esc(tm)}"></label></div>
  <div class="shf"><button data-sh="close">إلغاء</button><button class="go" data-sh="go">أضيفي التنبيه</button></div>`;
- return `<div class="sh" data-sh="close"><div><h3>${esc(ttl)}</h3>${sheet.rem?rem:`<div class="opt"><button data-sh="ok" class="${OK(cv)?'on':''}"><b>✓</b>سويته</button><button data-sh="no" class="${NO(cv)?'on':''}"><b>✗</b>ما سويته</button><button data-sh="bell"><b>${BELL}</b>تذكير</button></div><div class="shf"><button data-sh="clear">مسح</button><button data-sh="close">إلغاء</button></div>`}</div></div>`}
+ return `<div class="sh" data-sh="close"><div><h3>${esc(ttl)}</h3>${sheet.rem?rem:`<div class="opt"><button data-sh="ok" class="${OK(cv)?'on':''}"><b>✓</b>سويته</button><button data-sh="no" class="${NO(cv)?'on':''}"><b>✗</b>ما سويته</button><button data-sh="bell"><b>${BELL}</b>تذكير</button></div>${er}<div class="shf"><button data-sh="clear">مسح</button><button data-sh="close">إلغاء</button></div>`}</div></div>`}
 let addTo='h';
 function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  return `<div class="card"><h2>أضيفي شي جديد</h2><label class="f">الاسم</label><input id="nn" placeholder="مثلاً: مراجعة CCNA"><label class="f">ملاحظة صغيرة (اختياري)</label><input id="ns" placeholder="مثلاً: 20 دقيقة">
@@ -251,7 +263,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
   if(a.sh==='bell'){sheet.rem=true;render();return}
   if(a.sh==='close'){sheet=null;render();return}
   if(a.sh==='go'){const tm=document.getElementById('rt').value,dt=document.getElementById('rd').value;if(!tm||!dt)return;(x.rem||(x.rem={}))[sheet.key]=tm;ics(dt,tm,label(sheet.key,x));sheet=null}
-  else{if(t==='pr')x.p[i]=v;else if(t==='h')x.h[i]=v;else if(t==='top')x.top[i].d=v;if(a.sh==='clear'&&x.rem)delete x.rem[sheet.key];sheet=null}}
+  else{if(a.sh==='ok'){const er=ev(sheet.key,x);if(er){sheet.err=er;render();return}}if(t==='pr')x.p[i]=v;else if(t==='h')x.h[i]=v;else if(t==='top')x.top[i].d=v;if(a.sh==='clear'&&x.rem)delete x.rem[sheet.key];sheet=null}}
  else if(a.pp){const x=d();PT(x);x.pp=a.pp}
   else if(a.en){const x=d(),n=+a.en,e=x.energy||0,on=e&&(n===1?e<=2:n===3?e===3:e>=4);x.energy=on?0:n}
  else if(a.addidea!==undefined){const i=document.getElementById('ni');const t=i.value.trim();if(!t)return;S.ideas.unshift({t,date:cur.slice(5).split('-').reverse().join('/'),s:''})}
@@ -269,9 +281,10 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.tdel){S.cfg.tasks.splice(+a.tdel,1);cfg()}
  else if(a.st){const[k,i]=a.st.split(':');const p=pst(k);p.st=+i;(p.log||(p.log=[])).push([todayK(),+i]);if(+i===4)flash('مبروك! 🎉')}
  else if(a.rej){const p=pst(a.rej);p.st=0;p.rej=(p.rej||0)+1;(p.log||(p.log=[])).push([todayK(),'rej'])}
+ else if(a.msgx!==undefined){S.msg.hide=1}
  else if(a.pd){const p=S.papers[a.pd]||(S.papers[a.pd]={});p.done=!p.done}
  else if(a.side){S.side=S.side===a.side?'':a.side}
- else if(a.cell){const[k,h]=a.cell.split('|');if(LOCK(k)){flash('هذا اليوم مقفول');return}const x=D(k);if(h==='pray'){const all=x.p.every(OK),nn=x.p.every(NO);x.p=x.p.map(()=>all?'x':nn?0:1)}else x.h[h]=OK(x.h[h])?'x':NO(x.h[h])?0:1}
+ else if(a.cell){const[k,h]=a.cell.split('|');if(LOCK(k)){flash('هذا اليوم مقفول');return}const x=D(k);if(h==='pray'){const all=x.p.every(OK),nn=x.p.every(NO);x.p=x.p.map(()=>all?'x':nn?0:1)}else{if(!OK(x.h[h])&&!NO(x.h[h])){const er=ev('h:'+h,x);if(er){flash(er);return}}x.h[h]=OK(x.h[h])?'x':NO(x.h[h])?0:1}}
  else return;
  save();render()});
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
