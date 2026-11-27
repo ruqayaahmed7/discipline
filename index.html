@@ -108,6 +108,8 @@ try{const L=JSON.parse(localStorage.getItem('dsys')||'null');if(L&&L.ts>S.ts)S=L
 let view='day',cur=iso(new Date()),art=null,timer=null;
 const D=k=>S.days[k]||(S.days[k]={p:[0,0,0,0,0],h:{},top:[{t:'',d:0},{t:'',d:0},{t:'',d:0}]});
 const peek=k=>S.days[k];
+const PT=x=>{if(!x.pt){x.pt={};if(x.task||x.reach){x.pt[x.pp||'P1']={task:x.task||'',reach:x.reach||''}}delete x.task;delete x.reach}if(!x.pp)x.pp='P1';return x.pt};
+const PL=k=>(PAPERS.find(p=>p[0]===k)||[k,k])[1];
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(Boolean).length/5;return d.h[h]?1:0};
 const TR=[['pray','الصلوات الخمس'],...HB.map(h=>[h[0],h[1]])];
 function weekOf(k){const d=parse(k);const back=(d.getDay()+1)%7;const s=add(k,-back);return [s,add(s,6)]}
@@ -131,8 +133,9 @@ function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
  ${carry}
  <div class="card"><h2>الصلوات <small>${d.p.filter(Boolean).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pr="${i}" class="${d.p[i]?'on':''}"><i>${d.p[i]?'✓':'○'}</i>${p}</button>`).join('')}</div></div>
  <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${d.h[k]?'on':''}" data-h="${k}" aria-label="${t}">${d.h[k]?'✓':''}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
- <div class="card"><h2>مهمة الورقة اليوم</h2><div class="chips">${PAPERS.map(([k,l])=>`<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}</button>`).join('')}</div>
- <label class="f">المهمة</label><input data-f="task" value="${esc(d.task)}"><label class="f">وين وصلت</label><input data-f="reach" value="${esc(d.reach)}"></div>
+ <div class="card"><h2>مهمة الورقة اليوم <small>كل ورقة إلها مهمتها</small></h2><div class="chips">${(PT(d),PAPERS).map(([k,l])=>{const t=d.pt[k];const has=t&&(t.task||t.reach);return `<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}${has?' •':''}</button>`}).join('')}</div>
+ <label class="f">مهمة ${PL(d.pp)}</label><input data-ptf="task" value="${esc(d.pt[d.pp]?.task)}"><label class="f">وين وصلت</label><input data-ptf="reach" value="${esc(d.pt[d.pp]?.reach)}"></div>
+
  <div class="card"><h2>أهم 3 أشياء اليوم</h2><ul class="hl">${d.top.map((x,i)=>`<li><button class="box ${x.d?'on':''}" data-top="${i}" aria-label="تم">${x.d?'✓':''}</button><div class="t"><input data-tt="${i}" value="${esc(x.t)}" placeholder="${i+1}"></div></li>`).join('')}</ul></div>
  ${ideasCard(false)}
  <div class="card"><h2>طاقتي اليوم</h2><div class="en">${[1,2,3,4,5].map(n=>`<button data-en="${n}" class="${d.energy===n?'on':''}">${n}</button>`).join('')}</div>
@@ -151,10 +154,11 @@ function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=ne
  ${TR.map(([h,l])=>`<tr><td class="hn">${l}</td>${ks.map(k=>{const v=habitDone(k,h),f=parse(k).getDay()===5?' fri':'';return `<td class="c${f}${v===1?' on':v>0?' part':''}" data-cell="${k}|${h}">${v===1?'✓':v>0?Math.round(v*5):''}</td>`}).join('')}<td class="pc">${past.length?pct(past,h)+'%':''}</td></tr>`).join('')}</table></div>
  <p class="note">الصلوات: الرقم = كم صلاة · الأيام الرمادية جمعة</p></div>`}
 function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const w=S.weeks[s]||(S.weeks[s]={});
- const ds=ks.map(k=>peek(k)).filter(Boolean);const prog=ds.filter(d=>d.task||d.reach);
+ const prog=[];ks.forEach(k=>{const d=peek(k);if(!d)return;const pt=PT(d);PAPERS.forEach(([p])=>{const t=pt[p];if(t&&(t.task||t.reach))prog.push({k,p,t})})});
  return `<div class="card"><div class="dnav"><button data-wk="-7" aria-label="الأسبوع السابق">›</button><div class="mid"><b>مراجعة الأسبوع</b><span dir="ltr">${parse(s).getDate()}/${parse(s).getMonth()+1} – ${parse(e).getDate()}/${parse(e).getMonth()+1}</span></div><button data-wk="7" aria-label="الأسبوع التالي">‹</button></div></div>
  <div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
- <div class="card"><h2>شنو تقدّم بالأوراق؟</h2>${prog.length?ks.filter(k=>peek(k)&&(peek(k).task||peek(k).reach)).map(k=>{const d=peek(k);return `<div class="pp"><small>${DN[parse(k).getDay()]} · ${esc(d.pp||'')}</small><div>${esc(d.task)}${d.reach?' ← '+esc(d.reach):''}</div></div>`}).join(''):'<p class="note">ماكو مهام مسجّلة هذا الأسبوع</p>'}</div>
+ <div class="card"><h2>شنو تقدّم بالأوراق؟</h2>${prog.length?prog.map(({k,p,t})=>`<div class="pp"><small>${DN[parse(k).getDay()]} · ${esc(PL(p))}</small><div>${esc(t.task)}${t.reach?' ← '+esc(t.reach):''}</div></div>`).join(''):'<p class="note">ماكو مهام مسجّلة هذا الأسبوع</p>'}</div>
+
  ${ideasCard(true)}
  <div class="card"><label class="f">شنو نجح؟</label><textarea data-w="wins">${esc(w.wins)}</textarea><label class="f">شنو عرقلني؟</label><textarea data-w="block">${esc(w.block)}</textarea><label class="f">أهم 3 أهداف للأسبوع الجاي</label><textarea data-w="goals">${esc(w.goals)}</textarea><label class="f">شي واحد راح أبسّطه</label><input data-w="simp" value="${esc(w.simp)}"></div>`}
 function projView(){return `<div class="card"><h2>الأولوية: النشر <small>قبل نهاية شباط</small></h2>${PAPERS.map(([k,l])=>{const p=S.papers[k]||{};return `<div class="pp"><div class="row"><button class="box ${p.done?'on':''}" data-pd="${k}" aria-label="منجز">${p.done?'✓':''}</button><b>${l}</b></div><label class="f">الخطوة الجاية</label><input data-pn="${k}" value="${esc(p.next)}"></div>`}).join('')}</div>
@@ -170,7 +174,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,td.c');if(!b)r
  if(a.wk){cur=add(cur,Number(a.wk));render();return}
  if(a.pr){const x=d();x.p[a.pr]=x.p[a.pr]?0:1}
  else if(a.h){const x=d();x.h[a.h]=!x.h[a.h]}
- else if(a.pp){const x=d();x.pp=x.pp===a.pp?'':a.pp}
+ else if(a.pp){const x=d();PT(x);x.pp=a.pp}
  else if(a.top){const x=d();x.top[a.top].d=x.top[a.top].d?0:1}
  else if(a.en){const x=d();x.energy=x.energy==+a.en?0:+a.en}
  else if(a.addidea!==undefined){const i=document.getElementById('ni');const t=i.value.trim();if(!t)return;S.ideas.unshift({t,date:cur.slice(5).split('-').reverse().join('/'),s:''})}
@@ -184,7 +188,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,td.c');if(!b)r
  else return;
  save();render()});
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
- if(a.f){D(cur)[a.f]=t.value}else if(a.tt!==undefined){D(cur).top[a.tt].t=t.value}
+ if(a.ptf){const x=D(cur),pt=PT(x);(pt[x.pp]||(pt[x.pp]={}))[a.ptf]=t.value}else if(a.f){D(cur)[a.f]=t.value}else if(a.tt!==undefined){D(cur).top[a.tt].t=t.value}
  else if(a.w){const[s]=weekOf(cur);(S.weeks[s]||(S.weeks[s]={}))[a.w]=t.value}
  else if(a.pn){(S.papers[a.pn]||(S.papers[a.pn]={})).next=t.value}else return;save()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni'){e.preventDefault();app.querySelector('[data-addidea]').click()}});
