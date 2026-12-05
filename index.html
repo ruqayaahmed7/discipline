@@ -39,6 +39,9 @@ nav button.on{background:var(--ink);color:var(--bg)}nav button.gear{flex:0 0 48p
 .today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
 .carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
 .tg{min-height:34px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 13px Cairo}
+.rdc{border-inline-start:4px solid var(--gold)}.rdt{display:block;font-size:16px;direction:auto}
+.rdi{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}.rdi[open]{border-color:var(--gold)}.rdi summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none}.rdi summary span{flex:1}.rdi summary b{display:block;direction:auto}.rdi summary small{color:var(--mute);font-size:12px}.pb{font-style:normal;color:var(--gold);letter-spacing:2px}
+.rdi h4{margin:12px 0 2px;font-size:14px;font-family:"Reem Kufi"}.rdi input,.rdi textarea{font-size:14px}
 .rtl{display:flex;align-items:center;gap:6px}.tag{flex:none;border:0;border-radius:10px;background:var(--golds);color:var(--ink);font:700 12px Cairo;padding:4px 8px;min-height:30px;white-space:nowrap}
 .seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 button{font-size:13px}
 .rvi{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}.rvi.s2{opacity:.65}.rvi.s1{border-color:var(--gold)}.rvr{flex:1;color:var(--acc)}.rvc{margin:6px 0;font-size:14px;line-height:1.6;white-space:pre-wrap;direction:auto}
@@ -376,6 +379,7 @@ function ticker(){const t=todayK(),it=[];const wm=weekMust(t),ms=msOf(t),nm=next
  if(ms)it.push(`<b>اليوم</b> ${esc(ms.t)}`);
  if(nm)it.push(`<b>الجاي</b> ${esc(nm.t)} · بعد ${diff(t,nm.d)} يوم`);
  PAPERS.forEach(([k,l])=>{const j=((S.papers[k]||{}).j)||{};if(j.due&&j.due>=t)it.push(`<b>تعديلات ${esc(l)}</b> باقي ${diff(t,j.due)} يوم`)});
+ {const nr=nextRead();if(nr)it.push(`<b>قراءة</b> ${esc(nr.t)} · ${PASS[nr.pass+1]}`)}
  it.push(`<b>كتاب القبول</b> باقي ${Math.max(0,diff(t,DLN()))} يوم`);
  if(d&&d.next)it.push(`<b>أول خطوة</b> ${esc(d.next)}`);
  const prev=peek(add(t,-1));if(prev&&prev.next)it.push(`<b>بديتي من</b> ${esc(prev.next)}`);
@@ -412,6 +416,7 @@ function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();const prev=peek
  <ul class="hl">${RT(d).map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="مهمة"></div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
  ${RT(d).length<5?`<button class="tg" data-rtadd style="margin-top:8px">+ مهمة</button>`:''}
  <label class="f">وين وصلت اليوم؟ <small>هذا دليل الورقة، وهو اللي يطلعلج باجر</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3"></div>
+ ${readDay()}
  <div class="card tmr"><h2>أول خطوة باجر <button class="bb" data-rem="next">${BELL}${d.rem?.next?esc(d.rem.next):'تذكير الصبح'}</button></h2><textarea data-f="next" placeholder="مثلاً: أفتح الورقة 1 وأعدّل جدول 3">${esc(d.next)}</textarea></div></fieldset>
  <button class="fab" data-qc aria-label="فكرة سريعة">+</button>`}
 function msgLine(){const h=msgCard();if(!h)return '';return h.replace('class="card msg"','class="msgl"')}
@@ -433,11 +438,11 @@ function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=ne
 function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const w=S.weeks[s]||(S.weeks[s]={});
  const prog=[];ks.forEach(k=>{const d=peek(k);if(!d)return;RT(d).filter(r=>r.t&&r.t.trim()).forEach(r=>prog.push({k,p:r.p,t:{task:r.t+(OK(r.d)?' ✓':''),reach:''}}));if(d.reach)prog.push({k,p:'',t:{task:'وين وصلت: '+d.reach,reach:''}})});
  return `<div class="card"><div class="dnav"><button data-wk="-7" aria-label="الأسبوع السابق">›</button><div class="mid"><b>مراجعة الأسبوع</b><span dir="ltr">${parse(s).getDate()}/${parse(s).getMonth()+1} – ${parse(e).getDate()}/${parse(e).getMonth()+1}</span></div><button data-wk="7" aria-label="الأسبوع التالي">‹</button></div></div>
- ${ks.length>=4?(()=>{const low=TR.filter(([h])=>h!=='side'&&h!=='pray'&&pct(ks,h)<50);return low.length?`<div class="card twice"><h2>تحتاج تبسيط</h2><p class="note" style="text-align:start;margin:0">هاي ما وصلت لنص الأسبوع. مو لأنج ما تكدرين، بس غالباً لأنها أكبر من طاقة يومج. صغّريها من الإعدادات، مثلاً 40 دقيقة تصير 15</p>${low.map(([h,l])=>`<div class="tw"><b>${esc(l)}</b></div>`).join('')}</div>`:''})():''}<div class="card"><h2>دقائق شغل البحث <small>من جلسات التركيز</small></h2><div class="bars">${range(s,e).map(k=>{const m=(peek(k)||{}).fm||0;return `<div><i style="height:${Math.min(100,m/60*100)}%"></i><b>${m||''}</b><small>${DL[parse(k).getDay()]}</small></div>`}).join('')}</div><p class="note">الجلسات القصيرة كل يوم أنفع من يوم طويل بالأسبوع</p></div><div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
+ ${ks.length>=4?(()=>{const low=TR.filter(([h])=>h!=='side'&&h!=='pray'&&pct(ks,h)<50);return low.length?`<div class="card twice"><h2>تحتاج تبسيط</h2><p class="note" style="text-align:start;margin:0">هاي ما وصلت لنص الأسبوع. مو لأنج ما تكدرين، بس غالباً لأنها أكبر من طاقة يومج. صغّريها من الإعدادات، مثلاً 40 دقيقة تصير 15</p>${low.map(([h,l])=>`<div class="tw"><b>${esc(l)}</b></div>`).join('')}</div>`:''})():''}<div class="card"><h2>دقائق شغل البحث <small>من جلسات التركيز</small></h2><div class="bars">${range(s,e).map(k=>{const m=(peek(k)||{}).fm||0;return `<div><i style="height:${Math.min(100,m/60*100)}%"></i><b>${m||''}</b><small>${DL[parse(k).getDay()]}</small></div>`}).join('')}</div><p class="note">الجلسات القصيرة كل يوم أنفع من يوم طويل بالأسبوع · مراحل قراءة هذا الأسبوع: ${range(s,e).reduce((n,k)=>n+((peek(k)||{}).rd||0),0)}</p></div><div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
  <div class="card"><h2>شنو تقدّم بالأوراق؟</h2>${prog.length?prog.map(({k,p,t})=>`<div class="pp"><small>${DN[parse(k).getDay()]} · ${esc(PL(p))}</small><div>${esc(t.task)}${t.reach?' ← '+esc(t.reach):''}</div></div>`).join(''):'<p class="note">ماكو مهام مسجّلة هذا الأسبوع</p>'}</div>
 
  <div class="card"><h2>تأمّل الأسبوع</h2><label class="f">شنو نجح؟</label><textarea data-w="wins">${esc(w.wins)}</textarea><label class="f">شنو عرقلني؟</label><textarea data-w="block">${esc(w.block)}</textarea><label class="f">أهم 3 أهداف للأسبوع الجاي</label><textarea data-w="goals">${esc(w.goals)}</textarea><label class="f">شي واحد راح أبسّطه</label><input data-w="simp" value="${esc(w.simp)}"></div>`}
-function resView(){const seg=`<div class="seg2 seg4">${[['papers','الأوراق'],['rv','المحكمين'],['src','المصادر'],['exp','التجارب']].map(([k,l])=>`<button data-rs="${k}" class="${rs===k?'on':''}">${l}</button>`).join('')}</div>`;if(rs==='rv')return seg+rvView();if(rs==='src')return seg+srcView();if(rs==='exp')return seg+expView();return seg+resPapers()}
+function resView(){const seg=`<div class="seg2 seg4">${[['papers','الأوراق'],['rv','المحكمين'],['rd','القراءة'],['exp','التجارب']].map(([k,l])=>`<button data-rs="${k}" class="${rs===k?'on':''}">${l}</button>`).join('')}</div>`;if(rs==='rv')return seg+rvView();if(rs==='src'||rs==='rd')return seg+readView();if(rs==='exp')return seg+expView();return seg+resPapers()}
 function resPapers(){const t=todayK(),ms=(S.ms||[]).map((m,i)=>({...m,i})).sort((a,b)=>a.d<b.d?-1:1);
  const wm=(S.wk||{})[wkKey(t)]||{};
  return `<div class="card wkc"><h2>حدث هذا الأسبوع <small>شي واحد لازم يخلص قبل الجمعة</small></h2><div class="row"><input data-wkm value="${esc(wm.must||'')}" placeholder="مثلاً: Paper submission">${wm.must?`<button class="box ${wm.done?'on':''}" data-wkd aria-label="خلص">${wm.done?'✓':''}</button>`:''}</div></div>
@@ -451,6 +456,27 @@ function resPapers(){const t=todayK(),ms=(S.ms||[]).map((m,i)=>({...m,i})).sort(
 function progView(){return `<div class="seg2">${[['week','الأسبوع'],['month','الشهر']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='week'?weekView():monthView())}
 let pv='week',qc=false,pfMenu=null,rs='papers',rp='P1';
 if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];
+if(!S.rd){S.rd=[];Object.keys(S.src).forEach(k=>(S.src[k]||[]).forEach(x=>S.rd.push({id:'r'+Math.random().toString(36).slice(2,8),t:x.r,p:k,why:'',pass:0,c5:{},cl:x.cl||'',w:x.w||'',ok:x.ok||0,cite:1})))}
+const PASS=['بقائمة الانتظار','المرور الأول','المرور الثاني','المرور الثالث'];
+const PASSG=['','المرور الأول (5 إلى 10 دقايق): العنوان، الملخص، المقدمة، عناوين الأقسام، الخاتمة، ونظرة على المراجع. وبعدها جاوبي على الخمس أسئلة','المرور الثاني (لحد ساعة): اقريها بانتباه بس بدون تفاصيل البراهين، وركزي على الأشكال والجداول. بالأخير لازم تكدرين تلخصينها لغيرج','المرور الثالث: بس للأوراق القريبة من شغلج. أعيدي بناء الفكرة براسج وشوفي فرضياتها ونقاط ضعفها'];
+const C5=[['cat','نوعها: شنو صنف الورقة؟'],['ctx','سياقها: يا أوراق قريبة منها؟'],['cor','صحتها: فرضياتها منطقية؟'],['con','إضافتها: شنو أهم مساهمة؟'],['cla','وضوحها: مكتوبة زين؟']];
+function nextRead(){return S.rd.filter(x=>x.pass<3&&!x.skip).sort((a,b)=>(b.pass>0)-(a.pass>0)||(a.at||0)-(b.at||0))[0]}
+function readDay(){if(cur!==todayK())return '';const x=nextRead(),d=D(cur);
+ if(!x)return `<div class="card rdc"><h2>قراءة اليوم</h2><p class="note" style="text-align:start;margin:0">ضيفي ورقة لقائمة القراءة من بحثي، ثم القراءة</p></div>`;
+ return `<div class="card rdc"><h2>قراءة اليوم <small>${d.rd?d.rd+' مرحلة اليوم':''}</small></h2><b class="rdt">${esc(x.t)}</b><p class="note" style="text-align:start;margin:4px 0 8px">${esc(PASSG[x.pass+1])}</p><div class="shf"><button data-rdopen="${x.id}">افتحي الملاحظات</button><button class="go" data-rdnext="${x.id}">خلصت ${esc(PASS[x.pass+1])}</button></div></div>`}
+function readView(){const L=S.rd.map((x,i)=>({...x,i})).filter(x=>!rp||x.p===rp||!x.p);const done=L.filter(x=>x.pass>=1).length;
+ return `<div class="card"><h2>القراءة والمصادر <small>${done}/${L.length} بديتي بيها</small></h2>${paperChips()}
+ <p class="note" style="text-align:start;margin:0 0 8px">طريقة المرور الثلاثي: مو كل ورقة تستاهل قراءة كاملة. المرور الأول يكفي حتى تقررين</p>
+ ${L.map(x=>`<details class="rdi" ${rdOpen===x.id?'open':''}><summary><span><b>${esc(x.t)}</b><small>${PASS[x.pass]}${x.cite?' · مستشهدة بيها':''}${x.ok?' · الدليل متأكدة منه ✓':''}</small></span><i class="pb">${'●'.repeat(x.pass)}${'○'.repeat(3-x.pass)}</i></summary>
+ ${x.why?`<p class="note" style="text-align:start">ليش أقراها: ${esc(x.why)}</p>`:''}
+ ${x.pass<3?`<p class="note" style="text-align:start">${esc(PASSG[x.pass+1])}</p><div class="shf"><button class="go" data-rdnext="${x.id}">خلصت ${esc(PASS[x.pass+1])}</button></div>`:''}
+ ${x.pass>=1?`<h4>الخمس أسئلة</h4>${C5.map(([k,l])=>`<label class="f">${l}</label><input data-rdf="${x.i}:c5.${k}" value="${esc((x.c5||{})[k])}">`).join('')}`:''}
+ ${x.pass>=2?`<h4>الملخص</h4><textarea data-rdf="${x.i}:sum" placeholder="In this study, ... shows that ...">${esc(x.sum)}</textarea><input data-rdf="${x.i}:lim" value="${esc(x.lim)}" placeholder="حدودها أو نقطة ضعفها"><input data-rdf="${x.i}:rel" value="${esc(x.rel)}" placeholder="شنو علاقتها بشغلي؟">`:''}
+ <h4>إذا استشهدتي بيها</h4><label class="cki"><input type="checkbox" data-rdcite="${x.i}" ${x.cite?'checked':''}><span>استشهدت بيها بورقتي</span></label>
+ ${x.cite?`<input data-rdf="${x.i}:cl" value="${esc(x.cl)}" placeholder="الادعاء اللي تدعمه بورقتي"><input data-rdf="${x.i}:w" value="${esc(x.w)}" placeholder="وين الدليل: Table 3، Section 4.1"><label class="cki"><input type="checkbox" data-rdok="${x.i}" ${x.ok?'checked':''}><span>رجعت للمصدر وتأكدت من الدليل بنفسي</span></label>`:''}
+ <div class="shf"><button data-rdx="${x.i}">احذفيها</button></div></details>`).join('')||'<p class="note">القائمة فاضية</p>'}
+ <h2 style="margin-top:14px">ورقة جديدة للقراءة</h2><input id="rdt" placeholder="العنوان أو المؤلف والسنة"><input id="rdw" placeholder="ليش أقراها؟ مثلاً: مقارنة طرق اختيار الفريمات"><div class="shf"><button data-rdcp>انسخي قائمة الأدلة</button><button class="go" data-rdadd>أضيفي</button></div></div>`}
+let rdOpen=null;
 function copyTxt(t){try{navigator.clipboard.writeText(t).then(()=>flash('✓ انتسخ'),()=>flash('ما انتسخ'))}catch(e){flash('ما انتسخ')}}
 const ST3=['ما بديت','جاري','تم'];
 function paperChips(){return `<div class="chips" style="margin-bottom:10px">${PAPERS.map(([k,l])=>`<button data-rp="${k}" class="${rp===k?'on':''}">${esc(l)}</button>`).join('')}</div>`}
@@ -593,6 +619,11 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.rtadd!==undefined){RT(D(cur)).push({t:'',p:(TASKS[0]||['P1'])[0],d:0});render();setTimeout(()=>{const l=document.querySelectorAll('[data-rtt]');l.length&&l[l.length-1].focus()},50);save();return}
  else if(a.rs){rs=a.rs;render();return}
  else if(a.rp){rp=a.rp;render();return}
+ else if(a.rdadd!==undefined){const t=document.getElementById('rdt').value.trim();if(!t){flash('اكتبي عنوان الورقة');return}S.rd.push({id:'r'+Date.now().toString(36),t,why:document.getElementById('rdw').value.trim(),p:rp,pass:0,c5:{},at:Date.now()});flash('✓ انضافت للقائمة')}
+ else if(a.rdnext){const x=S.rd.find(y=>y.id===a.rdnext);if(x&&x.pass<3){x.pass++;x.at=Date.now();const d=D(todayK());d.rd=(d.rd||0)+1;rdOpen=x.id;flash('✓ '+PASS[x.pass]+' خلص')}}
+ else if(a.rdopen){rdOpen=a.rdopen;view='res';rs='rd';const x=S.rd.find(y=>y.id===a.rdopen);if(x&&x.p)rp=x.p;render();scrollTo(0,0);return}
+ else if(a.rdx!==undefined){S.rd.splice(+a.rdx,1)}
+ else if(a.rdcp!==undefined){copyTxt(S.rd.filter(x=>x.cite&&(!rp||x.p===rp)).map((x,i)=>`[${i+1}] ${x.t}\n  Claim: ${x.cl||''}\n  Evidence in source: ${x.w||''}${x.ok?' (verified)':''}`).join('\n'));return}
  else if(a.rvadd!==undefined){const c=document.getElementById('rvc').value.trim(),w=document.getElementById('rvw').value.trim()||'R1';if(!c){flash('الصقي التعليق');return}(S.rv[rp]||(S.rv[rp]=[])).push({r:w,c,st:0,resp:'',loc:''});flash('✓ انضاف')}
  else if(a.rvst!==undefined){const x=S.rv[rp][+a.rvst];x.st=(x.st+1)%3}
  else if(a.rvx!==undefined){S.rv[rp].splice(+a.rvx,1)}
@@ -621,6 +652,9 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
  if(a.rtt!==undefined){RT(D(cur))[+a.rtt].t=t.value;save();return}
  if(a.reach!==undefined){if(LOCK(cur)){render();return}const x=D(cur);x.reach=t.value;if(t.value.trim()&&x.fs&&cur===todayK()&&!OK(x.h.paper)&&HB.some(h=>h[0]==='paper')){x.h.paper=1;flash('✓ انأشرت الورقة: جلسة + وين وصلت');save();render();return}save();return}
+ if(a.rdf){const[i,f]=a.rdf.split(':');const x=S.rd[+i];if(f.startsWith('c5.'))(x.c5||(x.c5={}))[f.slice(3)]=t.value;else x[f]=t.value;rdOpen=x.id;save();return}
+ if(a.rdcite!==undefined){const x=S.rd[+a.rdcite];x.cite=t.checked?1:0;rdOpen=x.id;save();render();return}
+ if(a.rdok!==undefined){const x=S.rd[+a.rdok];x.ok=t.checked?1:0;rdOpen=x.id;save();render();return}
  if(a.rvf){const[i,f]=a.rvf.split(':');S.rv[rp][+i][f]=t.value;save();return}
  if(a.jf){const[k,f]=a.jf.split(':');const p=S.papers[k]||(S.papers[k]={});(p.j||(p.j={}))[f]=t.value;save();render();return}
  if(a.ck){const[k,i]=a.ck.split(':');const p=S.papers[k]||(S.papers[k]={});(p.ck||(p.ck={}))[i]=t.checked?1:0;save();render();return}
