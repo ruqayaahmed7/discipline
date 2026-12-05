@@ -176,7 +176,6 @@ async function enablePush(){if(!('serviceWorker' in navigator)||!('PushManager' 
   localStorage.setItem('dsys_sub',JSON.stringify(sub));flash('✓ انفعّلت الإشعارات');render()}catch(e){flash('ما انفعّلت: '+(e&&e.message||e))}}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 let greet=true,pfBusy=false,pfMsg='',hiddenAt=0;
-const KEY=()=>{try{return localStorage.getItem('dsys_key')||''}catch(e){return ''}};
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
 function pfState(k){const d=peek(todayK());return d&&d.pf&&d.pf[k]}
 function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>(p.from||S.cfg.pfFrom)<=todayK()&&p.tm&&hm>=p.tm&&!pfState(p.k))||null}
@@ -191,22 +190,27 @@ function greetHTML(){if(!greet||view!=='day')return '';const d=D(todayK());const
  ${pr?`<div class="tw"><b>الصلوات</b><span>باقي ${pr}</span></div>`:''}${left.map(([k,t])=>`<div class="tw"><b>${esc(t)}</b></div>`).join('')}
  <div class="shf"><button class="go" data-greet>يلا نبدي</button></div></div></div>`}
 function proofHTML(){const p=overdue();if(!p||greet)return '';alarm(true);
- return `<div class="sh pfo"><div><h3>${esc(p.n)}</h3><p style="margin:0 0 6px">فات وقتها (${esc(p.tm)}). المنبه ما يوقف إلا بإثبات.</p><p class="note" style="text-align:start;margin:0 0 12px">صوّري: ${esc(p.what)}${KEY()?'':' · بدون مفتاح ذكاء اصطناعي، الصورة تنحفظ كدليل بدون تحقق'}</p>
+ return `<div class="sh pfo"><div><h3>${esc(p.n)}</h3><p style="margin:0 0 6px">فات وقتها (${esc(p.tm)}). المنبه ما يوقف إلا بإثبات.</p><p class="note" style="text-align:start;margin:0 0 12px">صوّري: ${esc(p.what)}${p.ref?' · راح أقارنها بالصورة المرجعية':' · ما اكو صورة مرجعية، فتنحفظ كدليل بدون تحقق'}</p>
  <label class="add pfb">${pfBusy?'دا أتحقق من الصورة…':'صوّري الإثبات'}<input type="file" accept="image/*" capture="environment" data-proof="${p.k}" hidden ${pfBusy?'disabled':''}></label>
  ${pfMsg?`<div class="evh">${esc(pfMsg)}</div>`:''}
  <details style="margin-top:14px"><summary class="note" style="text-align:start">معذورة اليوم؟</summary><textarea id="exr" placeholder="اكتبي السبب بصدق، 15 حرف على الأقل"></textarea><div class="shf"><button data-pfex="${p.k}">سجّلي العذر</button></div></details></div></div>`}
 async function shrink(file,max){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
  const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}
+let MN_=null;
+function loadJS(u){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=u;x.onload=res;x.onerror=()=>rej(new Error('load'));document.head.appendChild(x)})}
+async function model(){if(MN_)return MN_;if(!window.tf)await loadJS('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');if(!window.mobilenet)await loadJS('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');MN_=await mobilenet.load({version:2,alpha:1.0});return MN_}
+async function embed(dataUrl){const m=await model();const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=dataUrl});const t=m.infer(img,true);const v=Array.from(await t.data());t.dispose();const n=Math.hypot(...v)||1;return v.map(x=>Math.round(x/n*1e4)/1e4)}
+const cosine=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+async function setRef(i,file){const p=S.cfg.proofs[i];if(!p)return;flash('دا أجهّز الموديل، أول مرة تاخذ شوية…');
+ try{const big=await shrink(file,512);p.ref=await embed(big);p.rth=await shrink(file,120);save();flash('✓ انحفظت الصورة المرجعية');render()}catch(e){flash('ما كدرت أحمّل الموديل، تأكدي من الإنترنت')}}
 async function checkProof(k,file){const p=(S.cfg.proofs||[]).find(x=>x.k===k);if(!p)return;pfBusy=true;pfMsg='';render();
- try{const big=await shrink(file,768),th=await shrink(file,160);const key=KEY();let ok=true,why='انحفظت كدليل بدون تحقق';
-  if(key){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:150,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:big.split(',')[1]}},{type:'text',text:`هذي صورة إثبات لمهمة "${p.n}". المطلوب أن تُظهر الصورة: ${p.what}. هل الصورة صورة حقيقية ملتقطة الآن تُظهر ذلك بوضوح (وليست صورة شاشة أو صورة لشاشة أخرى)؟ أجب بـ JSON فقط: {"ok":true أو false,"why":"سبب قصير بالعربية"}`}]}]})});
-   if(!r.ok)throw new Error('api '+r.status);const j=await r.json();const txt=(j.content||[]).map(c=>c.text||'').join('');const m=txt.match(/\{[\s\S]*\}/);const o=m?JSON.parse(m[0]):{ok:false,why:'ما كدرت أقرا الرد'};ok=!!o.ok;why=o.why||''}
-  if(ok){const d=D(todayK());(d.pf||(d.pf={}))[k]={ok:1,th,why,ai:key?1:0,at:nowHM()};alarm(false);pfMsg='';save();flash('✓ انقبل الإثبات')}else{pfMsg='ما انقبلت: '+why}}
- catch(e){pfMsg=KEY()?'ما كدرت أتحقق (تأكدي من الإنترنت والمفتاح). جربي مرة ثانية':'صار خطأ بالصورة، جربي مرة ثانية'}
+ try{const big=await shrink(file,512),th=await shrink(file,160);let ok=true,why='انحفظت كدليل',sc=null;
+  if(p.ref&&p.ref.length){try{const v=await embed(big);sc=cosine(v,p.ref);ok=sc>=(p.th||0.6);why=ok?'نفس المكان ✓':'ما تشبه الصورة المرجعية، صوّري نفس المكان'}catch(e){why='الموديل ما اشتغل، انحفظت كدليل بدون تحقق'}}
+  if(ok){const d=D(todayK());(d.pf||(d.pf={}))[k]={ok:1,th,why,ai:sc!=null?1:0,sc:sc!=null?Math.round(sc*100):null,at:nowHM()};alarm(false);pfMsg='';save();flash('✓ انقبل الإثبات')}else{pfMsg=why+(sc!=null?` (التشابه ${Math.round(sc*100)}%، المطلوب ${Math.round((p.th||0.6)*100)}%)`:'')}}
+ catch(e){pfMsg='صار خطأ بالصورة، جربي مرة ثانية'}
  pfBusy=false;render()}
 function proofCard(){if(cur!==todayK())return '';const P=S.cfg.proofs||[];if(!P.length)return '';const d=D(cur);
- return `<div class="card"><h2>مهام بإثبات <small>${P.filter(p=>d.pf&&d.pf[p.k]).length}/${P.length}</small></h2>${P.map(p=>{const st=d.pf&&d.pf[p.k];return `<div class="it2"><span><b>${esc(p.n)}</b><small>${st?(st.ex?'معذورة: '+esc(st.ex):'انقبل '+esc(st.at||'')+(st.ai?'':' · بدون تحقق')):'قبل '+esc(p.tm)+' · '+esc(p.what)}</small></span>${st&&st.th?`<img src="${st.th}" alt="" class="pth">`:`<label class="tg pfb2">صوّري<input type="file" accept="image/*" capture="environment" data-proof="${p.k}" hidden></label>`}</div>`}).join('')}</div>`}
+ return `<div class="card"><h2>مهام بإثبات <small>${P.filter(p=>d.pf&&d.pf[p.k]).length}/${P.length}</small></h2>${P.map(p=>{const st=d.pf&&d.pf[p.k];return `<div class="it2"><span><b>${esc(p.n)}</b><small>${st?(st.ex?'معذورة: '+esc(st.ex):'انقبل '+esc(st.at||'')+(st.ai?' · تشابه '+st.sc+'%':' · بدون تحقق')):'قبل '+esc(p.tm)+' · '+esc(p.what)}</small></span>${st&&st.th?`<img src="${st.th}" alt="" class="pth">`:`<label class="tg pfb2">صوّري<input type="file" accept="image/*" capture="environment" data-proof="${p.k}" hidden></label>`}</div>`}).join('')}</div>`}
 const ALLMSG=()=>MSG.concat(((S.cfg&&S.cfg.mine)||[]).filter(m=>m.t&&m.t.trim()).map(m=>[m.t,m.src||'من كتاباتي']));
 const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
 const HFA=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
@@ -355,11 +359,11 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="shf"><button class="go" data-push>${SUB()?'الإشعارات مفعّلة ✓ (إعادة)':'فعّلي الإشعارات'}</button></div>
  ${SUB()?`<label class="f">الرمز اللي ينلصق بـ GitHub باسم PUSH_CONFIG (خاص بيج، لا تنشرينه)</label><textarea id="subj" readonly style="font-size:11px;direction:ltr">${esc(PCFG())}</textarea><div class="shf"><button data-subcp>انسخي الرمز</button></div>`:''}</div>
  <div class="card"><h2>مهام بإثبات <small>منبه ما يوقف إلا بصورة</small></h2>
- ${(S.cfg.proofs||[]).map((p,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="proofs.${i}.n" value="${esc(p.n)}"><input class="ei es" data-ed="proofs.${i}.what" value="${esc(p.what)}" placeholder="شنو لازم تبين الصورة"></span><input type="time" data-ed="proofs.${i}.tm" value="${esc(p.tm)}" style="width:100px;border:1.5px solid var(--line);border-radius:10px;padding:6px"><button class="x" data-pfdel="${i}" aria-label="حذف">×</button></div>`).join('')}
+ ${(S.cfg.proofs||[]).map((p,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="proofs.${i}.n" value="${esc(p.n)}"><input class="ei es" data-ed="proofs.${i}.what" value="${esc(p.what)}" placeholder="شنو لازم تبين الصورة"></span><input type="time" data-ed="proofs.${i}.tm" value="${esc(p.tm)}" style="width:100px;border:1.5px solid var(--line);border-radius:10px;padding:6px"><button class="x" data-pfdel="${i}" aria-label="حذف">×</button></div>
+ <div class="it2" style="border:0;padding-top:0">${p.rth?`<img src="${p.rth}" alt="" class="pth">`:''}<label class="tg pfb2">${p.rth?'غيّري الصورة المرجعية':'صوّري الصورة المرجعية'}<input type="file" accept="image/*" capture="environment" data-ref="${i}" hidden></label><label class="f" style="margin:0;flex:1">الدقة ${Math.round((p.th||0.6)*100)}%<input type="range" min="40" max="90" step="5" value="${Math.round((p.th||0.6)*100)}" data-thr="${i}" style="width:100%"></label></div>`).join('')}
  <label class="f">مهمة جديدة</label><input id="pn" placeholder="مثلاً: ترتيب السرير"><input id="pw" placeholder="شنو لازم تبين الصورة؟ مثلاً: سرير مرتب"><label class="f">آخر وقت<input id="pt" type="time"></label>
  <div class="shf"><button class="go" data-pfadd>أضيفي</button></div>
- <h2 style="margin-top:16px">التحقق بالذكاء الاصطناعي</h2><p class="note" style="text-align:start;margin:0">حتى يتأكد من الصورة، يحتاج مفتاح Claude API خاص بيج. المفتاح ينحفظ بهذا التلفون بس، ما يطلع بالنسخة الاحتياطية ولا ينرفع لأي مكان.</p>
- <input id="ak" type="password" placeholder="${KEY()?'المفتاح محفوظ ✓':'sk-ant-...'}" autocomplete="off"><div class="shf"><button data-akdel>امسحي المفتاح</button><button class="go" data-aksave>احفظي المفتاح</button></div></div>
+ <p class="note" style="text-align:start;margin-top:12px">التحقق يصير جوه تلفونج: صوّري المكان مرة وحدة كصورة مرجعية، وكل يوم يقارن صورتج الجديدة وياها. الصور ما تطلع من التلفون.</p></div>
  <div class="card"><h2>رسائلي <small>تطلع ويا الحكم بشكل عشوائي</small></h2>
  ${((S.cfg.mine)||[]).map((m,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="mine.${i}.t" value="${esc(m.t)}"><input class="ei es" data-ed="mine.${i}.src" value="${esc(m.src)}" placeholder="المصدر (اختياري)"></span><button class="x" data-mdel="${i}" aria-label="حذف">×</button></div>`).join('')}
  <label class="f">رسالة جديدة</label><textarea id="mt" placeholder="جملة كتبتيها أو حكمة تحبينها"></textarea><input id="ms" placeholder="المصدر (اختياري)">
@@ -427,8 +431,6 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
  else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}
  else if(a.pfadd!==undefined){const n=document.getElementById('pn').value.trim(),w=document.getElementById('pw').value.trim(),t2=document.getElementById('pt').value;if(!n||!w||!t2){flash('اكتبي الاسم وشنو تبين الصورة والوقت');return}S.cfg.proofs.push({k:'p'+Date.now().toString(36),n,what:w,tm:t2,from:add(todayK(),1)});flash('✓ انضافت')}
- else if(a.aksave!==undefined){const v=document.getElementById('ak').value.trim();if(!/^sk-ant-/.test(v)){flash('المفتاح لازم يبدي بـ sk-ant-');return}try{localStorage.setItem('dsys_key',v)}catch(e){}flash('✓ انحفظ المفتاح')}
- else if(a.akdel!==undefined){try{localStorage.removeItem('dsys_key')}catch(e){}flash('انمسح المفتاح')}
  else if(a.hoff){const h=S.cfg.habits[+a.hoff];h.off=!h.off;cfg()}
  else if(a.hdel){S.cfg.habits.splice(+a.hdel,1);cfg()}
  else if(a.tdel){S.cfg.tasks.splice(+a.tdel,1);cfg()}
@@ -441,6 +443,8 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else return;
  save();render()});
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
+ if(a.ref){const f=t.files&&t.files[0];if(f)setRef(+a.ref,f);return}
+ if(a.thr){S.cfg.proofs[+a.thr].th=+t.value/100;save();render();return}
  if(a.proof){unlockAudio();const f=t.files&&t.files[0];if(f)checkProof(a.proof,f);return}
  if(a.ed){const ps=a.ed.split('.');let o=S.cfg;for(let i=0;i<ps.length-1;i++){o=o[isNaN(ps[i])?ps[i]:+ps[i]];if(!o)return}const last=ps[ps.length-1],v=t.value.trim();
   if(last==='t'&&ps[0]!=='mine'&&!v||last==='l'&&!v||last==='n'&&!v){flash('الاسم ما يصير فاضي');render();return}o[last]=v;cfg();save();flash('✓ انعدل');return}
