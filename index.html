@@ -218,7 +218,7 @@ function fajrHM(k){try{const t=new adhan.PrayerTimes(new adhan.Coordinates(33.31
 const pStart=p=>p.auto==='fajr'?(fajrHM(todayK())||p.tm):p.tm;
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
 function pfState(k){const d=peek(todayK());return d&&d.pf&&d.pf[k]}
-function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>(p.from||S.cfg.pfFrom)<=todayK()&&pStart(p)&&hm>=pStart(p)&&!pfState(p.k))||null}
+function overdue(){return null;if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>(p.from||S.cfg.pfFrom)<=todayK()&&pStart(p)&&hm>=pStart(p)&&!pfState(p.k))||null}
 let AU=null,alarmOn=false;
 function wavURL(){const sr=22050,dur=1.6,n=Math.floor(sr*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -232,7 +232,7 @@ function alarm(on){if(on&&!alarmOn){alarmOn=true;unlockAudio();AU.muted=false;AU
 function greetHTML(){if(!greet||view!=='day')return '';const d=D(todayK());const left=HB.filter(([k])=>!OK(d.h[k])&&!NO(d.h[k]));const pr=d.p.filter(v=>!OK(v)&&!NO(v)).length;
  const pf=(S.cfg.proofs||[]).filter(p=>!pfState(p.k));
  return `<div class="sh gr"><div><h3>مهامج اليوم</h3>${d.vow?`<div class="tw"><b>عهد اليوم</b><span>${esc(d.vow.t)} ${esc(d.vow.tm||'')}</span></div>`:`<div class="tw"><b>عهد اليوم</b><span>ما حددتيه بعد، هو أول شي</span></div>`}
- ${pf.map(p=>`<div class="tw"><b>${esc(p.n)}</b><span>بإثبات صورة من ${esc(pStart(p))}</span></div>`).join('')}
+ 
  ${pr?`<div class="tw"><b>الصلوات</b><span>باقي ${pr}</span></div>`:''}${left.map(([k,t])=>`<div class="tw"><b>${esc(t)}</b></div>`).join('')}
  <div class="shf"><button class="go" data-greet>يلا نبدي</button></div></div></div>`}
 function proofHTML(){const p=testK?(S.cfg.proofs||[]).find(x=>x.k===testK):overdue();if(!p||(greet&&!testK))return '';alarm(true);
@@ -392,7 +392,7 @@ function hero(d){const dt=parse(cur),T=cur===todayK(),ms=msOf(cur),v=d.vow,prev=
  <div class="hfoot"><span>${acc?'كتاب القبول وصل ✓':'باقي '+left+' يوم لكتاب القبول'}</span>${nm?`<span>بعد ${diff(cur,nm.d)} يوم: ${esc(nm.t)}</span>`:''}${!T?`<button data-nav="0">رجوع لليوم</button>`:''}</div></section>`}
 function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();const prev=peek(add(cur,-1));
  const occ1=T?(()=>{const a=occ(cur).concat(tonight(cur)),b=occ(add(cur,1));const x=a[0]?a[0][0]:b[0]?'باجر: '+b[0][0]:'';return x?`<div class="strip"><b>اليوم والليلة</b>${esc(x)}</div>`:''})():'';
- return `${T?ticker():''}${hero(d)}${T?msgLine():''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${twiceCard()}${proofCard()}${occ1}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ return `${T?ticker():''}${hero(d)}${T?msgLine():''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${twiceCard()}${occ1}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>اليوم <small>${d.p.filter(OK).length}/5 صلوات</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div>
  <ul class="hl" style="margin-top:8px">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  ${colCards(d)}
@@ -465,16 +465,6 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="card"><h2>تنبيهات المناسبات <small>الجمعة، الاثنين والخميس، الأيام البيض…</small></h2>
  <div class="it2"><span>تنبيه بالليلة اللي قبل كل مناسبة، للـ3 أشهر الجاية<small>يتضاف لتقويم الآيفون. أعيديه كل 3 أشهر</small></span><input id="ot" type="time" value="20:30" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
  <div class="shf"><button class="go" data-occics>أضيفي تنبيهات المناسبات</button></div></div>
- <div class="card"><h2>منبه الفجر <small>إشعار حتى والموقع مسدود</small></h2>
- <p class="note" style="text-align:start;margin:0 0 8px">يشتغل بس من أيقونة الشاشة الرئيسية. بوقت الفجر يجيج إشعار، ويتكرر كل 4 دقايق كم مرة.</p>
- <div class="shf"><button class="go" data-push>${SUB()?'الإشعارات مفعّلة ✓ (إعادة)':'فعّلي الإشعارات'}</button></div>
- ${SUB()?`<label class="f">الرمز اللي ينلصق بـ GitHub باسم PUSH_CONFIG (خاص بيج، لا تنشرينه)</label><textarea id="subj" readonly style="font-size:11px;direction:ltr">${esc(PCFG())}</textarea><div class="shf"><button data-subcp>انسخي الرمز</button></div>`:''}</div>
- <div class="card"><h2>مهام بإثبات <small>يبدي بوقتها ويرن لحد ما تصورين</small></h2>
- ${(S.cfg.proofs||[]).map((p,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="proofs.${i}.n" value="${esc(p.n)}"><input class="ei es" data-ed="proofs.${i}.what" value="${esc(p.what)}" placeholder="شنو لازم تبين الصورة"></span>${p.auto==='fajr'?`<span class="tg" style="display:inline-flex;align-items:center">الفجر ${fajrHM(todayK())}</span>`:`<input type="time" data-ed="proofs.${i}.tm" value="${esc(p.tm)}" style="width:100px;border:1.5px solid var(--line);border-radius:10px;padding:6px">`}<button class="x" data-pfdel="${i}" aria-label="حذف">×</button></div>
- <div class="it2" style="border:0;padding-top:0">${p.rth?`<img src="${p.rth}" alt="" class="pth">`:''}<button class="tg" data-refcam="${i}">${refsOf(p).length?`أضيفي زاوية (${refsOf(p).length}/3)`:'صوّري الصورة المرجعية'}</button>${refsOf(p).length?`<button class="tg" data-refclr="${i}">امسحي الصور</button>`:''}<button class="tg" data-pftest="${p.k}">جربي هسه</button><label class="f" style="margin:0;flex:1">الدقة ${Math.round(Math.min(p.th||0.65,0.85)*100)}% <small>(المقترح 65%)</small><input type="range" min="50" max="85" step="5" value="${Math.round(Math.min(p.th||0.65,0.85)*100)}" data-thr="${i}" style="width:100%"></label></div>`).join('')}
- <label class="f">مهمة جديدة</label><input id="pn" placeholder="مثلاً: ترتيب السرير"><input id="pw" placeholder="شنو لازم تبين الصورة؟ مثلاً: سرير مرتب"><label class="f">يبدي من الساعة<input id="pt" type="time"></label>
- <div class="shf"><button class="go" data-pfadd>أضيفي</button></div>
- <p class="note" style="text-align:start;margin-top:12px">التحقق يصير جوه تلفونج: صوّري المكان مرة وحدة كصورة مرجعية، وكل يوم يقارن صورتج الجديدة وياها. الصور ما تطلع من التلفون.</p></div>
  <div class="card"><h2>رسائلي <small>تطلع ويا الحكم بشكل عشوائي</small></h2>
  ${((S.cfg.mine)||[]).map((m,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="mine.${i}.t" value="${esc(m.t)}"><input class="ei es" data-ed="mine.${i}.src" value="${esc(m.src)}" placeholder="المصدر (اختياري)"></span><button class="x" data-mdel="${i}" aria-label="حذف">×</button></div>`).join('')}
  <label class="f">رسالة جديدة</label><textarea id="mt" placeholder="جملة كتبتيها أو حكمة تحبينها"></textarea><input id="ms" placeholder="المصدر (اختياري)">
