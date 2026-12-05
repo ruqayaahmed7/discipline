@@ -74,7 +74,7 @@ nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}.seg2 button{min-height:40px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:700 14px Cairo}.seg2 button.on{background:var(--ink);color:var(--bg)}
 .sh.gr,.sh.pfo{align-items:center;z-index:30}.sh.gr>div,.sh.pfo>div{border-radius:22px;margin:16px;max-height:85vh;overflow:auto}
 .sh.pfo{background:rgba(200,55,30,.92)}.pfb{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;cursor:pointer;font-size:17px}
-.pfb2{display:inline-flex;align-items:center;cursor:pointer}.pth{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
+.pfb2{display:inline-flex;align-items:center;cursor:pointer}.pthb{border:0;padding:0;background:none;flex:none}.pth{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
 .it2 span b{display:block;font-weight:600}
 .vow{border:2px solid var(--ink)}.vow .vt{font-size:18px;font-weight:700;margin:0}.vow .vm{color:var(--mute);font-size:13px}.vdone{border-color:var(--line)}
 .vow .shf button:first-child{border-color:var(--ink)}
@@ -274,7 +274,7 @@ async function checkProof(k,file){const p=(S.cfg.proofs||[]).find(x=>x.k===k);if
 function refHTML(){if(!camFor)return '';const p=S.cfg.proofs[camFor.i];if(!p)return '';
  return `<div class="sh pfo refo"><div><h3>الصورة المرجعية: ${esc(p.n)}</h3><p class="note" style="text-align:start;margin:0 0 10px">صوّري ${esc(p.what)}. أحسن شي 3 صور من 3 زوايا تقف بيها عادةً، والموقع ياخذ الأقرب منها</p>${camHTML('احفظي الصورة المرجعية',`data-shot="ref:${camFor.i}"`)}<div class="shf"><button data-camx>إلغاء</button></div></div></div>`}
 function proofCard(){if(cur!==todayK())return '';const P=S.cfg.proofs||[];if(!P.length)return '';const d=D(cur);
- return `<div class="card"><h2>مهام بإثبات <small>${P.filter(p=>d.pf&&d.pf[p.k]).length}/${P.length}</small></h2>${P.map(p=>{const st=d.pf&&d.pf[p.k];return `<div class="it2"><span><b>${esc(p.n)}</b><small>${st?(st.ex?'معذورة: '+esc(st.ex):'انقبل '+esc(st.at||'')+(st.ai?' · تشابه '+st.sc+'%':' · بدون تحقق')):'من '+esc(pStart(p))+' · '+esc(p.what)}</small></span>${st&&st.th?`<img src="${st.th}" alt="" class="pth">`:`<button class="tg" data-pfnow="${p.k}">صوّري</button>`}</div>`}).join('')}</div>`}
+ return `<div class="card"><h2>مهام بإثبات <small>${P.filter(p=>d.pf&&d.pf[p.k]).length}/${P.length}</small></h2>${P.map(p=>{const st=d.pf&&d.pf[p.k];return `<div class="it2"><span><b>${esc(p.n)}</b><small>${st?(st.ex?'معذورة: '+esc(st.ex):'انقبل '+esc(st.at||'')+(st.ai?' · تشابه '+st.sc+'%':' · بدون تحقق')):'من '+esc(pStart(p))+' · '+esc(p.what)}</small></span>${st&&st.th?`<button class="pthb" data-pfmenu="${p.k}" aria-label="خيارات الصورة"><img src="${st.th}" alt="" class="pth"></button>`:st?`<button class="tg" data-pfmenu="${p.k}">خيارات</button>`:`<button class="tg" data-pfnow="${p.k}">صوّري</button>`}</div>`}).join('')}</div>`}
 const ALLMSG=()=>MSG.concat(((S.cfg&&S.cfg.mine)||[]).filter(m=>m.t&&m.t.trim()).map(m=>[m.t,m.src||'من كتاباتي']));
 const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
 const HFA=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
@@ -435,7 +435,12 @@ function resView(){const t=todayK(),ms=(S.ms||[]).map((m,i)=>({...m,i})).sort((a
  <div class="card"><h2>الخطوة الجاية لكل ورقة</h2>${PAPERS.map(([k,l])=>{const p=S.papers[k]||{};return `<div class="pp"><b>${l}</b><input data-pn="${k}" value="${esc(p.next)}" placeholder="شنو أول شي لازم يصير؟"></div>`}).join('')}</div>
  ${ideasCard(true)}`}
 function progView(){return `<div class="seg2">${[['week','الأسبوع'],['month','الشهر']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='week'?weekView():monthView())}
-let pv='week',qc=false;
+let pv='week',qc=false,pfMenu=null;
+function pfMenuHTML(){if(!pfMenu)return '';const p=(S.cfg.proofs||[]).find(x=>x.k===pfMenu);if(!p)return '';const st=pfState(p.k)||{};const late=nowHM()>=pStart(p);
+ return `<div class="sh" data-sh="close"><div><h3>${esc(p.n)}</h3>${st.th?`<img src="${st.th}" alt="" style="width:100%;border-radius:14px;margin-bottom:10px">`:''}
+ ${st.th?`<div class="shf"><button data-pfdelimg>امسحي الصورة بس</button></div><p class="note" style="text-align:start;margin:4px 0 10px">الإثبات يبقى محسوب، بس الصورة تنمسح من التلفون</p>`:''}
+ <div class="shf"><button data-pfundo>امسحي الإثبات كله</button></div><p class="note" style="text-align:start;margin:4px 0 10px">${late?'انتبهي: وقتها فات، فإذا مسحتيه يرجع المنبه يرن لحد ما تصورين من جديد':'ترجع المهمة مثل ما كانت، وتصورين بوقتها'}</p>
+ <div class="shf"><button class="go" data-pfmx>رجوع</button></div></div></div>`}
 function qcHTML(){if(!qc)return '';return `<div class="sh" data-sh="close"><div><h3>فكرة سريعة</h3><p class="note" style="text-align:start;margin:0 0 8px">اكتبيها وارجعي لشغلج. تنفرز بمراجعة الأسبوع</p><textarea id="qct" placeholder="شنو براسج؟"></textarea><div class="shf"><button data-qcx>إلغاء</button><button class="go" data-qcs>احفظي</button></div></div></div>`}
 function label(key,x){const[t,i]=key.split(':');
  if(t==='pr')return 'صلاة '+PR[i];if(t==='h')return HB.find(h=>h[0]===i)[1];if(t==='top')return x.top[i].t||('مهمة '+(+i+1));if(t==='cl'){const[,ck,ik]=key.split(':'),c=S.cfg.cols.find(c=>c.k===ck),it=c&&c.items.find(z=>z.k===ik);return it?it.t:'مهمة'}
@@ -492,8 +497,8 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="card"><h2>أزرار مهمة اليوم</h2>${T.map((t,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="tasks.${i}.l" value="${esc(t.l)}"></span>${T.length>1?`<button class="x" data-tdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
  <p class="note">المهام المكتوبة تحت زر محذوف تبقى محفوظة</p></div>`}
 const app=document.getElementById('app');
-function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';app.innerHTML=head()+({day:dayView,res:resView,prog:progView,set:setView})[view]()+sheetHTML()+qcHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
-app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target.classList.contains('pfo')){sheet=null;qc=false;render();return}const b=e.target.closest('button,td.c,.tick');if(!b)return;const a=b.dataset,d=()=>D(cur);
+function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';app.innerHTML=head()+({day:dayView,res:resView,prog:progView,set:setView})[view]()+sheetHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target.classList.contains('pfo')){sheet=null;qc=false;pfMenu=null;render();return}const b=e.target.closest('button,td.c,.tick');if(!b)return;const a=b.dataset,d=()=>D(cur);
  if(a.v){view=a.v;render();scrollTo(0,0);return}
  if(a.nav!==undefined){cur=a.nav==='0'?todayK():add(cur,a.nav==='1'?-1:1);render();return}
  if(a.mn){const t=parse(cur);cur=iso(new Date(t.getFullYear(),t.getMonth()+Number(a.mn),1));render();return}
@@ -552,6 +557,10 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.fclr!==undefined){S.focus=null;alarm(false);setTimeout(()=>{const r=document.querySelector('[data-ptf=reach]');r&&r.focus()},60)}
  else if(a.wkd!==undefined){const w=(S.wk||(S.wk={}))[wkKey(todayK())];if(w)w.done=w.done?0:1}
  else if(a.refclr!==undefined){const p=S.cfg.proofs[+a.refclr];delete p.refs;delete p.ref;delete p.rth}
+ else if(a.pfmenu){pfMenu=a.pfmenu;render();return}
+ else if(a.pfmx!==undefined){pfMenu=null;render();return}
+ else if(a.pfdelimg!==undefined){const st=pfState(pfMenu);if(st){delete st.th}pfMenu=null;flash('✓ انمسحت الصورة')}
+ else if(a.pfundo!==undefined){const d=D(todayK());if(d.pf)delete d.pf[pfMenu];pfMenu=null;flash('انمسح الإثبات')}
  else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
  else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
  else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}
