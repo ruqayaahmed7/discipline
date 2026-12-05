@@ -162,6 +162,14 @@ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
 let sheet=null;
+const VPUB='BGSboenxrU_44sC5U8mur7V3OUBj0qUynqTlTASuz4YIw76p4B0KbS0jqyelu2i522PjKfYlQU78EzNZdyfm-Kg';
+const SUB=()=>{try{return localStorage.getItem('dsys_sub')||''}catch(e){return ''}};
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))}
+async function enablePush(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){flash('افتحي الموقع من أيقونة الشاشة الرئيسية أول');return}
+ try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const pm=await Notification.requestPermission();if(pm!=='granted'){flash('لازم تسمحين بالإشعارات');return}
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VPUB)});
+  localStorage.setItem('dsys_sub',JSON.stringify(sub));flash('✓ انفعّلت الإشعارات');render()}catch(e){flash('ما انفعّلت: '+(e&&e.message||e))}}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 let greet=true,pfBusy=false,pfMsg='',hiddenAt=0;
 const KEY=()=>{try{return localStorage.getItem('dsys_key')||''}catch(e){return ''}};
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
@@ -337,6 +345,10 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="card"><h2>تنبيهات المناسبات <small>الجمعة، الاثنين والخميس، الأيام البيض…</small></h2>
  <div class="it2"><span>تنبيه بالليلة اللي قبل كل مناسبة، للـ3 أشهر الجاية<small>يتضاف لتقويم الآيفون. أعيديه كل 3 أشهر</small></span><input id="ot" type="time" value="20:30" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
  <div class="shf"><button class="go" data-occics>أضيفي تنبيهات المناسبات</button></div></div>
+ <div class="card"><h2>منبه الفجر <small>إشعار حتى والموقع مسدود</small></h2>
+ <p class="note" style="text-align:start;margin:0 0 8px">يشتغل بس من أيقونة الشاشة الرئيسية. بوقت الفجر يجيج إشعار، ويتكرر كل 4 دقايق كم مرة.</p>
+ <div class="shf"><button class="go" data-push>${SUB()?'الإشعارات مفعّلة ✓ (إعادة)':'فعّلي الإشعارات'}</button></div>
+ ${SUB()?`<label class="f">الرمز اللي ينلصق بـ GitHub باسم PUSH_SUB</label><textarea id="subj" readonly style="font-size:11px;direction:ltr">${esc(SUB())}</textarea><div class="shf"><button data-subcp>انسخي الرمز</button></div>`:''}</div>
  <div class="card"><h2>مهام بإثبات <small>منبه ما يوقف إلا بصورة</small></h2>
  ${(S.cfg.proofs||[]).map((p,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="proofs.${i}.n" value="${esc(p.n)}"><input class="ei es" data-ed="proofs.${i}.what" value="${esc(p.what)}" placeholder="شنو لازم تبين الصورة"></span><input type="time" data-ed="proofs.${i}.tm" value="${esc(p.tm)}" style="width:100px;border:1.5px solid var(--line);border-radius:10px;padding:6px"><button class="x" data-pfdel="${i}" aria-label="حذف">×</button></div>`).join('')}
  <label class="f">مهمة جديدة</label><input id="pn" placeholder="مثلاً: ترتيب السرير"><input id="pw" placeholder="شنو لازم تبين الصورة؟ مثلاً: سرير مرتب"><label class="f">آخر وقت<input id="pt" type="time"></label>
@@ -404,6 +416,8 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.occics!==undefined){const tm=document.getElementById('ot').value||'20:30',ev=[];for(let i=0;i<92;i++){const k=add(todayK(),i),o=occ(add(k,1)).map(x=>x[0]),tn=tonight(k).map(x=>x[0]);const all=tn.concat(o.map(x=>'باجر: '+x));if(all.length)ev.push([k,tm,all.join(' · ')])}icsMany(ev,'occasions');return}
  else if(a.madd!==undefined){const t=document.getElementById('mt').value.trim(),sr=document.getElementById('ms').value.trim();if(!t){flash('اكتبي الرسالة');return}(S.cfg.mine||(S.cfg.mine=[])).push({t,src:sr});flash('✓ انضافت')}
  else if(a.mdel){S.cfg.mine.splice(+a.mdel,1)}
+ else if(a.push!==undefined){enablePush();return}
+ else if(a.subcp!==undefined){const v=SUB(),t=document.getElementById('subj');try{navigator.clipboard.writeText(v).then(()=>flash('✓ انتسخ'),()=>{t.select();flash('اضغطي مطوّل وانسخي')})}catch(e){t.select()}return}
  else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
  else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
  else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}

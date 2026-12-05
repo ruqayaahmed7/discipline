@@ -1,0 +1,29 @@
+name: Fajr alarm
+on:
+  schedule:
+    - cron: '30 23 * * *'   # 02:30 Baghdad; the job then waits until Fajr
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification now'
+        type: boolean
+        default: true
+jobs:
+  alarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save web-push@3 adhan@4
+      - run: node scripts/fajr.mjs
+        env:
+          PUSH_SUB: ${{ secrets.PUSH_SUB }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+          METHOD: MuslimWorldLeague
+          OFFSET_MIN: '0'
+          REPEAT: '4'
+          GAP_MIN: '4'
