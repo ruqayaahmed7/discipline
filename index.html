@@ -185,10 +185,16 @@ const pStart=p=>p.auto==='fajr'?(fajrHM(todayK())||p.tm):p.tm;
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
 function pfState(k){const d=peek(todayK());return d&&d.pf&&d.pf[k]}
 function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>(p.from||S.cfg.pfFrom)<=todayK()&&pStart(p)&&hm>=pStart(p)&&!pfState(p.k))||null}
-let AC=null,alarmT=null;
-function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-function beep(){if(!AC)return;const t=AC.currentTime;[0,0.25,0.5].forEach(o=>{const g=AC.createGain(),os=AC.createOscillator();os.type='square';os.frequency.value=880;g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.4,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.2);os.connect(g);g.connect(AC.destination);os.start(t+o);os.stop(t+o+0.22)})}
-function alarm(on){if(on&&!alarmT){unlockAudio();beep();alarmT=setInterval(beep,1200)}if(!on&&alarmT){clearInterval(alarmT);alarmT=null}}
+let AU=null,alarmOn=false;
+function wavURL(){const sr=22050,dur=1.6,n=Math.floor(sr*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const t=i/sr,ph=t%0.4,on=ph<0.25&&t<1.2,f=(Math.floor(t/0.4)%2)?1046:880,s=on?(Math.sin(2*Math.PI*f*t)>0?1:-1)*0.9:0;v.setInt16(44+i*2,s*32767,true)}
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!AU){AU=new Audio(wavURL());AU.loop=true;AU.volume=1;AU.setAttribute('playsinline','');AU.preload='auto'}
+ if(!alarmOn){AU.muted=true;const p=AU.play();if(p&&p.then)p.then(()=>{if(!alarmOn){AU.pause();AU.currentTime=0}AU.muted=false}).catch(()=>{AU.muted=false})}}
+function alarm(on){if(on&&!alarmOn){alarmOn=true;unlockAudio();AU.muted=false;AU.currentTime=0;const p=AU.play();if(p&&p.catch)p.catch(()=>{});try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
+ if(!on&&alarmOn){alarmOn=false;if(AU){AU.pause();AU.currentTime=0}}}
 function greetHTML(){if(!greet||view!=='day')return '';const d=D(todayK());const left=HB.filter(([k])=>!OK(d.h[k])&&!NO(d.h[k]));const pr=d.p.filter(v=>!OK(v)&&!NO(v)).length;
  const pf=(S.cfg.proofs||[]).filter(p=>!pfState(p.k));
  return `<div class="sh gr"><div><h3>مهامج اليوم</h3>${d.vow?`<div class="tw"><b>عهد اليوم</b><span>${esc(d.vow.t)} ${esc(d.vow.tm||'')}</span></div>`:`<div class="tw"><b>عهد اليوم</b><span>ما حددتيه بعد، هو أول شي</span></div>`}
