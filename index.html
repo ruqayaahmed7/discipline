@@ -38,6 +38,13 @@ nav button.on{background:var(--ink);color:var(--bg)}nav button.gear{flex:0 0 48p
 .dnav .mid{flex:1;text-align:center}.dnav .mid b{font-family:"Reem Kufi";font-size:22px;display:block;line-height:1.1}.dnav .mid span{font-size:14px;color:var(--mute)}
 .today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
 .carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
+.vow{border:2px solid var(--ink)}.vow .vt{font-size:18px;font-weight:700;margin:0}.vow .vm{color:var(--mute);font-size:13px}.vdone{border-color:var(--line)}
+.vow .shf button:first-child{border-color:var(--ink)}
+.twice{border-inline-start:4px solid var(--acc)}.tw{padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.tw:last-child{border:0}.tw b{display:block}.tw span{color:var(--mute);font-size:13px}
+.occ .oc{padding:6px 0;border-bottom:1px dashed var(--line)}.occ .oc p{margin:0;font-size:15px;line-height:1.7}.occ .oc small{color:var(--mute);font-size:12px}
+.stk{font-size:12px;color:var(--acc);font-weight:700;white-space:nowrap}
+.ei{border:0;border-bottom:1px dashed var(--line);padding:4px 2px;font-size:15px}.ei.es{font-size:13px;color:var(--mute)}
+.it2 .eiw{flex:1;display:flex;flex-direction:column;gap:2px}
 .msg{position:relative;border-top:3px solid var(--ink)}.msg p{margin:0 0 8px;font-size:16px;line-height:1.7;padding-inline-end:30px}.msg small{color:var(--mute);font-size:12px;display:block;direction:auto}.msg .x{position:absolute;top:8px;inset-inline-end:6px}
 .evh{background:var(--accs);color:var(--acc);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;margin-top:10px}
 .pg{padding:8px 0;border-bottom:1px dashed var(--line)}.pg:last-of-type{border:0}
@@ -150,6 +157,48 @@ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
 let sheet=null;
+const ALLMSG=()=>MSG.concat(((S.cfg&&S.cfg.mine)||[]).filter(m=>m.t&&m.t.trim()).map(m=>[m.t,m.src||'من كتاباتي']));
+const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+const HFA=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+function hij(k){try{const o={};HF.formatToParts(parse(k)).forEach(x=>o[x.type]=+x.value);return {d:o.day,m:o.month}}catch(e){return {d:0,m:0}}}
+function occ(k){const w=parse(k).getDay(),h=hij(k),r=[];
+ if(w===5)r.push(['يوم الجمعة: سورة الكهف، والإكثار من الصلاة على النبي ﷺ، وتحرّي ساعة الإجابة آخر ساعة بعد العصر','الكهف: المستدرك للحاكم وصححه الألباني (صحيح الجامع 6470) · الصلاة على النبي: سنن أبي داود (1047) · ساعة الإجابة: سنن أبي داود (1048)']);
+ if((w===1||w===4)&&!(h.m===9)&&!(h.m===12&&h.d>=10&&h.d<=13))r.push([`صيام ${w===1?'الاثنين':'الخميس'} مستحب`,'سنن الترمذي (747)']);
+ if(h.d>=13&&h.d<=15&&h.m!==9&&!(h.m===12&&h.d===13))r.push(['من الأيام البيض، يستحب صيامها','سنن النسائي (2420)']);
+ if(h.m===12&&h.d>=1&&h.d<=9)r.push(['من العشر الأوائل من ذي الحجة، أفضل أيام السنة للعمل الصالح','صحيح البخاري (969)']);
+ if(h.m===12&&h.d===9)r.push(['يوم عرفة: صيامه يكفّر سنتين','صحيح مسلم (1162)']);
+ if(h.m===12&&h.d===10)r.push(['عيد الأضحى، ما يجوز صيامه','صحيح مسلم (1138)']);
+ if(h.m===12&&h.d>=11&&h.d<=13)r.push(['من أيام التشريق: أيام أكل وشرب وذكر لله','صحيح مسلم (1141)']);
+ if(h.m===1&&h.d===9)r.push(['تاسوعاء: يستحب صيامه ويا عاشوراء','صحيح مسلم (1134)']);
+ if(h.m===1&&h.d===10)r.push(['عاشوراء: صيامه يكفّر السنة اللي قبله','صحيح مسلم (1162)']);
+ if(h.m===8&&h.d===1)r.push(['بداية شعبان: كان النبي ﷺ يكثر الصيام بيه','صحيح البخاري (1969)']);
+ if(h.m===9&&h.d>=21)r.push(['من العشر الأواخر من رمضان: تحرّي ليلة القدر','صحيح البخاري (2017)']);
+ if(h.m===10&&h.d===1)r.push(['عيد الفطر، ما يجوز صيامه','صحيح مسلم (1138)']);
+ if(h.m===10&&h.d>=2)r.push(['صيام ست من شوال','صحيح مسلم (1164)']);
+ return r}
+function tonight(k){const n=hij(add(k,1)),r=[];if(n.m===9&&[21,23,25,27,29].includes(n.d))r.push(['الليلة ليلة وترية من العشر الأواخر، تحرّي بيها ليلة القدر','صحيح البخاري (2017)']);return r}
+function occCard(){const k=cur,t=occ(k),tn=tonight(k),tm=occ(add(k,1)),late=new Date().getHours()>=21&&k===todayK();
+ let hd='';try{hd=HFA.format(parse(k))}catch(e){}
+ const li=(a,pre)=>a.map(([x,src])=>`<div class="oc"><p>${pre}${esc(x)}</p><small>${esc(src)}</small></div>`).join('');
+ const body=li(t,'')+li(tn,'')+li(tm,'باجر: ')+(late?li([['قبل النوم: آية الكرسي، وآخر آيتين من سورة البقرة، وسورة الملك','آية الكرسي: البخاري (2311) · خواتيم البقرة: البخاري (5009) · الملك: الترمذي (2891) وحسّنه']],''):'');
+ return `<div class="card occ"><h2>اليوم والليلة <small>${esc(hd)}</small></h2>${body||'<p class="note">ماكو مناسبة خاصة اليوم أو باجر</p>'}<p class="note">التاريخ الهجري حسب تقويم أم القرى، وممكن يفرق يوم عن الإعلان الرسمي بالعراق</p></div>`}
+function firstDay(){const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return d&&(d.p.some(v=>OK(v)||NO(v))||Object.keys(d.h).length||d.vow)}).sort();return ks[0]||todayK()}
+function streak(h){let k=todayK(),n=0,gap=0;const f=firstDay();if(!OK((peek(k)||{h:{}}).h[h]))k=add(k,-1);
+ while(k>=f){const v=OK((peek(k)||{h:{}}).h[h]);if(v){n++;gap=0}else{gap++;if(gap>=2)break}k=add(k,-1)}return n}
+function vowCard(d){if(cur!==todayK()||LOCK(cur))return '';const prev=peek(add(cur,-1));
+ if(!d.vow)return `<div class="card vow"><h2>عهد اليوم <small>قبل أي شي ثاني</small></h2>
+ <label class="f">شنو الشي الوحيد اللي لازم يصير اليوم؟</label><input id="vt" value="${esc(prev&&prev.next||'')}" placeholder="مثلاً: أصلّح جدول 3 بالورقة">
+ <div class="rm"><label class="f">بأي ساعة؟<input id="vh" type="time"></label><label class="f">وإذا تعبت، شنو أقل شي؟<input id="vm" placeholder="أفتح الملف وأكتب جملة"></label></div>
+ <div class="shf"><button data-vow="0">ألتزم</button><button class="go" data-vow="1">ألتزم وذكّريني</button></div></div>`;
+ const v=d.vow,r=v.r;return `<div class="card vow ${r?'vdone':''}"><h2>عهد اليوم <small>${esc(v.tm||'')}</small></h2><p class="vt">${esc(v.t)}</p>${v.min?`<small class="vm">أقل شي: ${esc(v.min)}</small>`:''}
+ <div class="opt" style="margin-top:12px"><button data-vr="1" class="${r===1?'on':''}"><b>✓</b>سويته</button><button data-vr="h" class="${r==='h'?'on':''}"><b>½</b>الأقل بس</button><button data-vr="x" class="${r==='x'?'on':''}"><b>✗</b>ما سويته</button></div></div>`}
+function twiceCard(){if(cur!==todayK())return '';const y=add(cur,-1);if(y<firstDay())return '';const yd=peek(y)||{h:{}},td=peek(cur)||{h:{}};
+ const miss=S.cfg.habits.filter(h=>!h.off&&h.k!=='side'&&!OK(yd.h[h.k])&&!OK(td.h[h.k]));const vm=yd.vow&&yd.vow.r==='x';
+ if(!miss.length&&!vm)return '';
+ return `<div class="card twice"><h2>لا تفوتينها يومين</h2><p class="note" style="text-align:start;margin:0 0 6px">هاي فاتت البارحة. اليوم تكفي نسختها الصغرى حتى ما تنقطع السلسلة</p>${vm?`<div class="tw"><b>عهد البارحة</b><span>${esc(yd.vow.t)}</span></div>`:''}${miss.map(h=>`<div class="tw"><b>${esc(h.t)}</b><span>${h.min?'الأقل: '+esc(h.min):'اكتبي نسختها الصغرى من الإعدادات'}</span></div>`).join('')}</div>`}
+function icsMany(evs,name){const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const cl=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//discipline//ar'];evs.forEach(([dt,tm,title],i)=>{L.push('BEGIN:VEVENT','UID:'+Date.now()+'-'+i+'@discipline','DTSTAMP:'+now,'DTSTART:'+dt.replace(/-/g,'')+'T'+tm.replace(':','')+'00','DURATION:PT15M','SUMMARY:'+cl(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cl(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT')});L.push('END:VCALENDAR');
+ const u=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));const l=document.createElement('a');l.href=u;l.download=(name||'reminders')+'.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);flash('افتحي الملف واختاري Add All')}
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function colOn(c,k){if(!c.days.includes(parse(k).getDay()))return false;if(k!==todayK()||!c.from||!c.to)return true;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return c.from<=c.to?hm>=c.from&&hm<c.to:hm>=c.from||hm<c.to}
 function colSum(c){const d=c.days.length===7?'كل يوم':c.days.map(i=>DAYS[i]).join('، ');return d+(c.from&&c.to?` · من ${c.from} لـ ${c.to}`:'')}
@@ -157,9 +206,9 @@ function colCards(d){return S.cfg.cols.filter(c=>colOn(c,cur)).map(c=>{const st=
  return `<div class="card col"><h2>${esc(c.n)} <small>${dn}/${c.items.length}</small></h2><ul class="hl">${c.items.map(it=>`<li><button class="box ${CL(st[it.k])}" data-pick="cl:${c.k}:${it.k}" aria-label="${esc(it.t)}">${MK(st[it.k])}</button><div class="t"><b>${esc(it.t)}</b> ${RM(d,'cl:'+c.k+':'+it.k)}</div></li>`).join('')}</ul>${c.from&&c.to?`<p class="note">تنفتح من ${c.from} لـ ${c.to}</p>`:''}</div>`}).join('')}
 const MSG=[["خطط بصيغة «إذا… راح…» تزيد الالتزام أكثر من النية العامة. قاعدتج: إذا صليت العشاء، أفتح الموقع دقيقتين.", "Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493–503."], ["تحليل لـ94 دراسة لكى إن نوايا التنفيذ («إذا… راح…») ترفع تحقيق الأهداف بأثر متوسط إلى كبير (d ≈ 0.65).", "Gollwitzer, P. M., & Sheeran, P. (2006). Advances in Experimental Social Psychology, 38, 69–119."], ["تكوين العادة أخذ بالمتوسط 66 يوم، ويتراوح من 18 إلى 254. ويوم واحد فايت ما أثّر بشكل واضح على تكوّن العادة، فلا توقفين.", "Lally, P., et al. (2010). How are habits formed. European Journal of Social Psychology, 40(6), 998–1009."], ["طلاب توقعوا يخلصون رسالة التخرج بحدود 34 يوم، وخلصوها فعلياً بحدود 55. هذا اسمه «مغالطة التخطيط»: احسبي وقت أكثر من اللي تتوقعيه.", "Buehler, R., Griffin, D., & Ross, M. (1994). Journal of Personality and Social Psychology, 67(3), 366–381."], ["المهام اللي ما خلصت تبقى تدور بالراس وتشتت، بس كتابة خطة محددة إلها تهدّي هالتفكير. هذا سبب مربع «أول خطوة باجر» و«موقف الأفكار».", "Masicampo, E. J., & Baumeister, R. F. (2011). Journal of Personality and Social Psychology, 101(4), 667–683."], ["من بين أشياء كثيرة ترفع الحماس بالشغل، أقواها الإحساس بالتقدم، حتى لو كان صغير. خطوة صغيرة اليوم تكفي.", "Amabile, T. M., & Kramer, S. J. (2011). The Progress Principle. Harvard Business Review Press."], ["تخيّلي الهدف، وبعدها تخيّلي العقبة الحقيقية اللي راح توكفج، وخططي إلها بـ«إذا… راح…». هذا أنفع من التخيّل الإيجابي وحده.", "Oettingen, G. (2014). Rethinking Positive Thinking: Inside the New Science of Motivation. Current/Penguin."], ["سقراط بمحاكمته: «الحياة اللي ما تُفحص ما تستاهل تنعاش». المراجعة الأسبوعية هي فحصج لحياتج.", "Plato, Apology 38a."], ["سقراط كال إنه أحكم من غيره بس لأنه ما يدّعي إنه يعرف شي ما يعرفه. اعترافج بـ✗ صادقة هو نفس هالحكمة.", "Plato, Apology 21d."], ["ابن الهيثم: الباحث عن الحقيقة لازم يجعل نفسه خصماً لكل ما يقرأ، ويشك حتى بنفسه، حتى ما يميل ويا هواه.", "ابن الهيثم، الشكوك على بطليموس (القرن 11م)."], ["جملة «نحن ما نفعله بتكرار، فالتميز عادة» مشهورة إنها لأرسطو، بس صاحبها فعلياً Will Durant يشرح أرسطو. دائماً اسألي عن المصدر.", "Durant, W. (1926). The Story of Philosophy. Simon & Schuster."], ["«إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ»", "سورة الرعد، الآية 11."], ["«أحبّ الأعمال إلى الله أدومها وإن قلّ». القليل الدائم أحسن من الكثير المنقطع.", "صحيح البخاري (6464)، صحيح مسلم (783)."], ["سينيكا: بينما نأجّل، الحياة تمرّ مسرعة. خذي من وقتج ولا تخليه ينسرق منج.", "Seneca, Letters to Lucilius, Letter 1."], ["«وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ»", "سورة النجم، الآية 39."], ["«فَإِذَا فَرَغْتَ فَانصَبْ». من تخلصين شغلة، ابدي باللي بعدها.", "سورة الشرح، الآية 7."], ["«وَقُل رَّبِّ زِدْنِي عِلْمًا»", "سورة طه، الآية 114."], ["«إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ فَتَبَيَّنُوا». التثبّت من الخبر قبل قبوله، وهذا منهج قبل ما يكون عادة.", "سورة الحجرات، الآية 6."], ["«وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ». لا تمشين ورا شي ما عندج بيه علم.", "سورة الإسراء، الآية 36."], ["«احرص على ما ينفعك، واستعن بالله ولا تعجز».", "صحيح مسلم (2664)."], ["«اغتنم خمساً قبل خمس: شبابك قبل هرمك، وصحتك قبل سقمك، وغناك قبل فقرك، وفراغك قبل شغلك، وحياتك قبل موتك».", "المستدرك للحاكم، وصححه الألباني في صحيح الجامع (1077)."], ["«إن الله يحب إذا عمل أحدكم عملاً أن يتقنه».", "شعب الإيمان للبيهقي، وحسّنه الألباني في صحيح الجامع (1880)."], ["ابن خلدون: الملكة، يعني المهارة الراسخة، ما تحصل إلا بتكرار الفعل مرة بعد مرة حتى ترسخ. العادة تنبني بالتكرار، مو بالحماس.", "مقدمة ابن خلدون، الباب السادس (في العلوم والتعليم)."], ["الغزالي: الأخلاق الحسنة تُكتسب بالمجاهدة والرياضة، يعني إنك تتكلّف الفعل أول، لحد ما يصير طبعاً فيك.", "الغزالي، إحياء علوم الدين، كتاب رياضة النفس."], ["المتنبي: «على قدر أهل العزم تأتي العزائمُ، وتأتي على قدر الكرام المكارمُ».", "ديوان المتنبي."], ["«قيمة كل امرئ ما يُحسنه».", "تُنسب إلى علي بن أبي طالب، نهج البلاغة (قصار الحكم)."], ["أرسطو: نصير عادلين بأن نعمل أعمال العدل، وشجعان بأن نعمل أعمال الشجاعة. الفضيلة تنبني بالفعل المتكرر، مو بالنية.", "Aristotle, Nicomachean Ethics, Book II, 1103a–b."], ["أرسطو: سنونو واحد ما يصنع ربيع، ولا يوم واحد. يوم حلو ما يعني إنج وصلتي، ويوم سيئ ما يعني إنج خسرتي.", "Aristotle, Nicomachean Ethics, Book I, 1098a."], ["ماركوس أوريليوس، الإمبراطور، كتب لنفسه: من تكسل الصبح عن القيام، كول لنفسك: أنا قائمة لأسوي شغل الإنسان.", "Marcus Aurelius, Meditations, 5.1."], ["إبكتيتوس: أشياء بإيدنا وأشياء مو بإيدنا. قرار المجلة مو بإيدج، بس تصحيح الورقة اليوم بإيدج.", "Epictetus, Enchiridion, 1."], ["سينيكا: مو إن عمرنا قصير، بس إحنا نضيّع منه هواية.", "Seneca, De Brevitate Vitae (On the Shortness of Life), 1."], ["ديكارت، ثاني قاعدة من منهجه: قسّم كل صعوبة لأجزاء بقدر ما تحتاج حتى تنحل. الورقة الكبيرة تنحل جزء جزء.", "Descartes, Discourse on the Method (1637), Part II."], ["ديكارت، أول قاعدة من منهجه: لا تقبل أي شي كحقيقة إلا إذا عرفته بوضوح بنفسك.", "Descartes, Discourse on the Method (1637), Part II."], ["فرانسيس بيكون: اقرأ لا لتعارض، ولا لتصدّق وتسلّم، بل لتزن وتتأمل.", "Francis Bacon, Essays (1625), «Of Studies»."], ["بنجامين فرانكلين سوّى جدول بـ13 فضيلة، وكل يوم يأشر نقطة على اللي قصّر بيها. يعني نفس متتبّعج، قبل 250 سنة تقريباً.", "Benjamin Franklin, The Autobiography, Part Two."], ["فاينمان: أول مبدأ إنك ما تخدع نفسك، وانت أسهل شخص تخدعه. هذا سبب الـ✓ بدليل.", "Feynman, R. (1974). «Cargo Cult Science», Caltech commencement address."], ["همنغواي كان يوقف الكتابة وهو يعرف شنو يصير بعدها، حتى يبدي اليوم الثاني بسهولة. هذا بالضبط مربع «أول خطوة باجر».", "Hemingway, E. (1964). A Moveable Feast."], ["الروائي أنتوني ترولوب كتب عشرات الروايات بجانب وظيفته بالبريد، لأنه التزم بعدد كلمات محدد كل ربع ساعة، كل يوم قبل الدوام.", "Anthony Trollope, An Autobiography (1883)."], ["جملة «الجنون هو تكرار نفس الشي وتوقّع نتيجة مختلفة» مشهورة إنها لآينشتاين، بس ما اكو دليل إنه كالها. أقدم ظهور معروف إلها بكتيّب منظمة دعم بالثمانينات.", "Quote Investigator (2017), «Insanity Is Doing the Same Thing Over and Over Again»."]];
 function msgCard(){const n=Date.now(),m=S.msg||(S.msg={seen:[],i:-1,next:0,hide:0});
- if(n>=m.next||m.i<0){let pool=MSG.map((_,i)=>i).filter(i=>!m.seen.includes(i));if(!pool.length){m.seen=[];pool=MSG.map((_,i)=>i).filter(i=>i!==m.i)}
+ if(n>=m.next||m.i<0){const AM=ALLMSG();let pool=AM.map((_,i)=>i).filter(i=>!m.seen.includes(i));if(!pool.length){m.seen=[];pool=AM.map((_,i)=>i).filter(i=>i!==m.i)}
   m.i=pool[Math.floor(Math.random()*pool.length)];m.seen.push(m.i);m.next=n+(2+Math.random()*7)*36e5;m.hide=0;try{localStorage.setItem('dsys',JSON.stringify(S))}catch(e){}}
- if(m.hide)return '';const[t,src]=MSG[m.i];return `<div class="card msg"><button class="x" data-msgx aria-label="إخفاء">×</button><p>${esc(t)}</p><small>المصدر: ${esc(src)}</small></div>`}
+ const AM2=ALLMSG();if(m.hide||!AM2[m.i])return '';const[t,src]=AM2[m.i];return `<div class="card msg"><button class="x" data-msgx aria-label="إخفاء">×</button><p>${esc(t)}</p><small>المصدر: ${esc(src)}</small></div>`}
 function ev(key,x){const[t,i]=key.split(':');
  if(t==='h'&&i==='paper'){const pt=PT(x);if(!Object.values(pt).some(v=>v&&v.reach&&v.reach.trim()))return 'اكتبي «وين وصلت» بمهمة اليوم أول، هذا دليلج';}
  if(t==='h'&&i==='quran'&&!(String(x.qf||'').trim()&&String(x.qt||'').trim()))return 'اكتبي من صفحة كم لكم أول';
@@ -193,9 +242,9 @@ function head(){const t=todayK();const n=diff(START,t)+1,left=diff(t,END);
 function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
  const carry=prev&&prev.next?`<div class="card carry"><b>خطوتج الأولى اليوم (كتبتيها البارحة)</b>${esc(prev.next)}</div>`:'';
  return `<div class="card"><div class="dnav"><button data-nav="1" aria-label="اليوم السابق">›</button><div class="mid"><b>${DN[dt.getDay()]}</b><span>${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</span>${cur!==todayK()?'<br><button class="today" data-nav="0">رجوع لليوم</button>':''}</div><button data-nav="-1" aria-label="اليوم التالي">‹</button></div></div>
- ${cur===todayK()?msgCard()+pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ ${vowCard(d)}${twiceCard()}${cur===todayK()?occCard()+msgCard()+pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>الصلوات <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
- <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${t}">${MK(d.h[k])}</button><div class="t"><b>${t}</b>${s?`<small>${s}</small>`:''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
+ <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${t}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''} ${cur===todayK()&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  ${colCards(d)}
  <div class="card"><h2>مهمة اليوم <button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></h2><div class="chips">${(PT(d),TASKS).map(([k,l])=>{const t=d.pt[k];const has=t&&(t.task||t.reach);return `<button data-pp="${k}" class="${d.pp===k?'on':''}">${l}${has?' •':''}</button>`}).join('')}</div>
  <label class="f">مهمة: ${esc(PL(d.pp))}</label><input data-ptf="task" value="${esc(d.pt[d.pp]?.task)}"><label class="f">وين وصلت</label><input data-ptf="reach" value="${esc(d.pt[d.pp]?.reach)}">
@@ -222,7 +271,7 @@ function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=ne
 function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const w=S.weeks[s]||(S.weeks[s]={});
  const prog=[];ks.forEach(k=>{const d=peek(k);if(!d)return;const pt=PT(d);Object.keys(pt).forEach(p=>{const t=pt[p];if(t&&(t.task||t.reach))prog.push({k,p,t})})});
  return `<div class="card"><div class="dnav"><button data-wk="-7" aria-label="الأسبوع السابق">›</button><div class="mid"><b>مراجعة الأسبوع</b><span dir="ltr">${parse(s).getDate()}/${parse(s).getMonth()+1} – ${parse(e).getDate()}/${parse(e).getMonth()+1}</span></div><button data-wk="7" aria-label="الأسبوع التالي">‹</button></div></div>
- <div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
+ ${ks.length>=4?(()=>{const low=TR.filter(([h])=>h!=='side'&&h!=='pray'&&pct(ks,h)<50);return low.length?`<div class="card twice"><h2>تحتاج تبسيط</h2><p class="note" style="text-align:start;margin:0">هاي ما وصلت لنص الأسبوع. مو لأنج ما تكدرين، بس غالباً لأنها أكبر من طاقة يومج. صغّريها من الإعدادات، مثلاً 40 دقيقة تصير 15</p>${low.map(([h,l])=>`<div class="tw"><b>${esc(l)}</b></div>`).join('')}</div>`:''})():''}<div class="card"><h2>عاداتي هذا الأسبوع <small>${ks.length} يوم</small></h2>${TR.map(([h,l])=>{const p=pct(ks,h);return `<div class="st"><span>${l}</span><b>${ks.length?p+'%':'—'}</b></div><div class="meter"><i style="width:${p}%"></i></div>`}).join('')}</div>
  <div class="card"><h2>شنو تقدّم بالأوراق؟</h2>${prog.length?prog.map(({k,p,t})=>`<div class="pp"><small>${DN[parse(k).getDay()]} · ${esc(PL(p))}</small><div>${esc(t.task)}${t.reach?' ← '+esc(t.reach):''}</div></div>`).join(''):'<p class="note">ماكو مهام مسجّلة هذا الأسبوع</p>'}</div>
 
  ${ideasCard(true)}
@@ -248,22 +297,29 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  return `<div class="card"><h2>أضيفي شي جديد</h2><label class="f">الاسم</label><input id="nn" placeholder="مثلاً: مراجعة CCNA"><label class="f">ملاحظة صغيرة (اختياري)</label><input id="ns" placeholder="مثلاً: 20 دقيقة">
  <div class="seg"><button data-to="h" class="${addTo==='h'?'on':''}">عاداتي اليوم<small>مربع تأشرين عليه كل يوم</small></button><button data-to="t" class="${addTo==='t'?'on':''}">مهمة اليوم<small>زر جديد يم الأوراق</small></button></div>
  <div class="shf"><button class="go" data-addcfg>أضيفي</button></div><p class="note">أهم 3 أشياء تكتبيها كل يوم بإيدج، لهذا ما تنضاف من هنا</p></div>
- <div class="card"><h2>عاداتي اليوم <small>${H.filter(h=>!h.off).length} ظاهرة</small></h2>${H.map((h,i)=>`<div class="it2"><span>${esc(h.t)}${h.s?`<small>${esc(h.s)}</small>`:''}</span><button class="tg" data-hoff="${i}">${h.off?'إظهار':'إخفاء'}</button>${h.c?`<button class="x" data-hdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
+ <div class="card"><h2>تنبيهات المناسبات <small>الجمعة، الاثنين والخميس، الأيام البيض…</small></h2>
+ <div class="it2"><span>تنبيه بالليلة اللي قبل كل مناسبة، للـ3 أشهر الجاية<small>يتضاف لتقويم الآيفون. أعيديه كل 3 أشهر</small></span><input id="ot" type="time" value="20:30" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
+ <div class="shf"><button class="go" data-occics>أضيفي تنبيهات المناسبات</button></div></div>
+ <div class="card"><h2>رسائلي <small>تطلع ويا الحكم بشكل عشوائي</small></h2>
+ ${((S.cfg.mine)||[]).map((m,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="mine.${i}.t" value="${esc(m.t)}"><input class="ei es" data-ed="mine.${i}.src" value="${esc(m.src)}" placeholder="المصدر (اختياري)"></span><button class="x" data-mdel="${i}" aria-label="حذف">×</button></div>`).join('')}
+ <label class="f">رسالة جديدة</label><textarea id="mt" placeholder="جملة كتبتيها أو حكمة تحبينها"></textarea><input id="ms" placeholder="المصدر (اختياري)">
+ <div class="shf"><button class="go" data-madd>أضيفي الرسالة</button></div></div>
+ <div class="card"><h2>عاداتي اليوم <small>${H.filter(h=>!h.off).length} ظاهرة</small></h2>${H.map((h,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="habits.${i}.t" value="${esc(h.t)}"><input class="ei es" data-ed="habits.${i}.s" value="${esc(h.s)}" placeholder="ملاحظة"><input class="ei es" data-ed="habits.${i}.min" value="${esc(h.min)}" placeholder="نسختها الصغرى إذا تعبت"></span><button class="tg" data-hoff="${i}">${h.off?'إظهار':'إخفاء'}</button>${h.c?`<button class="x" data-hdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
  <p class="note">الإخفاء يخلي تأشيراتج القديمة محفوظة</p></div>
  <div class="card"><h2>نهاية اليوم</h2>
  <div class="it2"><span>تنبيه يومي قبل ما ينقفل اليوم<small>يتضاف لتقويم الآيفون ويتكرر كل يوم</small></span><input id="et" type="time" value="23:00" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
  <div class="shf"><button class="go" data-eve>فعّلي التنبيه اليومي</button></div>
  <div class="it2"><span>مهلة للصبح<small>تكدرين تعدلين على البارحة لحد الساعة 10 الصبح</small></span><button class="tg" data-grace>${S.cfg.grace?'شغّالة':'مطفية'}</button></div></div>
  <div class="card"><h2>مجموعات المهام <small>تنفتح بأيام أو ساعات محددة</small></h2>
- ${S.cfg.cols.map((c,ci)=>`<div class="pp"><div class="row"><b style="flex:1">${esc(c.n)}<small style="display:block;color:var(--mute);font-weight:400;font-size:12px">${colSum(c)}</small></b><button class="x" data-cdel="${ci}" aria-label="حذف المجموعة">×</button></div>
- ${c.items.map((it,ii)=>`<div class="it2"><span>${esc(it.t)}</span><button class="x" data-idel="${ci}:${ii}" aria-label="حذف">×</button></div>`).join('')}
+ ${S.cfg.cols.map((c,ci)=>`<div class="pp"><div class="row"><b style="flex:1"><input class="ei" data-ed="cols.${ci}.n" value="${esc(c.n)}"><small style="display:block;color:var(--mute);font-weight:400;font-size:12px">${colSum(c)}</small></b><button class="x" data-cdel="${ci}" aria-label="حذف المجموعة">×</button></div>
+ ${c.items.map((it,ii)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="cols.${ci}.items.${ii}.t" value="${esc(it.t)}"></span><button class="x" data-idel="${ci}:${ii}" aria-label="حذف">×</button></div>`).join('')}
  <div class="row" style="margin-top:6px"><input id="ia${ci}" placeholder="مهمة جديدة بهاي المجموعة"><button class="add" data-iadd="${ci}">أضيفي</button></div></div>`).join('')}
  <h2 style="margin-top:16px">مجموعة جديدة</h2><input id="cn" placeholder="مثلاً: روتين الصبح">
  <label class="f">بأي أيام تنفتح؟</label><div class="chips dsel">${DAYS.map((x,i)=>`<button data-dsel="${i}" class="${newDays.includes(i)?'on':''}">${x}</button>`).join('')}</div>
  <label class="f">بساعات محددة؟ (اختياري، اتركيها فاضية لليوم كله)</label><div class="rm"><label class="f">من<input id="cf" type="time"></label><label class="f">لـ<input id="ct" type="time"></label></div>
  <label class="f">المهام (كل سطر مهمة)</label><textarea id="ci" placeholder="ترتيب المكتب&#10;غسل الأكواب"></textarea>
  <div class="shf"><button class="go" data-cadd>أنشئي المجموعة</button></div></div>
- <div class="card"><h2>أزرار مهمة اليوم</h2>${T.map((t,i)=>`<div class="it2"><span>${esc(t.l)}</span>${T.length>1?`<button class="x" data-tdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
+ <div class="card"><h2>أزرار مهمة اليوم</h2>${T.map((t,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="tasks.${i}.l" value="${esc(t.l)}"></span>${T.length>1?`<button class="x" data-tdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
  <p class="note">المهام المكتوبة تحت زر محذوف تبقى محفوظة</p></div>`}
 const app=document.getElementById('app');
 function render(){const y=scrollY;app.innerHTML=head()+({day:dayView,month:monthView,week:weekView,proj:projView,set:setView})[view]()+sheetHTML();scrollTo(0,y)}
@@ -299,6 +355,12 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.cdel){S.cfg.cols.splice(+a.cdel,1)}
  else if(a.idel){const[ci,ii]=a.idel.split(':').map(Number);S.cfg.cols[ci].items.splice(ii,1)}
  else if(a.iadd){const ci=+a.iadd,v=document.getElementById('ia'+ci).value.trim();if(!v)return;S.cfg.cols[ci].items.push({k:'i'+Date.now().toString(36),t:v})}
+ else if(a.vow!==undefined){const t=document.getElementById('vt').value.trim(),tm=document.getElementById('vh').value,mn=document.getElementById('vm').value.trim();
+  if(!t){flash('اكتبي شنو الشي الوحيد');return}if(a.vow==='1'&&!tm){flash('اختاري الساعة حتى أذكّرج');return}D(cur).vow={t,tm,min:mn,r:0};if(a.vow==='1')icsMany([[cur,tm,'عهد اليوم: '+t+(mn?' (أقل شي: '+mn+')':'')]],'vow')}
+ else if(a.vr){const v=D(cur).vow;if(v){const n=a.vr==='1'?1:a.vr;v.r=v.r===n?0:n}}
+ else if(a.occics!==undefined){const tm=document.getElementById('ot').value||'20:30',ev=[];for(let i=0;i<92;i++){const k=add(todayK(),i),o=occ(add(k,1)).map(x=>x[0]),tn=tonight(k).map(x=>x[0]);const all=tn.concat(o.map(x=>'باجر: '+x));if(all.length)ev.push([k,tm,all.join(' · ')])}icsMany(ev,'occasions');return}
+ else if(a.madd!==undefined){const t=document.getElementById('mt').value.trim(),sr=document.getElementById('ms').value.trim();if(!t){flash('اكتبي الرسالة');return}(S.cfg.mine||(S.cfg.mine=[])).push({t,src:sr});flash('✓ انضافت')}
+ else if(a.mdel){S.cfg.mine.splice(+a.mdel,1)}
  else if(a.hoff){const h=S.cfg.habits[+a.hoff];h.off=!h.off;cfg()}
  else if(a.hdel){S.cfg.habits.splice(+a.hdel,1);cfg()}
  else if(a.tdel){S.cfg.tasks.splice(+a.tdel,1);cfg()}
@@ -311,6 +373,8 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else return;
  save();render()});
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
+ if(a.ed){const ps=a.ed.split('.');let o=S.cfg;for(let i=0;i<ps.length-1;i++){o=o[isNaN(ps[i])?ps[i]:+ps[i]];if(!o)return}const last=ps[ps.length-1],v=t.value.trim();
+  if(last==='t'&&ps[0]!=='mine'&&!v||last==='l'&&!v||last==='n'&&!v){flash('الاسم ما يصير فاضي');render();return}o[last]=v;cfg();save();flash('✓ انعدل');return}
  if((a.ptf||a.f||a.tt!==undefined)&&LOCK(cur)){flash('اليوم مقفول');render();return}
  if(a.ptf){const x=D(cur),pt=PT(x);(pt[x.pp]||(pt[x.pp]={}))[a.ptf]=t.value}else if(a.f){D(cur)[a.f]=t.value}else if(a.tt!==undefined){D(cur).top[a.tt].t=t.value}
  else if(a.w){const[s]=weekOf(cur);(S.weeks[s]||(S.weeks[s]={}))[a.w]=t.value}
