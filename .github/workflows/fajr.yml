@@ -20,8 +20,7 @@ jobs:
       - run: npm i --no-save web-push@3 adhan@4
       - run: node scripts/fajr.mjs
         env:
-          PUSH_SUB: ${{ secrets.PUSH_SUB }}
-          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
           TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
           METHOD: MuslimWorldLeague
           OFFSET_MIN: '0'

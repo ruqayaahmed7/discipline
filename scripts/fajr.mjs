@@ -2,12 +2,12 @@ import { createRequire } from 'module';
 const require=createRequire(import.meta.url);
 const webpush=require('web-push');
 const adhan=require('adhan');
-const {PUSH_SUB,VAPID_PRIVATE,TEST}=process.env;
-const PUBLIC='BGSboenxrU_44sC5U8mur7V3OUBj0qUynqTlTASuz4YIw76p4B0KbS0jqyelu2i522PjKfYlQU78EzNZdyfm-Kg';
+const {PUSH_CONFIG,TEST}=process.env;
 const METHOD=process.env.METHOD||'MuslimWorldLeague',OFFSET=+(process.env.OFFSET_MIN||0),REPEAT=+(process.env.REPEAT||4),GAP=+(process.env.GAP_MIN||4);
-if(!PUSH_SUB||!VAPID_PRIVATE){console.error('Missing PUSH_SUB or VAPID_PRIVATE secret');process.exit(1)}
-webpush.setVapidDetails('mailto:ruqayaahmed7@users.noreply.github.com',PUBLIC,VAPID_PRIVATE);
-const sub=JSON.parse(PUSH_SUB);
+if(!PUSH_CONFIG){console.error('Missing PUSH_CONFIG secret');process.exit(1)}
+const C=JSON.parse(PUSH_CONFIG);
+webpush.setVapidDetails('mailto:ruqayaahmed7@users.noreply.github.com',C.pub,C.priv);
+const sub=C.sub;
 const send=(body,i)=>webpush.sendNotification(sub,JSON.stringify({title:'منبه الفجر',body,tag:'fajr',url:'./'}),{TTL:1800,urgency:'high'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=d=>d.toLocaleTimeString('en-GB',{timeZone:'Asia/Baghdad',hour:'2-digit',minute:'2-digit'});
