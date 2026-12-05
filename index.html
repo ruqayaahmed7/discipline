@@ -148,6 +148,7 @@ let S;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S=
 try{const L=JSON.parse(localStorage.getItem('dsys')||'null');if(L&&L.ts>S.ts)S=L}catch(e){}
 let view='day',cur=iso(new Date()),art=null,timer=null;
 function cfg(){if(!S.cfg)S.cfg={habits:HB0.map(([k,t,s])=>({k,t,s})),tasks:PAPERS.map(([k,l])=>({k,l}))};
+ if(!S.cfg.pfFrom)S.cfg.pfFrom=add(iso(new Date()),1);
  if(!S.cfg.proofs)S.cfg.proofs=[{k:'fajr',n:'صلاة الفجر',tm:'06:30',what:'سجادة صلاة مفروشة'},{k:'bf',n:'الفطور',tm:'09:00',what:'صحن أو طاولة بيها أكل فطور'}];
  if(!S.cfg.cols)S.cfg.cols=[{k:'fri',n:'تنظيف الجمعة',days:[5],from:'',to:'',items:[{k:'a',t:'ترتيب غرفتي'},{k:'b',t:'تنظيف الخشب والرفوف'},{k:'c',t:'شغلة وحدة للبيت وأكملها'}]}];
  HB=S.cfg.habits.filter(h=>!h.off).map(h=>[h.k,h.t,h.s||'']);TASKS=S.cfg.tasks.map(t=>[t.k,t.l]);
@@ -174,7 +175,7 @@ let greet=true,pfBusy=false,pfMsg='',hiddenAt=0;
 const KEY=()=>{try{return localStorage.getItem('dsys_key')||''}catch(e){return ''}};
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
 function pfState(k){const d=peek(todayK());return d&&d.pf&&d.pf[k]}
-function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>p.tm&&hm>=p.tm&&!pfState(p.k))||null}
+function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>(p.from||S.cfg.pfFrom)<=todayK()&&p.tm&&hm>=p.tm&&!pfState(p.k))||null}
 let AC=null,alarmT=null;
 function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(){if(!AC)return;const t=AC.currentTime;[0,0.25,0.5].forEach(o=>{const g=AC.createGain(),os=AC.createOscillator();os.type='square';os.frequency.value=880;g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.4,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.2);os.connect(g);g.connect(AC.destination);os.start(t+o);os.stop(t+o+0.22)})}
@@ -421,7 +422,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
  else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
  else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}
- else if(a.pfadd!==undefined){const n=document.getElementById('pn').value.trim(),w=document.getElementById('pw').value.trim(),t2=document.getElementById('pt').value;if(!n||!w||!t2){flash('اكتبي الاسم وشنو تبين الصورة والوقت');return}S.cfg.proofs.push({k:'p'+Date.now().toString(36),n,what:w,tm:t2});flash('✓ انضافت')}
+ else if(a.pfadd!==undefined){const n=document.getElementById('pn').value.trim(),w=document.getElementById('pw').value.trim(),t2=document.getElementById('pt').value;if(!n||!w||!t2){flash('اكتبي الاسم وشنو تبين الصورة والوقت');return}S.cfg.proofs.push({k:'p'+Date.now().toString(36),n,what:w,tm:t2,from:add(todayK(),1)});flash('✓ انضافت')}
  else if(a.aksave!==undefined){const v=document.getElementById('ak').value.trim();if(!/^sk-ant-/.test(v)){flash('المفتاح لازم يبدي بـ sk-ant-');return}try{localStorage.setItem('dsys_key',v)}catch(e){}flash('✓ انحفظ المفتاح')}
  else if(a.akdel!==undefined){try{localStorage.removeItem('dsys_key')}catch(e){}flash('انمسح المفتاح')}
  else if(a.hoff){const h=S.cfg.habits[+a.hoff];h.off=!h.off;cfg()}
