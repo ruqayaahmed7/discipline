@@ -38,6 +38,10 @@ nav button.on{background:var(--ink);color:var(--bg)}nav button.gear{flex:0 0 48p
 .dnav .mid{flex:1;text-align:center}.dnav .mid b{font-family:"Reem Kufi";font-size:22px;display:block;line-height:1.1}.dnav .mid span{font-size:14px;color:var(--mute)}
 .today{font-size:13px;color:var(--acc);background:none;border:0;font:600 13px Cairo;min-height:32px}
 .carry{border-inline-start:4px solid var(--acc);background:var(--accs)}
+.sh.gr,.sh.pfo{align-items:center;z-index:30}.sh.gr>div,.sh.pfo>div{border-radius:22px;margin:16px;max-height:85vh;overflow:auto}
+.sh.pfo{background:rgba(200,55,30,.92)}.pfb{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;cursor:pointer;font-size:17px}
+.pfb2{display:inline-flex;align-items:center;cursor:pointer}.pth{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:none}
+.it2 span b{display:block;font-weight:600}
 .vow{border:2px solid var(--ink)}.vow .vt{font-size:18px;font-weight:700;margin:0}.vow .vm{color:var(--mute);font-size:13px}.vdone{border-color:var(--line)}
 .vow .shf button:first-child{border-color:var(--ink)}
 .twice{border-inline-start:4px solid var(--acc)}.tw{padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}.tw:last-child{border:0}.tw b{display:block}.tw span{color:var(--mute);font-size:13px}
@@ -144,6 +148,7 @@ let S;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S=
 try{const L=JSON.parse(localStorage.getItem('dsys')||'null');if(L&&L.ts>S.ts)S=L}catch(e){}
 let view='day',cur=iso(new Date()),art=null,timer=null;
 function cfg(){if(!S.cfg)S.cfg={habits:HB0.map(([k,t,s])=>({k,t,s})),tasks:PAPERS.map(([k,l])=>({k,l}))};
+ if(!S.cfg.proofs)S.cfg.proofs=[{k:'fajr',n:'صلاة الفجر',tm:'06:30',what:'سجادة صلاة مفروشة'},{k:'bf',n:'الفطور',tm:'09:00',what:'صحن أو طاولة بيها أكل فطور'}];
  if(!S.cfg.cols)S.cfg.cols=[{k:'fri',n:'تنظيف الجمعة',days:[5],from:'',to:'',items:[{k:'a',t:'ترتيب غرفتي'},{k:'b',t:'تنظيف الخشب والرفوف'},{k:'c',t:'شغلة وحدة للبيت وأكملها'}]}];
  HB=S.cfg.habits.filter(h=>!h.off).map(h=>[h.k,h.t,h.s||'']);TASKS=S.cfg.tasks.map(t=>[t.k,t.l]);
  TR=[['pray','الصلوات الخمس'],...HB.map(h=>[h[0],h[1]])]}
@@ -157,6 +162,38 @@ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
 let sheet=null;
+let greet=true,pfBusy=false,pfMsg='',hiddenAt=0;
+const KEY=()=>{try{return localStorage.getItem('dsys_key')||''}catch(e){return ''}};
+const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+function pfState(k){const d=peek(todayK());return d&&d.pf&&d.pf[k]}
+function overdue(){if(cur&&LOCK(todayK()))return null;const hm=nowHM();return (S.cfg.proofs||[]).find(p=>p.tm&&hm>=p.tm&&!pfState(p.k))||null}
+let AC=null,alarmT=null;
+function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(){if(!AC)return;const t=AC.currentTime;[0,0.25,0.5].forEach(o=>{const g=AC.createGain(),os=AC.createOscillator();os.type='square';os.frequency.value=880;g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.4,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.2);os.connect(g);g.connect(AC.destination);os.start(t+o);os.stop(t+o+0.22)})}
+function alarm(on){if(on&&!alarmT){unlockAudio();beep();alarmT=setInterval(beep,1200)}if(!on&&alarmT){clearInterval(alarmT);alarmT=null}}
+function greetHTML(){if(!greet||view!=='day')return '';const d=D(todayK());const left=HB.filter(([k])=>!OK(d.h[k])&&!NO(d.h[k]));const pr=d.p.filter(v=>!OK(v)&&!NO(v)).length;
+ const pf=(S.cfg.proofs||[]).filter(p=>!pfState(p.k));
+ return `<div class="sh gr"><div><h3>مهامج اليوم</h3>${d.vow?`<div class="tw"><b>عهد اليوم</b><span>${esc(d.vow.t)} ${esc(d.vow.tm||'')}</span></div>`:`<div class="tw"><b>عهد اليوم</b><span>ما حددتيه بعد، هو أول شي</span></div>`}
+ ${pf.map(p=>`<div class="tw"><b>${esc(p.n)}</b><span>بإثبات صورة قبل ${esc(p.tm)}</span></div>`).join('')}
+ ${pr?`<div class="tw"><b>الصلوات</b><span>باقي ${pr}</span></div>`:''}${left.map(([k,t])=>`<div class="tw"><b>${esc(t)}</b></div>`).join('')}
+ <div class="shf"><button class="go" data-greet>يلا نبدي</button></div></div></div>`}
+function proofHTML(){const p=overdue();if(!p||greet)return '';alarm(true);
+ return `<div class="sh pfo"><div><h3>${esc(p.n)}</h3><p style="margin:0 0 6px">فات وقتها (${esc(p.tm)}). المنبه ما يوقف إلا بإثبات.</p><p class="note" style="text-align:start;margin:0 0 12px">صوّري: ${esc(p.what)}${KEY()?'':' · بدون مفتاح ذكاء اصطناعي، الصورة تنحفظ كدليل بدون تحقق'}</p>
+ <label class="add pfb">${pfBusy?'دا أتحقق من الصورة…':'صوّري الإثبات'}<input type="file" accept="image/*" capture="environment" data-proof="${p.k}" hidden ${pfBusy?'disabled':''}></label>
+ ${pfMsg?`<div class="evh">${esc(pfMsg)}</div>`:''}
+ <details style="margin-top:14px"><summary class="note" style="text-align:start">معذورة اليوم؟</summary><textarea id="exr" placeholder="اكتبي السبب بصدق، 15 حرف على الأقل"></textarea><div class="shf"><button data-pfex="${p.k}">سجّلي العذر</button></div></details></div></div>`}
+async function shrink(file,max){const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+ const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}
+async function checkProof(k,file){const p=(S.cfg.proofs||[]).find(x=>x.k===k);if(!p)return;pfBusy=true;pfMsg='';render();
+ try{const big=await shrink(file,768),th=await shrink(file,160);const key=KEY();let ok=true,why='انحفظت كدليل بدون تحقق';
+  if(key){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:150,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:big.split(',')[1]}},{type:'text',text:`هذي صورة إثبات لمهمة "${p.n}". المطلوب أن تُظهر الصورة: ${p.what}. هل الصورة صورة حقيقية ملتقطة الآن تُظهر ذلك بوضوح (وليست صورة شاشة أو صورة لشاشة أخرى)؟ أجب بـ JSON فقط: {"ok":true أو false,"why":"سبب قصير بالعربية"}`}]}]})});
+   if(!r.ok)throw new Error('api '+r.status);const j=await r.json();const txt=(j.content||[]).map(c=>c.text||'').join('');const m=txt.match(/\{[\s\S]*\}/);const o=m?JSON.parse(m[0]):{ok:false,why:'ما كدرت أقرا الرد'};ok=!!o.ok;why=o.why||''}
+  if(ok){const d=D(todayK());(d.pf||(d.pf={}))[k]={ok:1,th,why,ai:key?1:0,at:nowHM()};alarm(false);pfMsg='';save();flash('✓ انقبل الإثبات')}else{pfMsg='ما انقبلت: '+why}}
+ catch(e){pfMsg=KEY()?'ما كدرت أتحقق (تأكدي من الإنترنت والمفتاح). جربي مرة ثانية':'صار خطأ بالصورة، جربي مرة ثانية'}
+ pfBusy=false;render()}
+function proofCard(){if(cur!==todayK())return '';const P=S.cfg.proofs||[];if(!P.length)return '';const d=D(cur);
+ return `<div class="card"><h2>مهام بإثبات <small>${P.filter(p=>d.pf&&d.pf[p.k]).length}/${P.length}</small></h2>${P.map(p=>{const st=d.pf&&d.pf[p.k];return `<div class="it2"><span><b>${esc(p.n)}</b><small>${st?(st.ex?'معذورة: '+esc(st.ex):'انقبل '+esc(st.at||'')+(st.ai?'':' · بدون تحقق')):'قبل '+esc(p.tm)+' · '+esc(p.what)}</small></span>${st&&st.th?`<img src="${st.th}" alt="" class="pth">`:`<label class="tg pfb2">صوّري<input type="file" accept="image/*" capture="environment" data-proof="${p.k}" hidden></label>`}</div>`}).join('')}</div>`}
 const ALLMSG=()=>MSG.concat(((S.cfg&&S.cfg.mine)||[]).filter(m=>m.t&&m.t.trim()).map(m=>[m.t,m.src||'من كتاباتي']));
 const HF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
 const HFA=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
@@ -242,7 +279,7 @@ function head(){const t=todayK();const n=diff(START,t)+1,left=diff(t,END);
 function dayView(){const d=D(cur),dt=parse(cur),prev=peek(add(cur,-1));
  const carry=prev&&prev.next?`<div class="card carry"><b>خطوتج الأولى اليوم (كتبتيها البارحة)</b>${esc(prev.next)}</div>`:'';
  return `<div class="card"><div class="dnav"><button data-nav="1" aria-label="اليوم السابق">›</button><div class="mid"><b>${DN[dt.getDay()]}</b><span>${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</span>${cur!==todayK()?'<br><button class="today" data-nav="0">رجوع لليوم</button>':''}</div><button data-nav="-1" aria-label="اليوم التالي">‹</button></div></div>
- ${vowCard(d)}${twiceCard()}${cur===todayK()?occCard()+msgCard()+pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ ${vowCard(d)}${proofCard()}${twiceCard()}${cur===todayK()?occCard()+msgCard()+pubCard(false):''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${carry}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>الصلوات <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
  <div class="card"><h2>عاداتي اليوم</h2><ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${t}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''} ${cur===todayK()&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  ${colCards(d)}
@@ -300,6 +337,12 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="card"><h2>تنبيهات المناسبات <small>الجمعة، الاثنين والخميس، الأيام البيض…</small></h2>
  <div class="it2"><span>تنبيه بالليلة اللي قبل كل مناسبة، للـ3 أشهر الجاية<small>يتضاف لتقويم الآيفون. أعيديه كل 3 أشهر</small></span><input id="ot" type="time" value="20:30" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
  <div class="shf"><button class="go" data-occics>أضيفي تنبيهات المناسبات</button></div></div>
+ <div class="card"><h2>مهام بإثبات <small>منبه ما يوقف إلا بصورة</small></h2>
+ ${(S.cfg.proofs||[]).map((p,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="proofs.${i}.n" value="${esc(p.n)}"><input class="ei es" data-ed="proofs.${i}.what" value="${esc(p.what)}" placeholder="شنو لازم تبين الصورة"></span><input type="time" data-ed="proofs.${i}.tm" value="${esc(p.tm)}" style="width:100px;border:1.5px solid var(--line);border-radius:10px;padding:6px"><button class="x" data-pfdel="${i}" aria-label="حذف">×</button></div>`).join('')}
+ <label class="f">مهمة جديدة</label><input id="pn" placeholder="مثلاً: ترتيب السرير"><input id="pw" placeholder="شنو لازم تبين الصورة؟ مثلاً: سرير مرتب"><label class="f">آخر وقت<input id="pt" type="time"></label>
+ <div class="shf"><button class="go" data-pfadd>أضيفي</button></div>
+ <h2 style="margin-top:16px">التحقق بالذكاء الاصطناعي</h2><p class="note" style="text-align:start;margin:0">حتى يتأكد من الصورة، يحتاج مفتاح Claude API خاص بيج. المفتاح ينحفظ بهذا التلفون بس، ما يطلع بالنسخة الاحتياطية ولا ينرفع لأي مكان.</p>
+ <input id="ak" type="password" placeholder="${KEY()?'المفتاح محفوظ ✓':'sk-ant-...'}" autocomplete="off"><div class="shf"><button data-akdel>امسحي المفتاح</button><button class="go" data-aksave>احفظي المفتاح</button></div></div>
  <div class="card"><h2>رسائلي <small>تطلع ويا الحكم بشكل عشوائي</small></h2>
  ${((S.cfg.mine)||[]).map((m,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="mine.${i}.t" value="${esc(m.t)}"><input class="ei es" data-ed="mine.${i}.src" value="${esc(m.src)}" placeholder="المصدر (اختياري)"></span><button class="x" data-mdel="${i}" aria-label="حذف">×</button></div>`).join('')}
  <label class="f">رسالة جديدة</label><textarea id="mt" placeholder="جملة كتبتيها أو حكمة تحبينها"></textarea><input id="ms" placeholder="المصدر (اختياري)">
@@ -322,7 +365,7 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <div class="card"><h2>أزرار مهمة اليوم</h2>${T.map((t,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="tasks.${i}.l" value="${esc(t.l)}"></span>${T.length>1?`<button class="x" data-tdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
  <p class="note">المهام المكتوبة تحت زر محذوف تبقى محفوظة</p></div>`}
 const app=document.getElementById('app');
-function render(){const y=scrollY;app.innerHTML=head()+({day:dayView,month:monthView,week:weekView,proj:projView,set:setView})[view]()+sheetHTML();scrollTo(0,y)}
+function render(){const y=scrollY;app.innerHTML=head()+({day:dayView,month:monthView,week:weekView,proj:projView,set:setView})[view]()+sheetHTML()+greetHTML()+proofHTML();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=null;render();return}const b=e.target.closest('button,td.c');if(!b)return;const a=b.dataset,d=()=>D(cur);
  if(a.v){view=a.v;render();scrollTo(0,0);return}
  if(a.nav!==undefined){cur=a.nav==='0'?todayK():add(cur,a.nav==='1'?-1:1);render();return}
@@ -361,6 +404,12 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else if(a.occics!==undefined){const tm=document.getElementById('ot').value||'20:30',ev=[];for(let i=0;i<92;i++){const k=add(todayK(),i),o=occ(add(k,1)).map(x=>x[0]),tn=tonight(k).map(x=>x[0]);const all=tn.concat(o.map(x=>'باجر: '+x));if(all.length)ev.push([k,tm,all.join(' · ')])}icsMany(ev,'occasions');return}
  else if(a.madd!==undefined){const t=document.getElementById('mt').value.trim(),sr=document.getElementById('ms').value.trim();if(!t){flash('اكتبي الرسالة');return}(S.cfg.mine||(S.cfg.mine=[])).push({t,src:sr});flash('✓ انضافت')}
  else if(a.mdel){S.cfg.mine.splice(+a.mdel,1)}
+ else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
+ else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
+ else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}
+ else if(a.pfadd!==undefined){const n=document.getElementById('pn').value.trim(),w=document.getElementById('pw').value.trim(),t2=document.getElementById('pt').value;if(!n||!w||!t2){flash('اكتبي الاسم وشنو تبين الصورة والوقت');return}S.cfg.proofs.push({k:'p'+Date.now().toString(36),n,what:w,tm:t2});flash('✓ انضافت')}
+ else if(a.aksave!==undefined){const v=document.getElementById('ak').value.trim();if(!/^sk-ant-/.test(v)){flash('المفتاح لازم يبدي بـ sk-ant-');return}try{localStorage.setItem('dsys_key',v)}catch(e){}flash('✓ انحفظ المفتاح')}
+ else if(a.akdel!==undefined){try{localStorage.removeItem('dsys_key')}catch(e){}flash('انمسح المفتاح')}
  else if(a.hoff){const h=S.cfg.habits[+a.hoff];h.off=!h.off;cfg()}
  else if(a.hdel){S.cfg.habits.splice(+a.hdel,1);cfg()}
  else if(a.tdel){S.cfg.tasks.splice(+a.tdel,1);cfg()}
@@ -373,6 +422,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')){sheet=nul
  else return;
  save();render()});
 app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
+ if(a.proof){unlockAudio();const f=t.files&&t.files[0];if(f)checkProof(a.proof,f);return}
  if(a.ed){const ps=a.ed.split('.');let o=S.cfg;for(let i=0;i<ps.length-1;i++){o=o[isNaN(ps[i])?ps[i]:+ps[i]];if(!o)return}const last=ps[ps.length-1],v=t.value.trim();
   if(last==='t'&&ps[0]!=='mine'&&!v||last==='l'&&!v||last==='n'&&!v){flash('الاسم ما يصير فاضي');render();return}o[last]=v;cfg();save();flash('✓ انعدل');return}
  if((a.ptf||a.f||a.tt!==undefined)&&LOCK(cur)){flash('اليوم مقفول');render();return}
@@ -381,10 +431,11 @@ app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
  else if(a.pn){(S.papers[a.pn]||(S.papers[a.pn]={})).next=t.value}else return;save()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni'){e.preventDefault();app.querySelector('[data-addidea]').click()}});
 let lastT=todayK(),lastH=new Date().getHours();
-function tick(){const t=todayK(),h=new Date().getHours();const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+function tick(){if(overdue()&&!document.querySelector('.pfo')&&!greet)render();const t=todayK(),h=new Date().getHours();const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
  if(t!==lastT){if(cur===lastT)cur=t;lastT=t;sheet=null;if(document.activeElement)document.activeElement.blur();render();flash('بدأ يوم جديد')}
  else if(view==='day'&&h>=23&&!busy&&!sheet)render();lastH=h}
-setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>5*60000){greet=true;view='day';cur=todayK();render()}tick()}});
+document.addEventListener('pointerdown',unlockAudio,{once:true});
 render();
 }</script>
 </body></html>
