@@ -385,7 +385,7 @@ function ticker(){const t=todayK(),it=[];const wm=weekMust(t),ms=msOf(t),nm=next
  const prev=peek(add(t,-1));if(prev&&prev.next)it.push(`<b>بديتي من</b> ${esc(prev.next)}`);
  const row=it.map(x=>`<span>${x}</span>`).join('<i>✦</i>');
  return `<div class="tick" data-v="res" role="marquee"><div class="tk">${row}<i>✦</i>${row}<i>✦</i></div></div>`}
-const CHECK=['الاستشهادات متسلسلة: بدون رجوع للخلف وبدون تكرار جنب بعض','كل باحث ينذكر اسمه أو جملة منقولة وياها رقم مصدرها','المصادر محكّمة: بدون arXiv ولا MDPI، وأغلبها من 2022 وطالع','3 استشهادات من مجلات الجامعة (لورقة شرط التخرج)','كل رقم وشكل من نتائجي الحقيقية، بدون قيم توضيحية','النتائج الضعيفة إلها تفسير علمي بسيط، بدون كلمات حكم','فحص الاستلال انعمل ونسبته مقبولة','المجلة Scopus أو Clarivate ومقبولة من القسم','الورقة على قالب المجلة','موافقة المشرف'];
+const CHECK=['كل رقم وشكل من نتائجي الحقيقية، بدون قيم توضيحية','النتائج الضعيفة إلها تفسير علمي بسيط، بدون كلمات حكم','فحص الاستلال انعمل ونسبته مقبولة','المجلة Scopus أو Clarivate ومقبولة من القسم','الورقة على قالب المجلة','موافقة المشرف'];
 let fT=null;
 function focusLeft(){const f=S.focus;if(!f||!f.start)return null;return f.start+f.mins*60000-Date.now()}
 function focusCard(d){if(cur!==todayK())return '';const f=S.focus,l=focusLeft();
@@ -455,6 +455,7 @@ function resPapers(){const t=todayK(),ms=(S.ms||[]).map((m,i)=>({...m,i})).sort(
  ${ideasCard(true)}`}
 function progView(){return `<div class="seg2">${[['week','الأسبوع'],['month','الشهر']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='week'?weekView():monthView())}
 let pv='week',qc=false,pfMenu=null,rs='papers',rp='P1';
+if(!S.ckv){Object.values(S.papers||{}).forEach(p=>{if(p.ck){const n={};Object.keys(p.ck).forEach(i=>{if(+i>=4)n[+i-4]=p.ck[i]});p.ck=n}});S.ckv=2}
 if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];
 if(!S.rd){S.rd=[];Object.keys(S.src).forEach(k=>(S.src[k]||[]).forEach(x=>S.rd.push({id:'r'+Math.random().toString(36).slice(2,8),t:x.r,p:k,why:'',pass:0,c5:{},cl:x.cl||'',w:x.w||'',ok:x.ok||0,cite:1})))}
 const PASS=['بقائمة الانتظار','المرور الأول','المرور الثاني','المرور الثالث'];
@@ -465,17 +466,15 @@ function readDay(){if(cur!==todayK())return '';const x=nextRead(),d=D(cur);
  if(!x)return `<div class="card rdc"><h2>قراءة اليوم</h2><p class="note" style="text-align:start;margin:0">ضيفي ورقة لقائمة القراءة من بحثي، ثم القراءة</p></div>`;
  return `<div class="card rdc"><h2>قراءة اليوم <small>${d.rd?d.rd+' مرحلة اليوم':''}</small></h2><b class="rdt">${esc(x.t)}</b><p class="note" style="text-align:start;margin:4px 0 8px">${esc(PASSG[x.pass+1])}</p><div class="shf"><button data-rdopen="${x.id}">افتحي الملاحظات</button><button class="go" data-rdnext="${x.id}">خلصت ${esc(PASS[x.pass+1])}</button></div></div>`}
 function readView(){const L=S.rd.map((x,i)=>({...x,i})).filter(x=>!rp||x.p===rp||!x.p);const done=L.filter(x=>x.pass>=1).length;
- return `<div class="card"><h2>القراءة والمصادر <small>${done}/${L.length} بديتي بيها</small></h2>${paperChips()}
+ return `<div class="card"><h2>القراءة <small>${done}/${L.length} بديتي بيها</small></h2>${paperChips()}
  <p class="note" style="text-align:start;margin:0 0 8px">طريقة المرور الثلاثي: مو كل ورقة تستاهل قراءة كاملة. المرور الأول يكفي حتى تقررين</p>
- ${L.map(x=>`<details class="rdi" ${rdOpen===x.id?'open':''}><summary><span><b>${esc(x.t)}</b><small>${PASS[x.pass]}${x.cite?' · مستشهدة بيها':''}${x.ok?' · الدليل متأكدة منه ✓':''}</small></span><i class="pb">${'●'.repeat(x.pass)}${'○'.repeat(3-x.pass)}</i></summary>
+ ${L.map(x=>`<details class="rdi" ${rdOpen===x.id?'open':''}><summary><span><b>${esc(x.t)}</b><small>${PASS[x.pass]}</small></span><i class="pb">${'●'.repeat(x.pass)}${'○'.repeat(3-x.pass)}</i></summary>
  ${x.why?`<p class="note" style="text-align:start">ليش أقراها: ${esc(x.why)}</p>`:''}
  ${x.pass<3?`<p class="note" style="text-align:start">${esc(PASSG[x.pass+1])}</p><div class="shf"><button class="go" data-rdnext="${x.id}">خلصت ${esc(PASS[x.pass+1])}</button></div>`:''}
  ${x.pass>=1?`<h4>الخمس أسئلة</h4>${C5.map(([k,l])=>`<label class="f">${l}</label><input data-rdf="${x.i}:c5.${k}" value="${esc((x.c5||{})[k])}">`).join('')}`:''}
  ${x.pass>=2?`<h4>الملخص</h4><textarea data-rdf="${x.i}:sum" placeholder="In this study, ... shows that ...">${esc(x.sum)}</textarea><input data-rdf="${x.i}:lim" value="${esc(x.lim)}" placeholder="حدودها أو نقطة ضعفها"><input data-rdf="${x.i}:rel" value="${esc(x.rel)}" placeholder="شنو علاقتها بشغلي؟">`:''}
- <h4>إذا استشهدتي بيها</h4><label class="cki"><input type="checkbox" data-rdcite="${x.i}" ${x.cite?'checked':''}><span>استشهدت بيها بورقتي</span></label>
- ${x.cite?`<input data-rdf="${x.i}:cl" value="${esc(x.cl)}" placeholder="الادعاء اللي تدعمه بورقتي"><input data-rdf="${x.i}:w" value="${esc(x.w)}" placeholder="وين الدليل: Table 3، Section 4.1"><label class="cki"><input type="checkbox" data-rdok="${x.i}" ${x.ok?'checked':''}><span>رجعت للمصدر وتأكدت من الدليل بنفسي</span></label>`:''}
  <div class="shf"><button data-rdx="${x.i}">احذفيها</button></div></details>`).join('')||'<p class="note">القائمة فاضية</p>'}
- <h2 style="margin-top:14px">ورقة جديدة للقراءة</h2><input id="rdt" placeholder="العنوان أو المؤلف والسنة"><input id="rdw" placeholder="ليش أقراها؟ مثلاً: مقارنة طرق اختيار الفريمات"><div class="shf"><button data-rdcp>انسخي قائمة الأدلة</button><button class="go" data-rdadd>أضيفي</button></div></div>`}
+ <h2 style="margin-top:14px">ورقة جديدة للقراءة</h2><input id="rdt" placeholder="العنوان أو المؤلف والسنة"><input id="rdw" placeholder="ليش أقراها؟ مثلاً: مقارنة طرق اختيار الفريمات"><div class="shf"><button class="go" data-rdadd>أضيفي</button></div></div>`}
 let rdOpen=null;
 function copyTxt(t){try{navigator.clipboard.writeText(t).then(()=>flash('✓ انتسخ'),()=>flash('ما انتسخ'))}catch(e){flash('ما انتسخ')}}
 const ST3=['ما بديت','جاري','تم'];
