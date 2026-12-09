@@ -126,6 +126,16 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset.locked{opacity:.7}
 .sh h3{font-family:"Reem Kufi";margin:0 0 12px;font-size:19px}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .opt button[disabled]{opacity:.35}
+.hero{min-height:0}.hero.hbig{min-height:230px}
+.hadd{display:block;width:100%;margin:14px 0 4px;min-height:48px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;font:700 16px Cairo}.hadd small{font-weight:400;opacity:.8;font-size:12px}
+.prog1{display:flex;align-items:center;gap:12px;margin:4px 2px 6px}.prog1 div:first-child{flex:none}.prog1 b{display:block;font-size:15px}.prog1 small{color:var(--mute);font-size:11px}
+.prog1 .bar{flex:1;height:10px;border-radius:6px;background:var(--line);position:relative;overflow:visible}.prog1 .bar i{display:block;height:100%;border-radius:6px;background:var(--acc)}.prog1 .bar em{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink);opacity:.5}
+details.sec{background:var(--card);border-radius:18px;margin:10px 0;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+details.sec summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;min-height:56px}details.sec summary::-webkit-details-marker{display:none}
+details.sec summary b{font-size:16px}details.sec summary small{flex:1;color:var(--mute);font-size:12px;text-align:end}
+.si{font-size:18px}.chev{font-style:normal;color:var(--mute);font-size:20px;transition:transform .2s}details.sec[open] .chev{transform:rotate(-90deg)}
+details.sec .sb{padding:0 16px 14px}details.sec .sb .card{background:none;box-shadow:none;padding:0;margin:0 0 10px;border:0}
+.rh{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
 .nxt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid var(--acc)}
 .nxt .ar{font-size:24px;color:var(--acc);font-weight:900;transform:scaleX(-1)}
 .nxt div{flex:1;min-width:0}.nxt small{display:block;color:var(--mute);font-size:12px}.nxt b{display:block;font-size:16px;line-height:1.4}
@@ -354,7 +364,7 @@ function nextItem(d){if(d.vow&&d.vow.t&&!d.vow.r)return {t:d.vow.min||d.vow.t,w:
 function nextCard(d){if(cur!==todayK()||LOCK(cur))return '';const n=nextItem(d);
  if(!n)return `<div class="nxt done"><span class="ar">✓</span><div><small>الأساسيات خلصت</small><b>اللي بعده كله زيادة خير</b></div></div>`;
  const run=starter&&starter.end>Date.now();
- return `<div class="nxt"><span class="ar">➜</span><div><small>الخطوة الجاية${n.w?' · '+esc(n.w):''}</small><b>${esc(n.t)}</b></div>${run?`<button class="stb on" data-stop><span id="stt">${fmtSt()}</span></button>`:`<button class="stb" data-start>ابدي 5 د</button>`}</div>`}
+ return `<div class="nxt"><span class="ar">➜</span><div><small>ابدي من هنا${n.w?' · '+esc(n.w):''}</small><b>${esc(n.t)}</b></div>${run?`<button class="stb on" data-stop><span id="stt">${fmtSt()}</span></button>`:`<button class="stb" data-start>ابدي 5 د</button>`}</div>`}
 function fmtSt(){const l=Math.max(0,Math.round((starter.end-Date.now())/1000));return Math.floor(l/60)+':'+String(l%60).padStart(2,'0')}
 function stTick(){if(!starter){clearInterval(stTimer);return}const el=document.getElementById('stt');if(starter.end<=Date.now()){starter=null;clearInterval(stTimer);flash('خلصت 5 دقايق. إذا كملتي زين، وإذا وكفتي هم زين، المهم بديتي');render();return}if(el)el.textContent=fmtSt()}
 function deedCard(d){if(cur!==todayK())return '';const n=d.sd||0;return `<div class="deed"><div><b>حسنة بالسر</b><small>«وأتبع السيئة الحسنة تمحها» · الترمذي</small></div><button data-deed>${n?'✓ '+n:'سويت وحدة'}</button></div>`}
@@ -450,27 +460,36 @@ function focusTick(){const e=document.getElementById('ftime'),l=focusLeft();if(e
 setInterval(focusTick,1000);
 function hero(d){const dt=parse(cur),T=cur===todayK(),ms=msOf(cur),v=d.vow,prev=peek(add(cur,-1));let hd='';try{hd=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'}).format(dt)}catch(e){}
  const title=(v&&v.t)||(ms&&ms.t)||'';const nm=nextMs(cur);const acc=PUB.filter(([k])=>pst(k).st>=4).length,left=Math.max(0,diff(todayK(),DLN()));
- const form=T&&!LOCK(cur)&&(!v||vowEdit);
+ const form=T&&!LOCK(cur)&&vowEdit;
  const ar=/[؀-ۿ]/.test(title);
- return `<section class="hero" style="${heroBg()}"><div class="hnav"><button data-nav="1" aria-label="اليوم السابق">›</button><span>${DN[dt.getDay()]} · ${dt.getDate()} ${MN[dt.getMonth()]} · ${esc(hd)}</span><button data-nav="-1" aria-label="اليوم التالي">‹</button></div>
+ return `<section class="hero ${form||title?'hbig':''}" style="${heroBg()}"><div class="hnav"><button data-nav="1" aria-label="اليوم السابق">›</button><span>${DN[dt.getDay()]} · ${dt.getDate()} ${MN[dt.getMonth()]} · ${esc(hd)}</span><button data-nav="-1" aria-label="اليوم التالي">‹</button></div>
  ${form?`<div class="hform"><input id="vt" class="htin ${ar?'ar':''}" value="${esc((v&&v.t)||(ms&&ms.t)||(prev&&prev.next)||'')}" placeholder="شنو مايلستون اليوم؟"><div class="hrow"><label>الساعة<input id="vh" type="time" value="${esc(v&&v.tm||'')}"></label><label>أقل شي إذا تعبت<input id="vm" value="${esc(v&&v.min||'')}" placeholder="أفتح الملف وأكتب جملة"></label></div><div class="hbtn"><button data-vow="0">ألتزم</button><button class="go" data-vow="1">ألتزم وذكّريني</button></div></div>`
- :`<h1 class="ht ${/[؀-ۿ]/.test(title)?'ar':''}">${esc(title||(T?'':'ما انكتب مايلستون'))}</h1>${v?`<div class="hmeta">${v.tm?`<span>${esc(v.tm)}</span>`:''}${v.min?`<span>أقل شي: ${esc(v.min)}</span>`:''}${T&&!LOCK(cur)?`<button data-vowedit aria-label="تعديل">✎</button>`:''}</div>`:''}
+ :`${title?`<h1 class="ht ${/[؀-ۿ]/.test(title)?'ar':''}">${esc(title)}</h1>`:T&&!LOCK(cur)?`<button class="hadd" data-vowedit>+ شنو أهم شي اليوم؟ <small>اختياري</small></button>`:''}${v?`<div class="hmeta">${v.tm?`<span>${esc(v.tm)}</span>`:''}${v.min?`<span>أقل شي: ${esc(v.min)}</span>`:''}${T&&!LOCK(cur)?`<button data-vowedit aria-label="تعديل">✎</button>`:''}</div>`:''}
  ${v&&!LOCK(cur)?`<div class="hres">${[['1','✓ سويته'],['h','½ الأقل'],['x','✗ ما سويته']].map(([k,l])=>`<button data-vr="${k}" class="${(k==='1'?v.r===1:v.r===k)?'on':''}">${l}</button>`).join('')}</div>`:''}`}
  <div class="hfoot"><span>${acc?'كتاب القبول وصل ✓':'باقي '+left+' يوم لكتاب القبول'}</span>${nm?`<span>بعد ${diff(cur,nm.d)} يوم: ${esc(nm.t)}</span>`:''}${!T?`<button data-nav="0">رجوع لليوم</button>`:''}</div></section>`}
-function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();const prev=peek(add(cur,-1));
+const OPEN={};
+function sec(k,icon,title,sum,body,def){if(!body)return '';const o=OPEN[k]!==undefined?OPEN[k]:!!def;return `<details class="sec" data-sec="${k}" ${o?'open':''}><summary><span class="si">${icon}</span><b>${title}</b><small>${sum||''}</small><i class="chev">‹</i></summary><div class="sb">${body}</div></details>`}
+function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();
  const occ1=T?(()=>{const a=occ(cur).concat(tonight(cur)),b=occ(add(cur,1));const x=a[0]?a[0][0]:b[0]?'باجر: '+b[0][0]:'';return x?`<div class="strip"><b>اليوم والليلة</b>${esc(x)}</div>`:''})():'';
- return `${T?ticker():''}${hero(d)}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${freshCard(d)}${freshCard(d)?'':twiceCard()}${nextCard(d)}${T?duaCard():''}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
- <div class="card"><h2>اليوم <small>${d.p.filter(OK).length}/5 صلوات</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div>
- <ul class="hl" style="margin-top:8px">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}${(h=>h.when||h.with?`<small class="anc">${h.when?'بعد '+esc(h.when):''}${h.when&&h.with?' · ':''}${h.with?'وياها '+esc(h.with):''}</small>`:'')(HO(k))} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul>${deedCard(d)}</div>
- ${occ1}${colCards(d)}
- <div class="card">${focusCard(d)}<h2>مهام البحث اليوم <button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></h2>
- <p class="note" style="text-align:start;margin:-4px 0 6px">كل مهمة إلها ورقة. اضغطي على اسم الورقة حتى تبدلينها</p>
- <ul class="hl">${RT(d).map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="مهمة"></div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
+ const hk=HB.filter(([k])=>k!=='side');const tot=5+hk.length,dn=d.p.filter(OK).length+hk.filter(([k])=>OK(d.h[k])).length,pc=Math.round(dn/tot*100);
+ const rt=RT(d).filter(x=>x.t&&x.t.trim()),rtd=rt.filter(x=>OK(x.d)).length;
+ const cols=colCards(d);const night=new Date().getHours()>=20;
+ const research=`${focusCard(d)}<div class="rh"><b>مهام اليوم</b><button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></div>
+ <ul class="hl">${RT(d).map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="اكتبي المهمة"></div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
  ${RT(d).length<5?`<button class="tg" data-rtadd style="margin-top:8px">+ مهمة</button>`:''}
- <label class="f">وين وصلت اليوم؟ <small>هذا دليل الورقة، وهو اللي يطلعلج باجر</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3"></div>
- ${readDay()}
- ${T?msgLine():''}
- <div class="card tmr"><h2>أول خطوة باجر <button class="bb" data-rem="next">${BELL}${d.rem?.next?esc(d.rem.next):'تذكير الصبح'}</button></h2><textarea data-f="next" placeholder="مثلاً: أفتح الورقة 1 وأعدّل جدول 3">${esc(d.next)}</textarea></div></fieldset>
+ <label class="f">وين وصلتي؟ <small>يطلعلج باجر حتى تكملين منه</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3">`;
+ const tmr=`<div class="rh"><b>أول خطوة باجر</b><button class="bb" data-rem="next">${BELL}${d.rem?.next?esc(d.rem.next):'تذكير الصبح'}</button></div><textarea data-f="next" placeholder="مثلاً: أفتح الورقة 1 وأعدّل جدول 3">${esc(d.next)}</textarea>`;
+ return `${hero(d)}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${freshCard(d)}${freshCard(d)?'':twiceCard()}
+ ${T?`<div class="prog1"><div><b>${dn} من ${tot}</b><small>${pc>=70?'وصلتي هدف الـ70%':'هدفج 70% مو 100%'}</small></div><div class="bar"><i style="width:${pc}%"></i><em style="inset-inline-start:70%"></em></div></div>`:''}
+ ${nextCard(d)}${T?duaCard():''}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ <div class="card"><h2>صلواتي <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
+ <div class="card"><h2>عاداتي <small>اضغطي المربع</small></h2>
+ <ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${(h=>h.when||h.with?`<small class="anc">${h.when?'بعد '+esc(h.when):''}${h.when&&h.with?' · ':''}${h.with?'وياها '+esc(h.with):''}</small>`:s?`<small>${esc(s)}</small>`:'')(HO(k))} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'&&(OK(d.h[k])||d.qf||d.qt)?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul>${deedCard(d)}</div>
+ ${sec('res','📄','شغل البحث',rt.length?`${rtd}/${rt.length} مهام`:'ما كتبتي مهمة',research,false)}
+ ${T?sec('read','📖','القراءة','',readDay(),false):''}
+ ${cols?sec('col','🧹','مهام إضافية','',cols,false):''}
+ ${sec('tmr','🌙','قبل النوم',d.next?'كتبتي خطوة باجر ✓':'اكتبي أول خطوة باجر',tmr,night&&T)}
+ ${occ1}${T?msgLine():''}</fieldset>
  <button class="fab" data-qc aria-label="فكرة سريعة">+</button>`}
 function msgLine(){const h=msgCard();if(!h)return '';return h.replace('class="card msg"','class="msgl"')}
 function endBanner(d){if(cur!==todayK())return '';const n=new Date();if(n.getHours()<23)return '';const m=60-n.getMinutes();
@@ -609,6 +628,7 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  <p class="note">المهام المكتوبة تحت زر محذوف تبقى محفوظة</p></div>`}
 const app=document.getElementById('app');
 function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';app.innerHTML=head()+({day:dayView,res:resView,prog:progView,jr:journalView,set:setView})[view]()+sheetHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+app.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k)OPEN[k]=e.target.open},true);
 app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target.classList.contains('pfo')){sheet=null;qc=false;pfMenu=null;render();return}const b=e.target.closest('button,td.c,.tick');if(!b)return;const a=b.dataset,d=()=>D(cur);
  if(a.v){view=a.v;render();scrollTo(0,0);return}
  if(a.nav!==undefined){cur=a.nav==='0'?todayK():add(cur,a.nav==='1'?-1:1);render();return}
