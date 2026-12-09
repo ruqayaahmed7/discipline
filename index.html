@@ -196,6 +196,17 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .axj{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:6px}.axj.pk{border-color:var(--acc);border-width:2px}.axj textarea{min-height:60px}
 .axchk{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.axfile{display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer}
 .axrest{text-align:start}
+.tabs button{font-size:13px;padding-inline:4px}
+.axtop{display:flex;justify-content:space-between;align-items:center}.axpri{font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+.exm{border-color:#9a2d1c}.exalert{background:#f6dcd6;color:#7a1f14;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;font-weight:600}
+.exclock{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px;text-align:center}.exclock div{background:var(--bg);border-radius:12px;padding:8px 4px}.exclock small{display:block;color:var(--mute);font-size:11px}.exclock b{font-size:17px}
+.exsteps{display:grid;gap:8px}.exsteps .dn{opacity:.7}
+.exck{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:600 15px Cairo;padding:0 12px;margin:5px 0;text-align:start}.exck i{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line);font-style:normal;display:flex;align-items:center;justify-content:center}.exck.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}.exck small{color:var(--mute);font-weight:400}
+.exnext{display:block;width:100%;min-height:46px;border:1.5px dashed var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 14px Cairo;margin:4px 0 10px}
+.exmini summary{color:var(--mute);font-size:13px;cursor:pointer;padding:8px 2px}.exext{font-size:12px;color:var(--mute);text-align:center;margin:4px 0}
+.excal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.excal>span{font-size:11px;color:var(--mute)}
+.exd{border-radius:8px;padding:4px 0;background:var(--bg);min-height:42px}.exd b{display:block;font-size:12px}.exd small{font-size:10px}.exd.ok{background:#e3efdc}.exd.late{background:#f6dcd6;color:#7a1f14}.exd.nr{background:#f3ecdd}.exd.off{opacity:.35}.exd.fut{opacity:.6}.exd.td{outline:2px solid var(--ink)}
+.exdays{display:flex;flex-wrap:wrap;gap:8px}.exdays label{font-size:13px}.axwaitc{border:1.5px dashed var(--line)}
 .fnd{margin:0 0 10px;line-height:1.7;padding-inline-start:10px;border-inline-start:3px solid var(--acc)}
 .slsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.slsel select{flex:1}
 .nxt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid var(--acc)}
@@ -500,7 +511,7 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
  const doc='<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head>'+document.head.innerHTML+'</head><body>\n<div id="app"></div><div class="save" id="sv"></div>\n<script type="application/json" id="state">'+json+'<\/script>\n<script id="code">'+document.getElementById('code').textContent+'<\/script>\n</body></html>';
  try{await art.publish(doc)}catch(e){flash('محفوظ على هذا الجهاز فقط')}}
 
-function head(){return `<nav class="tabs">${[['day','اليوم'],['th','الرسالة'],['lp','المحلي'],['sc','Scopus'],['pg','تقدمي']].map(([v,l])=>`<button data-v="${v}" class="${view===v?'on':''}">${l}</button>`).join('')}<button data-v="set" class="gear ${view==='set'?'on':''}" aria-label="الإعدادات">${GEAR}</button></nav>`}
+function head(){return `<nav class="tabs">${[['day','اليوم'],['pj','المشاريع'],['cal','التقويم'],['me','شخصي'],['rep','التقارير']].map(([v,l])=>`<button data-v="${v}" class="${view===v?'on':''}">${l}</button>`).join('')}<button data-v="set" class="gear ${view==='set'?'on':''}" aria-label="الإعدادات">${GEAR}</button></nav>`}
 function heroBg(){return S.cfg.bg?`background-image:linear-gradient(180deg,rgba(30,18,8,.35),rgba(30,18,8,.55)),url(${S.cfg.bg})`:''}
 function msOf(k){return (S.ms||[]).find(m=>m.d===k)}
 function nextMs(k){return (S.ms||[]).filter(m=>m.d>k&&!m.done).sort((a,b)=>a.d<b.d?-1:1)[0]}
@@ -926,11 +937,28 @@ function axClosed(pk){const P=axP(pk);if(pk==='local')return P.stage>=4;if(pk===
 function axProg(pk){const P=axP(pk),T=P.tasks;if(pk==='local')return Math.round(Math.min(P.stage,5)/5*100);
  if(pk==='sa'||pk==='sb'){const base={nr:0,rd:60,sub:80,ur:85,rev:70,acc:100,rej:0}[P.status]||0;if(P.status!=='nr')return base;return T.length?Math.round(T.filter(t=>t.st==='done').length/T.length*55):0}
  return T.length?Math.round(T.filter(t=>t.st==='done').length/T.length*100):0}
-function axCands(){const A=AX(),out=[];A.order.forEach((pk,pi)=>{if(axClosed(pk))return;const P=axP(pk);P.tasks.forEach(t=>{if(t.st==='done'||t.st==='wait')return;if(pk==='local'&&(t.stage||0)!==P.stage)return;out.push({pk,pi,t})})});return out}
-function axScore(x){let s=100-x.pi*20;if(x.t.st==='doing')s+=25;if(x.t.due){const dl=diff(todayK(),x.t.due);s+=dl<=0?45:dl<=3?30:dl<=7?15:0}return s}
-function axNext(skip){return axCands().filter(x=>x.t.id!==skip).sort((a,b)=>axScore(b)-axScore(a))[0]||null}
-function axWhy(x){const t=x.t;if(t.due){const dl=diff(todayK(),t.due);if(dl<0)return 'موعدها فات قبل '+(-dl)+' يوم';if(dl<=3)return dl?'موعدها بعد '+dl+' يوم':'موعدها اليوم'}
- if(t.st==='doing')return 'بديتي بيها، فخلصيها قبل ما تفتحين غيرها';return AXP[x.pk].why}
+function EX(){if(!S.ex)S.ex={cfg:{start:'08:30',bus:'07:20',useBus:1,cmin:30,cmax:60,buf:10,prep:60,wake:'06:00',bed:'22:30',days:[6,0,1,2,3,4],imp:{sa:3,thesis:3,local:2,sb:2},ext:''},att:{},prep:{}};const c=S.ex.cfg;if(!c.imp)c.imp={sa:3,thesis:3,local:2,sb:2};return S.ex}
+const tmn=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(s||''));return m?(+m[1])*60+(+m[2]):null};
+const fmn=m=>{if(m==null)return '—';m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const pm=h>=12;h=h%12||12;return h+':'+String(mm).padStart(2,'0')+(pm?' م':' ص')};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+function axTouched(pk){const L=AX().log.filter(x=>x.pk===pk||(x.tid&&(axFind(x.tid)||{}).pk===pk)).map(x=>x.d).sort();return L.pop()||null}
+function axBlocked(pk,t){if(!t.dep)return false;const d=axP(pk).tasks.find(y=>y.id===t.dep);return d&&d.st!=='done'}
+function axCands(){const A=AX(),out=[];Object.keys(A.p).forEach(pk=>{if(axClosed(pk))return;const P=axP(pk);if(pk==='thesis'&&P.waitSup!==0)return;P.tasks.forEach(t=>{if(t.st==='done'||t.st==='wait')return;if(t.snz&&t.snz>todayK())return;if(pk==='local'&&(t.stage||0)!==P.stage)return;if(axBlocked(pk,t))return;out.push({pk,t})})});return out}
+function axEval(x){const t=x.t,E=EX(),why=[];let s=0;const imp=+(E.cfg.imp[x.pk]||2);s+=imp*20;why.push({s:imp*20,w:imp>=3?'مشروع أهميته عالية':'مشروع أهميته '+(imp===2?'متوسطة':'عادية')});
+ if(t.due){const dl=diff(todayK(),t.due),v=dl<=0?50:dl<=3?35:dl<=7?20:dl<=14?8:0;if(v){s+=v;why.push({s:v,w:dl<0?'موعدها فات قبل '+(-dl)+' يوم':dl===0?'موعدها اليوم':'موعدها بعد '+dl+' يوم'})}}
+ if(E.cfg.ext&&x.pk!=='thesis'){const dl=diff(todayK(),E.cfg.ext);if(dl<=90){const v=dl<=30?25:dl<=60?15:8;s+=v;why.push({s:v,w:'التمديد ينتهي بعد '+Math.max(dl,0)+' يوم، وهذا بحث يحتاج إرسال'})}}
+ if(t.st==='doing'){s+=20;why.push({s:20,w:'بديتي بيها، خلصيها قبل ما تفتحين غيرها'})}
+ if(axAct(t)){s+=10;why.push({s:10,w:'جاهزة: أول فعل محدد'})}else s-=5;
+ const lt=axTouched(x.pk);if(!lt){s+=12;why.push({s:12,w:'ما بديتي بهالمشروع بعد'})}else{const idle=diff(lt,todayK());if(idle>=4){const v=Math.min(21,idle*3);s+=v;why.push({s:v,w:'المشروع واقف من '+idle+' أيام'})}}
+ const est=+((axAct(t)||{}).est||t.est||25),av=axAvail();if(av!=null&&est>av){s-=30;why.push({s:-30,w:'ما تلحق بالوقت الباقي اليوم'})}
+ if(t.pc>=2){s+=5}
+ const pin=AX().pin;if(pin&&pin.d===todayK()&&pin.tid===t.id){s+=1000;why.unshift({s:1000,w:'اخترتيها انتِ لليوم'})}
+ return {s,why:why.filter(w=>w.s>0).sort((a,b)=>b.s-a.s).map(w=>w.w)}}
+function axAvail(){const E=EX(),bed=tmn(E.cfg.bed);if(bed==null)return null;const m=nowMin();if(m<12*60)return null;return Math.max(0,bed-60-m)}
+function axRank(){return axCands().map(x=>Object.assign(x,axEval(x))).sort((a,b)=>b.s-a.s)}
+function axNext(skip){return axRank().filter(x=>x.t.id!==skip)[0]||null}
+function axWhy(x){return (x.why||axEval(x).why).slice(0,2).join(' · ')||AXP[x.pk].why}
+const axPri=x=>{const v=x.s!=null?x.s:axEval(x).s;return v>=1000?'اخترتيها':v>=95?'أولوية عالية':v>=65?'أولوية متوسطة':'أولوية عادية'};
 const axAct=t=>(t.acts||[]).find(a=>!a.done);
 function axTpl(t,pk){const s=String(t.t||'');const sh=s.length>40?s.slice(0,40)+'…':s;
  if(pk==='thesis')return ['أفتح ملف الرسالة وملاحظات المشرف','أحدد بالنص مكان الملاحظة: '+sh,'ألكى الفقرة المرتبطة بيها','أسوي التعديل','أحفظ نسخة جديدة من الملف','أأشر الملاحظة خالصة'];
@@ -958,21 +986,81 @@ function axSessHTML(t){const ph=axPhase();if(!ph||ph.done)return '';const a=axAc
  ${a?`<div class="axnow"><small>تشتغلين هسه على</small><b>${esc(a.t)}</b><button class="acb" data-axact="${t.id}:${a.id}">خلص هذا الفعل ✓</button></div>`:`<button class="acb" data-axtdone="${t.id}">خلصت المهمة ✓</button>`}
  ${/مراجعة|باجر/.test(ph.name)?`<label class="f">أول خطوة باجر</label><input id="axtmr" maxlength="160" placeholder="مثلاً: أفتح الملاحظة 4 وألكى فقرتها"><button class="acb2" data-axtmr="${t.id}">احفظيها</button>`:''}
  <button class="acgh" data-axstop>وكّفي الجلسة</button></div>`}
+const PREP=[['c','الملابس'],['b','الجنطة'],['f','أكل الدوام'],['k','المفاتيح'],['a','المنبه على '+'${W}']];
+const isWork=k=>EX().cfg.days.includes(parse(k).getDay());
+function exDep(){const c=EX().cfg,st=tmn(c.start),bus=tmn(c.bus),calc=st-(+c.cmax||60)-(+c.buf||0);return c.useBus&&bus!=null?Math.min(bus,calc):calc}
+function exWakeBy(){return exDep()-(+EX().cfg.prep||60)}
+function exLate(r){const st=tmn(EX().cfg.start);return r&&r.arr!=null?Math.max(0,r.arr-st):null}
+function exAttBtn(k,lbl,v){return `<button class="${v!=null?'acb2 dn':'acb'}" data-exatt="${k}">${v!=null?'✓ '+lbl+' '+fmn(v):lbl}</button>`}
+function exPrepState(k){const P=EX().prep[k]||{};const items=PREP.map(([id])=>id);const done=items.filter(i=>P[i]||(i==='f'&&P.ff)).length+(P.first?1:0);return {P,done,n:items.length+1,first:P.first||''}}
+function exMorning(){const E=EX(),k=todayK(),r=E.att[k]||{},m=nowMin(),dep=exDep(),wk=tmn(E.cfg.wake),yp=exPrepState(add(k,-1));
+ const left=dep-m;let alert='';
+ if(r.wake==null&&m>wk+15)alert=`<div class="exalert">صحيتي متأخر. الخط ${fmn(dep)}، باقي ${Math.max(0,left)} دقيقة. البسي اللي جهزتيه وأجلي أي شي ثاني.</div>`;
+ if(r.left==null&&m>dep)alert=`<div class="exalert">وقت الطلعة (${fmn(dep)}) فات. إذا لحكتي الخط سجلي "طلعت". إذا فاتج، سجليه حتى نعرف شكد يكلفج.</div>`;
+ const miss=PREP.filter(([i])=>!(yp.P[i]||(i==='f'&&yp.P.ff))).map(([,l])=>l.replace('${W}',fmn(wk)));
+ return `${alert}<div class="card acm exm"><div class="axtop"><small class="acl">حماية الدوام</small><span class="axpri">أولوية عالية</span></div>
+ <h2 class="act">${r.wake==null?'صحيتي؟':r.left==null?'اطلعي بوقتج':'وصلتي؟'}</h2>
+ <p class="axwhy">التأخير صار يقطع من الراتب ويأثر على التقييم، فهذا قبل أي شي ثاني.</p>
+ <div class="exclock"><div><small>الطلعة</small><b>${fmn(dep)}</b></div><div><small>${left>=0?'باقي':'فات'}</small><b>${Math.abs(left)} د</b></div><div><small>الدوام</small><b>${fmn(tmn(E.cfg.start))}</b></div></div>
+ ${miss.length&&r.left==null?`<p class="note" style="text-align:start;margin:6px 0">ما تجهز البارحة: ${esc(miss.join('، '))}.${yp.P.ff?' الأكل: '+esc(yp.P.ff)+'.':''}</p>`:''}
+ <div class="exsteps">${exAttBtn('wake','صحيت',r.wake)}${exAttBtn('left','طلعت',r.left)}${r.left!=null?exAttBtn('arr','وصلت',r.arr):''}</div>
+ ${r.left==null&&m>dep-10?`<button class="acgh" data-exmiss>فاتني الخط</button>`:''}</div>`}
+function exAtWork(){const E=EX(),r=E.att[todayK()]||{},late=exLate(r);
+ return `<div class="card acm"><small class="acl">بالدوام</small><h2 class="act">ماكو شي أكاديمي هسه</h2><p class="axwhy">${late?'وصلتي متأخرة '+late+' دقيقة اليوم.':'وصلتي بوقتج اليوم.'}${r.missed?' فاتج الخط.':''}</p>
+ <div class="exsteps">${exAttBtn('back','رجعت للبيت',r.back)}</div></div>`}
+function exPrepCard(k){const E=EX(),st=exPrepState(k),wk=fmn(tmn(E.cfg.wake));const nx=axNext();
+ return `<div class="card acm"><div class="axtop"><small class="acl">تجهيز باجر</small><span class="axpri">${st.done}/${st.n}</span></div><h2 class="act">جهزي باجر قبل النوم</h2><p class="axwhy">كل شي يتجهز الليلة يوفر دقايق الصبح ويحمي وقت الطلعة.</p>
+ ${PREP.map(([i,l])=>{const on=st.P[i]||(i==='f'&&st.P.ff);return `<button class="exck ${on?'on':''}" data-exprep="${i}"><i>${on?'✓':''}</i>${esc(l.replace('${W}',wk))}${i==='f'&&st.P.ff?` <small>(بديل: ${esc(st.P.ff)})</small>`:''}</button>`}).join('')}
+ ${!st.P.f&&!st.P.ff?`<div class="acrow"><input id="exff" maxlength="80" placeholder="ما أكدر أطبخ؟ اكتبي البديل: فاكهة، أشتري…"><button class="acb2" style="width:auto" data-exff>بديل</button></div>`:''}
+ <label class="f">أول مهمة باجر</label><div class="acrow"><input id="exfirst" maxlength="140" value="${esc(st.first||(nx?nx.t.t:''))}"><button class="acb2" style="width:auto" data-exfirst>ثبتيها</button></div></div>`}
+function exPrepSheet(){return ''}
+function exToday(){const E=EX(),k=todayK(),m=nowMin(),r=E.att[k]||{},dep=exDep(),bed=tmn(E.cfg.bed),tm=add(k,1);
+ const prepNeeded=isWork(tm)&&exPrepState(k).done<exPrepState(k).n;
+ if(isWork(k)&&!AX().rest[k]){if(r.arr==null&&m>=3*60&&m<dep+150)return exMorning()+exMini();if(r.arr!=null&&r.back==null&&m<17*60)return exAtWork()+exMini()}
+ if(prepNeeded&&m>=bed-90)return exPrepCard(k)+exMini();
+ return axToday()+(prepNeeded&&m>=19*60?`<button class="exnext" data-exshowprep>بعدها: تجهيز باجر (${exPrepState(k).done}/${exPrepState(k).n})</button>`:'')}
+function exMini(){return `<details class="exmini"><summary>عرض اليوم كامل</summary>${axDaily()}</details>`}
+function exAttStats(n){const E=EX(),out=[];for(let j=n-1;j>=0;j--){const k=add(todayK(),-j);if(!isWork(k)||AX().rest[k])continue;const r=E.att[k];out.push({k,r,late:exLate(r)})}const rec=out.filter(x=>x.r&&x.r.arr!=null);const lateD=rec.filter(x=>x.late>0);
+ const wk=out.filter(x=>x.r&&x.r.wake!=null).map(x=>x.r.wake);return {out,rec,lateD,tot:lateD.reduce((a,x)=>a+x.late,0),missed:out.filter(x=>x.r&&x.r.missed).length,wakeAvg:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,wakeOk:wk.filter(w=>w<=tmn(E.cfg.wake)).length,wkN:wk.length}}
+function exCal(){const E=EX(),t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+1)%7;let cells='';for(let i=0;i<first;i++)cells+='<i></i>';
+ const f0=Object.keys(E.att).sort()[0]||todayK();for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),r=E.att[k],late=exLate(r),cls=!isWork(k)?'off':AX().rest[k]?'off':k>todayK()?'fut':!r||r.arr==null?(k<todayK()&&k>=f0?'nr':'fut'):late>0?'late':'ok';cells+=`<div class="exd ${cls} ${k===todayK()?'td':''}"><b>${d}</b><small>${cls==='late'?late+'د':cls==='ok'?'✓':cls==='off'?'':cls==='nr'?'؟':''}</small></div>`}
+ const S30=exAttStats(30),S7=exAttStats(7);
+ return `<div class="card"><h2>${MN[mo]} <small>الدوام</small></h2><div class="excal">${DL.slice(6).concat(DL.slice(0,6)).map(x=>`<span>${x}</span>`).join('')}${cells}</div>
+ <p class="note" style="text-align:start;margin:8px 0 0">✓ بالوقت · رقم = دقايق تأخير · ؟ ما انسجل</p></div>
+ <div class="card"><h2>الدوام <small>هالأسبوع · آخر 30 يوم</small></h2>
+ <div class="acst"><span>أيام متأخرة</span><b>${S7.lateD.length}/${S7.rec.length} · ${S30.lateD.length}/${S30.rec.length}</b></div>
+ <div class="acst"><span>مجموع دقايق التأخير</span><b>${S7.tot} · ${S30.tot}</b></div>
+ <div class="acst"><span>فاتج الخط</span><b>${S7.missed} · ${S30.missed}</b></div>
+ <div class="acst"><span>صحيتي بالوقت (${fmn(tmn(E.cfg.wake))})</span><b>${S7.wakeOk}/${S7.wkN} · ${S30.wakeOk}/${S30.wkN}</b></div>
+ <div class="acst"><span>معدل الصحيان</span><b>${fmn(S30.wakeAvg)}</b></div>
+ ${(()=>{const L=S30.rec;if(L.length<5)return '';const w=L.filter(x=>exPrepState(add(x.k,-1)).done>=PREP.length),wo=L.filter(x=>exPrepState(add(x.k,-1)).done<PREP.length);if(!w.length||!wo.length)return '';const r1=Math.round(w.filter(x=>x.late>0).length/w.length*100),r2=Math.round(wo.filter(x=>x.late>0).length/wo.length*100);return `<p class="fnd">لما تجهزين كلشي بالليل تتأخرين ${r1}% من الأيام، ولما ما تجهزين ${r2}%.</p>`})()}</div>`}
+function exAttEdit(){const E=EX(),k=todayK(),r=E.att[k]||{};return `<div class="card"><h2>سجل اليوم <small>صححي الوقت إذا نسيتي تدوسين</small></h2>${[['wake','صحيت'],['left','طلعت'],['arr','وصلت'],['back','رجعت']].map(([f,l])=>`<label class="slsel">${l}<input type="time" data-exatte="${f}" value="${r[f]!=null?String(Math.floor(r[f]/60)).padStart(2,'0')+':'+String(r[f]%60).padStart(2,'0'):''}"></label>`).join('')}</div>`}
+function exProjects(){const A=AX(),v=['thesis','local','sa','sb'].includes(A.pv)?A.pv:'thesis';return `<div class="seg2">${[['thesis','الرسالة'],['local','المحلي'],['sa','Scopus A'],['sb','Scopus B']].map(([k,l])=>`<button data-axpv="${k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`+(v==='thesis'?axThesis():v==='local'?axLocal():(A.scv=v,axScopus(v)))}
+function exPersonal(){return `<div class="card"><h2>يومي الشخصي <small>بدون نسب ولا سلاسل</small></h2>${axDaily()}</div><div class="acbtns"><button class="acb2" data-v="jr">خواطري</button><button class="acb2" data-v="stats">سجلي القديم</button></div>`}
+function exReports(){return axWeek()+exCal()}
+function exSettings(){const c=EX().cfg;const f=(k,l,t)=>`<label class="slsel">${l}<input class="ei" data-excfg="${k}" ${t==='time'?'type="time"':'inputmode="numeric"'} value="${esc(c[k])}" style="width:110px"></label>`;
+ return `<div class="card"><h2>الدوام</h2>${f('start','بداية الدوام','time')}<label class="slsel"><input type="checkbox" data-excfg="useBus" ${c.useBus?'checked':''}> أروح بالخط</label>${f('bus','وقت الخط','time')}${f('cmin','الطريق أقل شي (دقيقة)')}${f('cmax','الطريق أكثر شي (دقيقة)')}${f('buf','احتياط (دقيقة)')}${f('prep','التجهيز الصبح (دقيقة)')}${f('wake','هدف الصحيان','time')}${f('bed','هدف النوم','time')}
+ <p class="fnd" style="margin-top:8px">لازم تطلعين ${fmn(exDep())}، يعني آخر وقت تصحين بيه ${fmn(exWakeBy())}.</p>
+ <label class="f">أيام الدوام</label><div class="exdays">${[6,0,1,2,3,4,5].map(d=>`<label><input type="checkbox" data-exday="${d}" ${c.days.includes(d)?'checked':''}> ${DN[d]}</label>`).join('')}</div></div>
+ <div class="card"><h2>أهمية المشاريع</h2><p class="note" style="text-align:start;margin:0 0 6px">وحدة من عوامل الترتيب، مو الوحيدة: المواعيد، والمهام المبدوءة، والمشروع الواقف، والوقت الباقي كلها تأثر.</p>${['sa','thesis','local','sb'].map(pk=>`<label class="slsel">${AXP[pk].n}<select data-eximp="${pk}">${[[3,'عالية'],[2,'متوسطة'],[1,'عادية']].map(([v,l])=>`<option value="${v}" ${+c.imp[pk]===v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}
+ <label class="slsel" style="margin-top:8px">نهاية التمديد<input type="date" data-excfg="ext" value="${esc(c.ext||'')}"></label></div>`+axSettings().replace(/<div class="card"><h2>ترتيب الأولوية<\/h2>[\s\S]*?<\/div>\s*<div class="card"><h2>جدول/,'<div class="card"><h2>جدول')}
 function axToday(){const A=AX(),k=todayK(),all=Object.values(A.p).reduce((a,P)=>a+P.tasks.length,0);
  if(!all)return `<div class="card acm"><small class="acl">البداية</small><h2>ضيفي أول مهمة</h2><p class="note" style="text-align:start">التطبيق يختارلج شنو تسوين من مشاريعج. ابدي بالشي اللي عندج هسه:</p>
   <button class="axgo" data-v="th">+ ملاحظات المشرف على الرسالة</button><button class="axgo" data-v="lp">+ تعديلات البحث المحلي</button><button class="axgo" data-v="sc">+ نواقص بحوث Scopus</button></div>${axDaily()}`;
  if(A.rest[k])return `<div class="card axrest"><h2>اليوم راحة</h2><p class="note" style="text-align:start">ما ينحسب تأخير، وباجر نكمل من نفس المكان.</p><button class="acgh" data-axrest>رجعيه يوم شغل</button></div>${axDaily()}`;
- const sf=axSel&&axFind(axSel);const x=sf&&sf.t.st!=='done'&&sf.t.st!=='wait'?{pk:sf.pk,t:sf.t}:axNext();
+ const x=axNext();
  if(!x)return `<div class="card acm"><h2>ماكو مهمة مفتوحة هسه</h2><p class="note" style="text-align:start">كل المشاريع إما خلصت مرحلتها أو تنتظر رد. افتحي المشروع وحركي مرحلته، أو ضيفي مهمة.</p></div>${axDaily()}`;
+ const ext=EX().cfg.ext;const extL=ext?`<div class="exext">نهاية التمديد بعد ${Math.max(0,diff(todayK(),ext))} يوم · ${fd(ext)}</div>`:'';
  const t=x.t,a=axAct(t),run=A.sess&&A.sess.tid===t.id&&axPhase()&&!axPhase().done,gap=axGap(),pg=axProg(x.pk);
  const after=a?(t.acts.filter(y=>!y.done)[1]||null):null,nx=axNext(t.id);const est=a?(+a.est||20):(+t.est||25);
- return `${gap>=1&&!run?`<div class="acrec">فاتت ${gap>1?gap+' أيام':'يوم'}. ما نضاعف ولا نعوّض، نرجع من نفس المكان بخطوة صغيرة.</div>`:''}
- <div class="card acm axm"><small class="acl">مهمة اليوم · ${esc(AXP[x.pk].n)}</small><h2 class="act">${esc(t.t)}</h2><p class="axwhy">${esc(axWhy(x))}</p>
+ return `${extL}${gap>=1&&!run?`<div class="acrec">فاتت ${gap>1?gap+' أيام':'يوم'}. ما نضاعف ولا نعوّض، نرجع من نفس المكان بخطوة صغيرة.</div>`:''}
+ <div class="card acm axm"><div class="axtop"><small class="acl">${esc(AXP[x.pk].n)}</small><span class="axpri">${axPri(x)}</span></div><h2 class="act">${esc(t.t)}</h2><p class="axwhy">ليش هسه: ${esc(axWhy(x))}</p>
  ${run?axSessHTML(t):`<div class="axfirst"><small>أول فعل</small>${a?`<b>${esc(a.t)}</b>`:`<b class="mute">ما محدد بعد</b><button class="tg" data-axbig="${t.id}">قسّميها لأفعال صغيرة</button>`}</div>
  <div class="axmeta"><span>⏱ ${est} دقيقة</span><span>${esc(AXP[x.pk].n)} ${pg}%</span></div><div class="meter"><i style="width:${pg}%"></i></div>
  <button class="axstart" data-axgo="${t.id}">ابدي هسه</button>
- <div class="acbtns"><button class="acb2" data-axmini="${t.id}">10 دقايق بس</button><button class="acb2" data-axno="${t.id}">ما كدرت أبدي</button></div>
- ${a?`<button class="acgh" data-axact="${t.id}:${a.id}">خلصت هذا الفعل ✓</button>`:''}
+ <div class="acbtns"><button class="acb2" data-axmini="${t.id}">بديل 5–10 دقايق</button><button class="acb2" data-axno="${t.id}">ما أكدر أبدي</button></div>
+ <div class="acbtns">${a?`<button class="acb2" data-axact="${t.id}:${a.id}">خلص هذا الفعل ✓</button>`:''}<button class="acb2" data-axtdone="${t.id}">خلصت المهمة ✓</button></div>
+ <div class="acbtns"><button class="acgh" data-axsnz="${t.id}">أجّليها لباجر</button><button class="acgh" data-axswap>غيري المهمة</button></div>
  <p class="axafter"><small>بعدها:</small> ${after?esc(after.t):nx?esc(nx.t.t)+' · '+esc(AXP[nx.pk].n):'خلصتي كل المفتوح'}</p>`}</div>
  ${A.focus&&run?'':axDaily()+`<button class="acgh" data-axrest style="margin-top:4px">اليوم راحة</button>`}`}
 function axTaskRow(pk,t){const done=(t.acts||[]).filter(a=>a.done).length,n=(t.acts||[]).length,open=axOpen===t.id;
@@ -980,20 +1068,22 @@ function axTaskRow(pk,t){const done=(t.acts||[]).filter(a=>a.done).length,n=(t.a
  ${open?`<div class="axtb"><label class="f">الحالة</label><select data-axf="${pk}|${t.id}|st">${TST.map(([k,l])=>`<option value="${k}" ${t.st===k?'selected':''}>${l}</option>`).join('')}</select>
  <label class="f">ملاحظة</label><input data-axf="${pk}|${t.id}|note" maxlength="300" value="${esc(t.note||'')}" placeholder="أي تفصيل يفيدج">
  <div class="acrow"><label class="f" style="flex:1">الموعد<input type="date" data-axf="${pk}|${t.id}|due" value="${esc(t.due||'')}"></label><label class="f" style="flex:1">الدقائق<input inputmode="numeric" data-axf="${pk}|${t.id}|est" value="${esc(t.est||25)}"></label></div>
+ <label class="f">تعتمد على</label><select data-axf="${pk}|${t.id}|dep"><option value="">ولا مهمة</option>${axP(pk).tasks.filter(y=>y.id!==t.id).map(y=>`<option value="${y.id}" ${t.dep===y.id?'selected':''}>${esc(y.t.slice(0,50))}</option>`).join('')}</select>
  <label class="f">الأفعال الصغيرة</label><ul class="axacts">${(t.acts||[]).map(a=>`<li class="${a.done?'dn':''}"><button class="box ${a.done?'on':''}" data-axact="${t.id}:${a.id}">${a.done?'✓':''}</button><span>${esc(a.t)}</span><button class="x" data-axax="${t.id}:${a.id}" aria-label="حذف">×</button></li>`).join('')||'<li class="mute">ماكو أفعال. قسّميها.</li>'}</ul>
- <div class="acrow"><input id="axna-${t.id}" maxlength="140" placeholder="فعل صغير (10–30 دقيقة)"><button class="acb2" style="width:auto" data-axaa="${t.id}">+</button></div>
+ <div class="acrow"><input id="axna-${t.id}" maxlength="140" placeholder="فعل صغير (15–45 دقيقة)"><button class="acb2" style="width:auto" data-axaa="${t.id}">+</button></div>
  <div class="acrow"><button class="acb2" data-axbig="${t.id}">قسّميها تلقائياً</button><button class="acb2" data-axtoday="${t.id}">خليها مهمة اليوم</button></div><button class="acgh" data-axtx="${pk}|${t.id}">احذفي المهمة</button></div>`:''}</div>`}
 function axAddForm(pk,ph,extra,sfx){return `<div class="axadd"><input id="axn-${pk}${sfx||''}" maxlength="200" placeholder="${ph}"><button class="acb" data-axadd="${pk}"${extra||''}>أضيفي</button></div>`}
-function axThesis(){const P=axP('thesis'),T=P.tasks,d=T.filter(t=>t.st==='done').length;
- return `<div class="card"><h2>رسالة الماجستير <small>${d}/${T.length} ملاحظات خلصت</small></h2><div class="meter"><i style="width:${axProg('thesis')}%"></i></div>
+function axThesis(){const P=axP('thesis'),T=P.tasks,d=T.filter(t=>t.st==='done').length;if(P.waitSup===undefined)P.waitSup=1;
+ return `<div class="card ${P.waitSup?'axwaitc':''}"><h2>رسالة الماجستير <small>${P.waitSup?'تنتظر تصحيحات المشرف':d+'/'+T.length+' ملاحظات خلصت'}</small></h2>
+ ${P.waitSup?`<p class="note" style="text-align:start;margin:0 0 8px">الرسالة مكتملة. ما تطلعلج مهام تعديل منها لين توصل التصحيحات.${P.ping?' آخر متابعة: '+fd(P.ping):''}</p><div class="acbtns"><button class="acb2" data-axping>تابعت ويا المشرف اليوم</button><button class="acb" data-axsup>وصلت التصحيحات</button></div>`:''}<div class="meter"><i style="width:${axProg('thesis')}%"></i></div>
  <p class="note" style="text-align:start;margin:10px 0 6px">اكتبي كل ملاحظة من ملاحظات المشرف بسطر، وكل ملاحظة تصير مهمة.</p>${axAddForm('thesis','مثلاً: الملاحظة 3: توضيح سبب اختيار T=16')}</div>
  <div class="card">${T.length?T.map(t=>axTaskRow('thesis',t)).join(''):'<p class="note">ماكو ملاحظات بعد.</p>'}</div>`}
 function axLocal(){const P=axP('local');
  return `<div class="card"><h2>البحث المحلي <small>${axProg('local')}%</small></h2><div class="axstg">${LSTG.map((s2,i)=>`<button class="${i<P.stage?'d':i===P.stage?'n':''}" data-axls="${i}">${i+1}. ${s2}</button>`).join('')}</div>
  <p class="note" style="text-align:start;margin:8px 0 0">المرحلة الحالية: ${LSTG[P.stage]}. ${P.stage>=4?'الملف ينتظر المجلة، فالتطبيق ما يقترح منه مهام.':'لما تخلص مهامها، دوسي المرحلة اللي بعدها.'}</p></div>
  ${LSTG.slice(0,4).map((s2,i)=>{const T=P.tasks.filter(t=>(t.stage||0)===i);const cur2=i===P.stage;return `<details class="card axsd" ${cur2?'open':''}><summary><b>${s2}</b><small>${T.filter(t=>t.st==='done').length}/${T.length}</small></summary>${T.map(t=>axTaskRow('local',t)).join('')}${axAddForm('local','مهمة لمرحلة '+s2,` data-axstage="${i}"`,'-'+i)}</details>`}).join('')}`}
-function axScopus(){const pk=['sa','sb'].includes(AX().scv)?AX().scv:'sa',P=axP(pk),T=P.tasks;
- return `<div class="seg2">${['sa','sb'].map(k=>`<button data-axscv="${k}" class="${pk===k?'on':''}">${AXP[k].n}</button>`).join('')}</div>
+function axScopus(pv){const pk=pv||(['sa','sb'].includes(AX().scv)?AX().scv:'sa'),P=axP(pk),T=P.tasks;
+ return `${pv?'':`<div class="seg2">${['sa','sb'].map(k=>`<button data-axscv="${k}" class="${pk===k?'on':''}">${AXP[k].n}</button>`).join('')}</div>`}
  <div class="card"><h2>${AXP[pk].n} <small>${axProg(pk)}%</small></h2><label class="f">حالة الإرسال</label><select data-axss="${pk}">${SSTAT.map(([k,l])=>`<option value="${k}" ${P.status===k?'selected':''}>${l}</option>`).join('')}</select>
  <p class="note" style="text-align:start;margin:8px 0 0">${P.status==='nr'?'ما نفترض إنه جاهز. سجلي النواقص تحت، ولما تخلص غيري الحالة لـ"جاهز للإرسال".':''}</p></div>
  <div class="card"><h2>الجاهزية <small>النواقص والتصحيحات</small></h2>${T.map(t=>axTaskRow(pk,t)).join('')||'<p class="note" style="text-align:start">إذا ما تعرفين شنو ناقص، ضيفي مهمة "فحص الجاهزية" وقسّميها.</p>'}${axAddForm(pk,'مثلاً: فحص الجاهزية، أو قسم النتائج يحتاج جدول المقارنة')}</div>
@@ -1019,18 +1109,22 @@ function axSettings(){const A=AX();return `<div class="card"><h2>ترتيب ال
  <p class="note" style="text-align:start;margin:6px 0">المجموع ${A.sched.reduce((a,p)=>a+ +p[1],0)} دقيقة</p><button class="acgh" data-axschr>رجعي الجدول الأصلي</button></div>
  <div class="card"><h2>النوم</h2><label class="slsel">أنام قبل: <input class="ei" data-axsl value="${esc(A.sleepT)}" maxlength="5" style="width:80px" dir="ltr"></label></div>
  <div class="card"><h2>نسخة احتياطية</h2><p class="note" style="text-align:start;margin:0 0 8px">بياناتج بس بهالجهاز. نزلي نسخة كل أسبوع.</p><button class="acb" data-axexp>نزّلي نسخة</button><label class="acb2 axfile">استرجعي من ملف<input type="file" accept="application/json,.json" data-aximp hidden></label><label class="f" style="margin-top:12px">أو الصقي النسخة المنسوخة من الموقع القديم</label><textarea id="axpaste" placeholder="الصقي هنا"></textarea><button class="acb2" data-axpaste>استرجعي من النص</button></div>`}
-function axSheetHTML(){if(!axSheet)return '';const f=axFind(axSheet.tid);if(!f)return '';const t=f.t,m=axSheet.m;
+function axSheetHTML(){if(!axSheet)return '';if(axSheet.m==='swap'){const r=axRank().slice(0,4);return `<div class="sh" data-axclose><div><h3>غيري المهمة</h3><p class="note" style="text-align:start;margin:0 0 8px">هذا ترتيب التطبيق وسببه. اختاري اللي تريدينها اليوم.</p>${r.map(x=>`<button class="axgo" data-axpin="${x.t.id}"><b>${esc(x.t.t)}</b><small style="display:block;color:var(--mute);font-weight:400">${esc(AXP[x.pk].n)} · ${esc(axWhy(x))}</small></button>`).join('')||'<p class="note">ماكو مهام ثانية.</p>'}<div class="shf"><button data-axclose>رجوع</button></div></div></div>`}
+ if(axSheet.m==='prepv')return `<div class="sh" data-axclose><div>${exPrepCard(todayK())}<div class="shf"><button data-axclose>رجوع</button></div></div></div>`;const f=axFind(axSheet.tid);if(!f)return '';const t=f.t,m=axSheet.m;
  const box=(h,body)=>`<div class="sh" data-axclose><div><h3>${h}</h3>${body}<div class="shf"><button data-axclose>رجوع</button></div></div></div>`;
  if(m==='why')return box('شنو اللي موقفج؟',`<p class="note" style="text-align:start;margin:0 0 10px">${esc(t.t)}</p><div class="chips">${AXWHY.map(([k,l])=>`<button data-axwhy="${k}">${l}</button>`).join('')}</div>`);
  if(m==='big'||m==='start'){const sug=axTpl(t,f.pk).filter(s=>!(t.acts||[]).some(a=>a.t===s));
-  return box(m==='start'?'أول فعل ملموس':'نقسمها لأفعال صغيرة',`<p class="note" style="text-align:start;margin:0 0 8px">${m==='start'?'اختاري فعل واحد تكدرين تسوينه هسه':'أشري اللي يناسب، وعدلي أو ضيفي. كل فعل 10 إلى 30 دقيقة.'}</p>
+  return box(m==='start'?'أول فعل ملموس':'نقسمها لأفعال صغيرة',`<p class="note" style="text-align:start;margin:0 0 8px">${m==='start'?'اختاري فعل واحد تكدرين تسوينه هسه':'أشري اللي يناسب، وعدلي أو ضيفي. كل فعل 15 إلى 45 دقيقة.'}</p>
   ${sug.map((s,i)=>`<label class="axchk"><input type="${m==='start'?'radio':'checkbox'}" name="axs" value="${esc(s)}" ${i===0||m==='big'?'checked':''}> ${esc(s)}</label>`).join('')}
   <input id="axsx" maxlength="140" placeholder="أو اكتبي فعل من عندج"><button class="acb" data-axsplit>${m==='start'?'ابدي بيه 10 دقايق':'احفظي الأفعال'}</button>`)}
  if(m==='wait')return box('شنو تنتظرين؟',`<p class="note" style="text-align:start;margin:0 0 8px">تنتقل لحالة انتظار، وأطلعلج مهمة ثانية مفيدة.</p><input id="axwf" maxlength="140" placeholder="مثلاً: رد المشرف على الفصل 4"><button class="acb" data-axwait>حوليها للانتظار</button>`);return ''}
 function axExport(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='discipline-backup-'+todayK()+'.json';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},500);flash('✓ نزلت النسخة')}
 app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')||(e.target.dataset&&e.target.dataset.axclose!==undefined?e.target:null);if(!b||b.tagName==='LABEL')return;const a=b.dataset,A=AX();let h=true;const tk=id=>axFind(id);
  if(a.axclose!==undefined)axSheet=null;
- else if(a.axgo){axSel=null;axStart(a.axgo,false)}
+ else if(a.axgo){axStart(a.axgo,false)}
+ else if(a.axsnz){const f=tk(a.axsnz);if(f){f.t.snz=add(todayK(),1);f.t.pc=(f.t.pc||0)+1;axLog('snz',{tid:f.t.id,pk:f.pk});if(A.pin&&A.pin.tid===f.t.id)A.pin=null;flash(f.t.pc>=3?'تأجلت '+f.t.pc+' مرات. باجر نقسمها أصغر':'تأجلت لباجر، مرة وحدة بس ما تتراكم')}}
+ else if(a.axswap!==undefined){axSheet={m:'swap'}}
+ else if(a.axpin){A.pin={d:todayK(),tid:a.axpin};axSheet=null}
  else if(a.axmini){axStart(a.axmini,true)}
  else if(a.axstop!==undefined){const s=A.sess;if(s){const m=Math.round((Date.now()-s.start)/60000);if(m>0)axLog('sess',{tid:s.tid,min:Math.min(m,240)})}A.sess=null;A.focus=0}
  else if(a.axno){axSheet={tid:a.axno,m:'why'}}
@@ -1041,24 +1135,33 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')|
   else if(r==='tired'){axSheet=null;axStart(tid,true)}else if(r==='distract'){axSheet=null;A.focus=1;axStart(tid,false);flash('خفيت كل شي غير المهمة')}}
  else if(a.axbig){axSheet={tid:a.axbig,m:'big'}}
  else if(a.axsplit!==undefined){const f=tk(axSheet.tid),m=axSheet.m,v=[...document.querySelectorAll('.sh input[name=axs]:checked')].map(i=>i.value);const x=clip((document.getElementById('axsx')||{}).value,140);if(x)v.push(x);if(!v.length){flash('اختاري فعل واحد على الأقل');return}
-  const acts=f.t.acts||(f.t.acts=[]);const at=acts.findIndex(y=>!y.done);acts.splice(at<0?acts.length:at,0,...v.map(t=>({id:uid(),t,est:20})));axSheet=null;if(m==='start')axStart(f.t.id,true);else flash('انحفظت '+v.length+' أفعال')}
+  const acts=f.t.acts||(f.t.acts=[]);const at=acts.findIndex(y=>!y.done);acts.splice(at<0?acts.length:at,0,...v.map(t=>({id:uid(),t,est:25})));axSheet=null;if(m==='start')axStart(f.t.id,true);else flash('انحفظت '+v.length+' أفعال')}
  else if(a.axwait!==undefined){const f=tk(axSheet.tid);f.t.st='wait';f.t.wf=clip(document.getElementById('axwf').value,140);axSheet=null;axSel=null;const n=axNext();flash(n?'المهمة الجاية: '+n.t.t:'ماكو مهمة ثانية مفتوحة')}
  else if(a.axact){const[tid,aid]=a.axact.split(':'),f=tk(tid);if(!f)return;const x=(f.t.acts||[]).find(y=>y.id===aid);if(!x)return;x.done=x.done?0:1;if(x.done){axLog('act',{tid});if(f.t.st==='todo')f.t.st='doing';if(f.t.acts.every(y=>y.done)){f.t.st='done';f.t.dd=todayK();axLog('done',{tid,pk:f.pk});flash('خلصت المهمة كلها ✓');if(A.sess&&A.sess.tid===tid){}}else flash('زين. الجاي: '+axAct(f.t).t)}}
  else if(a.axtdone){const f=tk(a.axtdone);if(f){f.t.st='done';f.t.dd=todayK();axLog('done',{tid:f.t.id,pk:f.pk})}}
- else if(a.axtmr){const v=clip(document.getElementById('axtmr').value,160),f=tk(a.axtmr);if(!v)return;const n=axNext()||f;const T=n.t;(T.acts||(T.acts=[])).splice(Math.max(0,T.acts.findIndex(y=>!y.done)),0,{id:uid(),t:v,est:20});D(todayK()).next=v;flash('انحفظت لباجر')}
+ else if(a.axtmr){const v=clip(document.getElementById('axtmr').value,160),f=tk(a.axtmr);if(!v)return;const n=axNext()||f;const T=n.t;(T.acts||(T.acts=[])).splice(Math.max(0,T.acts.findIndex(y=>!y.done)),0,{id:uid(),t:v,est:25});D(todayK()).next=v;flash('انحفظت لباجر')}
  else if(a.axtd){const f=tk(a.axtd);if(f){f.t.st=f.t.st==='done'?'todo':'done';if(f.t.st==='done'){f.t.dd=todayK();axLog('done',{tid:f.t.id,pk:f.pk})}}}
  else if(a.axopen){axOpen=axOpen===a.axopen?null:a.axopen}
- else if(a.axtoday){axSel=a.axtoday;view='day'}
+ else if(a.axtoday){AX().pin={d:todayK(),tid:a.axtoday};view='day'}
  else if(a.axtx){const[pk,id]=a.axtx.split('|');if(!confirm('تحذفين المهمة؟'))return;axP(pk).tasks=axP(pk).tasks.filter(t=>t.id!==id)}
- else if(a.axaa){const f=tk(a.axaa),v=clip(document.getElementById('axna-'+a.axaa).value,140);if(!v){flash('اكتبي الفعل');return}(f.t.acts||(f.t.acts=[])).push({id:uid(),t:v,est:20})}
+ else if(a.axaa){const f=tk(a.axaa),v=clip(document.getElementById('axna-'+a.axaa).value,140);if(!v){flash('اكتبي الفعل');return}(f.t.acts||(f.t.acts=[])).push({id:uid(),t:v,est:25})}
  else if(a.axax){const[tid,aid]=a.axax.split(':'),f=tk(tid);f.t.acts=f.t.acts.filter(y=>y.id!==aid)}
  else if(a.axadd){const pk=a.axadd,v=clip(document.getElementById('axn-'+pk+(a.axstage!==undefined?'-'+a.axstage:'')).value,200);if(!v){flash('اكتبي المهمة');return}const t={id:uid(),t:v,st:'todo',acts:[],stage:a.axstage!==undefined?+a.axstage:(pk==='local'?axP('local').stage:0),est:25};axP(pk).tasks.push(t);
   if(isVague(v)){axOpen=t.id;axSheet={tid:t.id,m:'big'};flash('المهمة عامة، خلينا نقسمها')}else flash('انضافت')}
  else if(a.axls!==undefined){axP('local').stage=+a.axls}
+ else if(a.axsup!==undefined){axP('thesis').waitSup=0;flash('هسه ضيفي كل ملاحظة كمهمة')}
+ else if(a.axping!==undefined){axP('thesis').ping=todayK();axLog('ping',{pk:'thesis'})}
  else if(a.axscv){A.scv=a.axscv}
  else if(a.axjadd){const pk=a.axjadd,v=clip(document.getElementById('axjn-'+pk).value,120);if(!v){flash('اكتبي اسم المجلة');return}axP(pk).journals.push({id:uid(),n:v,fit:'',req:'',url:''})}
  else if(a.axjx){const[pk,id]=a.axjx.split('|');axP(pk).journals=axP(pk).journals.filter(j=>j.id!==id)}
  else if(a.axpick){const[pk,id]=a.axpick.split('|');axP(pk).pick=axP(pk).pick===id?null:id}
+ else if(a.axpv){A.pv=a.axpv}
+ else if(a.exatt){const E=EX(),k=todayK(),r=E.att[k]||(E.att[k]={});r[a.exatt]=nowMin();if(a.exatt==='arr'){const l=exLate(r);flash(l?'تأخرتي '+l+' دقيقة':'وصلتي بالوقت')}}
+ else if(a.exmiss!==undefined){const E=EX(),k=todayK(),r=E.att[k]||(E.att[k]={});r.missed=1;flash('انسجل. اطلعي بأسرع طريق، وسجلي "طلعت"')}
+ else if(a.exprep){const E=EX(),k=todayK(),P=E.prep[k]||(E.prep[k]={});P[a.exprep]=P[a.exprep]?0:1}
+ else if(a.exff!==undefined){const v=clip(document.getElementById('exff').value,80);if(!v){flash('اكتبي البديل');return}const E=EX(),P=E.prep[todayK()]||(E.prep[todayK()]={});P.ff=v}
+ else if(a.exfirst!==undefined){const v=clip(document.getElementById('exfirst').value,140);if(!v){flash('اكتبي المهمة');return}const E=EX(),P=E.prep[todayK()]||(E.prep[todayK()]={});P.first=v;const f=axRank().find(x=>x.t.t===v);if(f)A.pin={d:add(todayK(),1),tid:f.t.id};flash('ثبتت لباجر')}
+ else if(a.exshowprep!==undefined){axSheet={m:'prepv'}}
  else if(a.axsq!==undefined){const d=D(todayK());d.sq=(d.sq||0)+1}
  else if(a.axrest!==undefined){const k=todayK();if(A.rest[k])delete A.rest[k];else{A.rest[k]=1;axLog('rest')}}
  else if(a.axup){const i=A.order.indexOf(a.axup);if(i>0){A.order.splice(i,1);A.order.splice(i-1,0,a.axup)}}
@@ -1069,7 +1172,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')|
  if(h){e.stopPropagation();save();render()}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AX();let h=true;
  if(ds.axf){const[pk,id,f]=ds.axf.split('|'),x=axP(pk).tasks.find(y=>y.id===id);if(!x)return;let v=t.value;
-  if(f==='est'){v=Math.round(+v);if(!(v>=5&&v<=240)){flash('الدقائق بين 5 و240');render();return}}else if(f==='due'){if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return}else if(f==='st'){if(!TST.some(s=>s[0]===v))return;if(v==='done')x.dd=todayK()}else v=clip(v,300);x[f]=v;if(f==='st'&&v==='done')axLog('done',{tid:id,pk})}
+  if(f==='est'){v=Math.round(+v);if(!(v>=5&&v<=240)){flash('الدقائق بين 5 و240');render();return}}else if(f==='due'){if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return}else if(f==='dep'){if(v&&!axP(pk).tasks.some(y=>y.id===v))return}else if(f==='st'){if(!TST.some(s=>s[0]===v))return;if(v==='done')x.dd=todayK()}else v=clip(v,300);x[f]=v;if(f==='st'&&v==='done')axLog('done',{tid:id,pk})}
+ else if(ds.excfg){const c=EX().cfg,k=ds.excfg;if(k==='useBus')c.useBus=t.checked?1:0;else if(['start','bus','wake','bed'].includes(k)){if(tmn(t.value)==null){flash('وقت غير صحيح');render();return}c[k]=t.value}else if(k==='ext'){if(t.value&&!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;c.ext=t.value}else{const v=Math.round(+t.value);if(!(v>=0&&v<=240)){flash('رقم بين 0 و240');render();return}c[k]=v}}
+ else if(ds.exday!==undefined){const c=EX().cfg,d=+ds.exday;c.days=t.checked?[...new Set(c.days.concat(d))]:c.days.filter(x=>x!==d)}
+ else if(ds.eximp){const v=+t.value;if([1,2,3].includes(v))EX().cfg.imp[ds.eximp]=v}
+ else if(ds.exatte){const v=tmn(t.value),E=EX(),k=todayK(),r=E.att[k]||(E.att[k]={});if(v==null)delete r[ds.exatte];else r[ds.exatte]=v}
  else if(ds.axss){if(SSTAT.some(s=>s[0]===t.value))axP(ds.axss).status=t.value}
  else if(ds.axj){const[pk,id,f]=ds.axj.split('|'),j=axP(pk).journals.find(y=>y.id===id);if(j)j[f]=clip(t.value,f==='req'?600:300)}
  else if(ds.axsc){const[i,f]=ds.axsc.split('|').map(Number);if(f===1){const v=Math.round(+t.value);if(!(v>=1&&v<=180)){flash('الدقائق بين 1 و180');render();return}A.sched[i][1]=v}else A.sched[i][0]=clip(t.value,40)||A.sched[i][0]}
@@ -1079,7 +1186,7 @@ app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AX();let h
  if(h){e.stopPropagation();save();render()}},true);
 if(S.ax&&S.ax.sess&&!axTimer)axTimer=setInterval(axTick,1000);
 
-function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(!['day','th','lp','sc','pg','jr','stats','set','old'].includes(view))view='day';app.innerHTML=head()+({day:axToday,th:axThesis,lp:axLocal,sc:axScopus,pg:axProgress,jr:journalView,stats:statsView,set:axSettings,old:oldView})[view]()+axSheetHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old'].includes(view))view='day';app.innerHTML=head()+({day:exToday,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReports,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
