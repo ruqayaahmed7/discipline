@@ -149,6 +149,7 @@ details.stn .sb{padding:0 14px 14px}details.stn .sb .card{background:none;box-sh
 .prb i{font-style:normal;width:22px;text-align:center}.prb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.prb.no{border-style:dashed;color:var(--mute)}.prb.qd{border-style:dashed;color:var(--acc)}
 .sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .hard p{margin:0;font-weight:700}
+.fnd{margin:0 0 10px;line-height:1.7;padding-inline-start:10px;border-inline-start:3px solid var(--acc)}
 .slsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.slsel select{flex:1}
 .nxt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid var(--acc)}
 .nxt .ar{font-size:24px;color:var(--acc);font-weight:900;transform:scaleX(-1)}
@@ -548,6 +549,41 @@ function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=ne
  <div class="card"><div class="grid"><table><tr><th class="hn">العادة</th>${ks.map(k=>{const d=parse(k);return `<th class="${d.getDay()===5?'fri':''}">${d.getDate()}<br>${DL[d.getDay()]}</th>`}).join('')}<th>%</th></tr>
  ${TR.map(([h,l])=>`<tr><td class="hn">${l}</td>${ks.map(k=>{const v=habitDone(k,h),f=parse(k).getDay()===5?' fri':'';return `<td class="c${f}${v===1?' on':v>0?' part':''}" data-cell="${k}|${h}">${v===1?'✓':v>0?Math.round(v*5):''}</td>`}).join('')}<td class="pc">${past.length?pct(past,h)+'%':''}</td></tr>`).join('')}</table></div>
  <p class="note">الصلوات: الرقم = كم صلاة · الأيام الرمادية جمعة</p></div>`}
+function AITEMS(){return PR.map((p,i)=>['pr:'+i,'صلاة '+p,d=>d.p[i]]).concat(HB.filter(([k])=>k!=='side').map(([k,t])=>['h:'+k,t,d=>d.h[k]]))}
+function anaDays(n){const f=firstDay(),out=[];for(let j=n-1;j>=0;j--){const k=add(todayK(),-j);if(k>=f&&k<todayK())out.push(k)}return out}
+const hm=m=>m==null?'':(Math.floor(m/60)%24)+':'+String(m%60).padStart(2,'0');
+const med=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+function analyze(n){const ks=anaDays(n),IT=AITEMS(),E={};
+ if(ks.length<5)return {ks,few:true};
+ const items=IT.map(([key,l,get])=>{let ok=0,no=0,sv=0,blank=0,t=[];ks.forEach(k=>{const d=peek(k),v=d?get(d):0;if(OK(v)||QD(v))ok++;else if(SV(v))sv++;else if(NO(v))no++;else blank++;(d&&d.lg||[]).forEach(([kk,vv,m])=>{if(kk===key&&OK(vv))t.push(m)})});const base=ks.length-sv;return {key,l,pct:base?Math.round(ok/base*100):0,no,blank,tm:med(t)}}).sort((a,b)=>a.pct-b.pct);
+ const dayPct=k=>{const d=peek(k);if(!d)return 0;return IT.filter(([,,g])=>OK(g(d))||QD(g(d))).length/IT.length};
+ const wd=[0,1,2,3,4,5,6].map(w=>{const z=ks.filter(k=>parse(k).getDay()===w);return {w,n:z.length,p:z.length?Math.round(z.reduce((a,k)=>a+dayPct(k),0)/z.length*100):null}}).filter(x=>x.n);
+ const why={};ks.forEach(k=>{const d=peek(k);if(d&&d.why)Object.values(d.why).forEach(r=>why[r]=(why[r]||0)+1)});
+ let mm=0,mn=0,dm=0,dn=0;IT.forEach(([,,g])=>{for(let j=1;j<ks.length;j++){const a=peek(ks[j-1]),b=peek(ks[j]);const va=a?g(a):0,vb=b?g(b):0;if(SV(va)||SV(vb))continue;const miss=!(OK(va)||QD(va)),miss2=!(OK(vb)||QD(vb));if(miss){mn++;if(miss2)mm++}else{dn++;if(miss2)dm++}}});
+ const empty=ks.filter(k=>{const d=peek(k);return !d||(!d.p.some(v=>OK(v)||NO(v)||QD(v))&&!Object.keys(d.h).length)}).length;
+ const sl=SL.slice(0,5).map(([sk,nm],i)=>{const its=IT.filter(([key])=>key==='pr:'+i||(key.startsWith('h:')&&slotOf(key.slice(2))===sk));let a=0,c=0;ks.forEach(k=>{const d=peek(k);its.forEach(([,,g])=>{c++;if(d&&(OK(g(d))||QD(g(d))))a++})});return {nm,p:c?Math.round(a/c*100):null}}).filter(x=>x.p!=null);
+ const all=Math.round(ks.reduce((a,k)=>a+dayPct(k),0)/ks.length*100);
+ return {ks,items,wd,why,after:{miss:mn?Math.round(mm/mn*100):null,done:dn?Math.round(dm/dn*100):null},empty,sl,all}}
+function findings(A){if(A.few)return ['محتاجة 5 أيام مسجلة على الأقل حتى يطلع تحليل يعتمد عليه.'];const F=[],lb=k=>(WHY.find(w=>w[0]===k)||[k,k])[1];
+ F.push(`التزامج العام ${A.all}% خلال ${A.ks.length} يوم${A.all>=70?'، يعني وصلتي الهدف':'، والهدف 70%'}.`);
+ const w=A.items.filter(x=>x.pct<60).slice(0,3);if(w.length)F.push('أكثر شي يفوتج: '+w.map(x=>x.l+' ('+x.pct+'%)').join('، ')+'.');
+ const bl=A.items.filter(x=>x.blank>x.no&&x.blank>=A.ks.length/3).slice(0,2);if(bl.length)F.push('هاي غالباً ما تأشرين عليها أصلاً، لا ✓ ولا ✗: '+bl.map(x=>x.l).join('، ')+'. يعني المشكلة بالنسيان مو بالرفض. انطيها وقت ثابت أو تذكير.');
+ if(A.after.miss!=null&&A.after.done!=null&&A.after.miss-A.after.done>=15)F.push(`بعد ما يفوتج شي يوم، احتمال يفوتج باجر ${A.after.miss}%، بس إذا سويتيه فاحتمال يفوتج باجر ${A.after.done}%. يعني اليوم اللي يفوت يسحب وراه اللي بعده، فركزي على "لا تفوتينها يومين".`);
+ if(A.wd.length>=4){const s2=A.wd.slice().sort((a,b)=>a.p-b.p);F.push(`أضعف يوم إلج ${DN[s2[0].w]} (${s2[0].p}%)، وأقوى يوم ${DN[s2[s2.length-1].w]} (${s2[s2.length-1].p}%).`)}
+ if(A.sl.length){const s3=A.sl.slice().sort((a,b)=>a.p-b.p);F.push(`أضعف وقت باليوم: بعد ${s3[0].nm} (${s3[0].p}%).`)}
+ const wy=Object.entries(A.why).sort((a,b)=>b[1]-a[1]);if(wy.length)F.push(`أكثر سبب كتبتيه: ${lb(wy[0][0])} (${wy[0][1]} مرات). ${WHYFIX[wy[0][0]]}.`);
+ const late=A.items.filter(x=>x.tm!=null&&x.tm>=22*60);if(late.length)F.push('هاي تخلصينها متأخر بالليل: '+late.map(x=>x.l+' (~'+hm(x.tm)+')').join('، ')+'. خليها بوقت أبكر.');
+ if(A.empty>=2)F.push(`${A.empty} أيام ما فتحتي بيها الموقع أبداً.`);
+ return F}
+function anaView(){const A=analyze(30),F=findings(A);
+ return `<div class="card"><h2>تحليلي <small>آخر 30 يوم</small></h2>${F.map(f=>`<p class="fnd">${esc(f)}</p>`).join('')}</div>
+ ${A.few?'':`<div class="card"><h2>كل شي بالتفصيل</h2>${A.items.map(x=>`<div class="st"><span>${esc(x.l)}${x.tm!=null?`<small style="display:block;color:var(--mute);font-size:11px">عادة الساعة ${hm(x.tm)}</small>`:''}</span><b>${x.pct}%</b></div>`).join('')}</div>`}
+ <div class="card"><h2>دزي بياناتج لكلود</h2><p class="note" style="text-align:start;margin:0 0 8px">ينسخ ملخص آخر 30 يوم، يوم بيوم. الصقيه بالمحادثة وأحلله بالتفصيل.</p><button class="go" data-anacp style="min-height:44px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 14px Cairo;padding:0 16px">انسخي للتحليل</button></div>`}
+function anaText(){const A=analyze(30),IT=AITEMS(),L=['بيانات الانضباط - آخر '+A.ks.length+' يوم','الرموز: 1=سويته x=ما سويته s=سماح q=قضاء -=ما تأشر','العناصر: '+IT.map(([k,l])=>k+'='+l).join(' | ')];
+ A.ks.forEach(k=>{const d=peek(k)||{p:[],h:{}};const row=IT.map(([key,,g])=>{const v=g(d);return OK(v)?'1':NO(v)?'x':SV(v)?'s':QD(v)?'q':'-'}).join('');
+  const ex=[];if(d.why)ex.push('أسباب:'+Object.entries(d.why).map(([a,b])=>a+'='+b).join(','));if(d.lg&&d.lg.length)ex.push('أوقات:'+d.lg.map(([a,b,m])=>a+'@'+hm(m)).join(','));if(d.vow&&d.vow.t)ex.push('هدف:'+d.vow.t+(d.vow.r?'('+d.vow.r+')':''));const rt=(d.rt||[]).filter(x=>x.t&&x.t.trim());if(rt.length)ex.push('مهام:'+rt.map(x=>x.t+(OK(x.d)?'✓':'')).join('/'));if(d.reach)ex.push('وصلت:'+d.reach);if(d.lrn)ex.push('تعلمت:'+d.lrn);if(d.hold)ex.push('صمدت:'+d.hold);if(d.sd)ex.push('حسنات:'+d.sd);
+  L.push(k+' '+DN[parse(k).getDay()]+' '+row+(ex.length?' | '+ex.join(' | '):''))});
+ L.push('','ملاحظات الموقع:');findings(A).forEach(f=>L.push('- '+f));return L.join('\n')}
 function weekText(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const L=['ملخص أسبوعي ('+parse(s).getDate()+'/'+(parse(s).getMonth()+1)+')'];
  TR.filter(([h])=>h!=='side').forEach(([h,l])=>L.push('• '+l+': '+(ks.length?pct(ks,h):0)+'%'));const ms=(S.wk||{})[wkKey(s)];if(ms&&ms.must)L.push('• حدث الأسبوع: '+ms.must+(ms.done?' ✓':''));return L.join('\n')}
 function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=todayK());const w=S.weeks[s]||(S.weeks[s]={});
@@ -576,7 +612,7 @@ function journalView(){const star=(S.jr||[]).filter(x=>x.star);const rest=(S.jr|
  ${star.length?`<div class="card"><h2>جاهزة لقناتج ⭐</h2><p class="note" style="text-align:start;margin:0 0 8px">انسخيها واصقيها بقناة التحفيز</p>${star.map(x=>`<div class="idea"><span>${esc(x.t)}</span><div class="sort"><button data-jrcp="${x.id}">نسخ</button><button data-jrstar="${x.id}" class="on">⭐</button></div></div>`).join('')}</div>`:''}
  ${days.map(k=>{const dt=parse(k);return `<div class="card"><h2>${DN[dt.getDay()]} <small>${dt.getDate()} ${MN[dt.getMonth()]}</small></h2>${grp[k].sort((a,b)=>b.ts-a.ts).map(x=>`<div class="idea"><span>${esc(x.t)}</span><div class="sort"><button data-jrstar="${x.id}">⭐</button><button class="x" data-jrx="${x.id}" aria-label="حذف">×</button></div></div>`).join('')}</div>`}).join('')}
  ${!S.jr.length?'<p class="note">ماكو خواطر بعد. اكتبي أي شي، حتى لو ما تعرفين ليش</p>':''}`}
-function progView(){return `<div class="seg2">${[['week','الأسبوع'],['month','الشهر'],['prj','مشاريعي']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='week'?weekView():pv==='prj'?prjView():monthView())}
+function progView(){return `<div class="seg2">${[['ana','تحليلي'],['week','الأسبوع'],['month','الشهر'],['prj','مشاريعي']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='ana'?anaView():pv==='week'?weekView():pv==='prj'?prjView():monthView())}
 let pv='week',qc=false,pfMenu=null,rs='papers',rp='P1';
 if(!S.ckv){Object.values(S.papers||{}).forEach(p=>{if(p.ck){const n={};Object.keys(p.ck).forEach(i=>{if(+i>=4)n[+i-4]=p.ck[i]});p.ck=n}});S.ckv=2}
 if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];if(!S.jr)S.jr=[];if(!S.prj)S.prj=[];if(S.duaDate===undefined)S.duaDate='';
@@ -689,6 +725,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  if(a.rem){sheet={key:a.rem,rem:true};render();return}
  if(a.sh!==undefined){const x=d(),[t,i]=sheet.key.split(':'),v=a.sh==='ok'?1:a.sh==='no'?'x':a.sh==='sv'?'s':a.sh==='qd'?'q':0;
   if(a.sh==='sv'&&!SV(t==='h'?x.h[i]:0)&&resLeft(cur)<=0){flash('خلصن سماحات هالأسبوع');return}
+  if(['ok','no','sv','qd'].includes(a.sh)&&cur===todayK()){const n=new Date();(x.lg||(x.lg=[])).push([sheet.key,v,n.getHours()*60+n.getMinutes()])}
   if(a.sh==='bell'){sheet.rem=true;render();return}
   if(a.sh==='close'){sheet=null;render();return}
   if(a.sh==='go'){const tm=document.getElementById('rt').value,dt=document.getElementById('rd').value;if(!tm||!dt)return;(x.rem||(x.rem={}))[sheet.key]=tm;ics(dt,tm,label(sheet.key,x));sheet=null}
@@ -747,7 +784,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.pfmx!==undefined){pfMenu=null;render();return}
  else if(a.pfdelimg!==undefined){const st=pfState(pfMenu);if(st){delete st.th}pfMenu=null;flash('✓ انمسحت الصورة')}
  else if(a.pfundo!==undefined){const d=D(todayK());if(d.pf)delete d.pf[pfMenu];pfMenu=null;flash('انمسح الإثبات')}
- else if(a.rtd!==undefined){const r=RT(D(cur))[+a.rtd];if(!OK(r.d)&&!String(r.t||'').trim()){flash('اكتبي المهمة أول');return}r.d=OK(r.d)?0:1}
+ else if(a.rtd!==undefined){const r=RT(D(cur))[+a.rtd];if(!OK(r.d)&&!String(r.t||'').trim()){flash('اكتبي المهمة أول');return}r.d=OK(r.d)?0:1;if(r.d&&cur===todayK()){const n=new Date(),x=D(cur);(x.lg||(x.lg=[])).push(['rt',1,n.getHours()*60+n.getMinutes()])}}
  else if(a.rtp!==undefined){const r=RT(D(cur))[+a.rtp];const ks=TASKS.map(x=>x[0]).concat(['']);r.p=ks[(ks.indexOf(r.p)+1)%ks.length]}
  else if(a.rtx!==undefined){RT(D(cur)).splice(+a.rtx,1)}
  else if(a.rtadd!==undefined){RT(D(cur)).push({t:'',p:(TASKS[0]||['P1'])[0],d:0});render();setTimeout(()=>{const l=document.querySelectorAll('[data-rtt]');l.length&&l[l.length-1].focus()},50);save();return}
@@ -773,6 +810,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.fresh!==undefined){D(cur).fresh=1}
  else if(a.hold!==undefined){const x=D(cur);x.hold=(x.hold||0)+1;flash('هاي هي الشغلة')}
  else if(a.wkshare!==undefined){copyTxt(weekText());return}
+ else if(a.anacp!==undefined){copyTxt(anaText());return}
  else if(a.why){const x=D(cur);if(sheet){(x.why||(x.why={}))[sheet.key]=a.why}sheet=null;flash(WHYFIX[a.why])}
  else if(a.start!==undefined){starter={end:Date.now()+5*60000};clearInterval(stTimer);stTimer=setInterval(stTick,1000);render();return}
  else if(a.stop!==undefined){starter=null;clearInterval(stTimer);render();return}
