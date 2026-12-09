@@ -1018,7 +1018,7 @@ function axSettings(){const A=AX();return `<div class="card"><h2>ترتيب ال
  <div class="card"><h2>جدول الساعتين</h2>${A.sched.map((p,i)=>`<div class="acrow"><input class="ei" data-axsc="${i}|0" maxlength="40" value="${esc(p[0])}" style="flex:1"><input class="ei" data-axsc="${i}|1" inputmode="numeric" value="${esc(p[1])}" style="width:60px"><small>د</small></div>`).join('')}
  <p class="note" style="text-align:start;margin:6px 0">المجموع ${A.sched.reduce((a,p)=>a+ +p[1],0)} دقيقة</p><button class="acgh" data-axschr>رجعي الجدول الأصلي</button></div>
  <div class="card"><h2>النوم</h2><label class="slsel">أنام قبل: <input class="ei" data-axsl value="${esc(A.sleepT)}" maxlength="5" style="width:80px" dir="ltr"></label></div>
- <div class="card"><h2>نسخة احتياطية</h2><p class="note" style="text-align:start;margin:0 0 8px">بياناتج بس بهالجهاز. نزلي نسخة كل أسبوع.</p><button class="acb" data-axexp>نزّلي نسخة</button><label class="acb2 axfile">استرجعي من نسخة<input type="file" accept="application/json,.json" data-aximp hidden></label></div>`}
+ <div class="card"><h2>نسخة احتياطية</h2><p class="note" style="text-align:start;margin:0 0 8px">بياناتج بس بهالجهاز. نزلي نسخة كل أسبوع.</p><button class="acb" data-axexp>نزّلي نسخة</button><label class="acb2 axfile">استرجعي من ملف<input type="file" accept="application/json,.json" data-aximp hidden></label><label class="f" style="margin-top:12px">أو الصقي النسخة المنسوخة من الموقع القديم</label><textarea id="axpaste" placeholder="الصقي هنا"></textarea><button class="acb2" data-axpaste>استرجعي من النص</button></div>`}
 function axSheetHTML(){if(!axSheet)return '';const f=axFind(axSheet.tid);if(!f)return '';const t=f.t,m=axSheet.m;
  const box=(h,body)=>`<div class="sh" data-axclose><div><h3>${h}</h3>${body}<div class="shf"><button data-axclose>رجوع</button></div></div></div>`;
  if(m==='why')return box('شنو اللي موقفج؟',`<p class="note" style="text-align:start;margin:0 0 10px">${esc(t.t)}</p><div class="chips">${AXWHY.map(([k,l])=>`<button data-axwhy="${k}">${l}</button>`).join('')}</div>`);
@@ -1064,6 +1064,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')|
  else if(a.axup){const i=A.order.indexOf(a.axup);if(i>0){A.order.splice(i,1);A.order.splice(i-1,0,a.axup)}}
  else if(a.axschr!==undefined){A.sched=SCHED0.map(x=>x.slice())}
  else if(a.axexp!==undefined){axExport();e.stopPropagation();return}
+ else if(a.axpaste!==undefined){e.stopPropagation();try{const o=JSON.parse(document.getElementById('axpaste').value);if(!o||typeof o!=='object'||!o.days)throw 0;if(!confirm('هذا يبدل كل بياناتج الحالية بالنسخة. متأكدة؟'))return;o.ts=Date.now();localStorage.setItem('dsys',JSON.stringify(o));location.reload()}catch(err){flash('النص مو نسخة صحيحة')}return}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AX();let h=true;
