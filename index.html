@@ -524,7 +524,7 @@ function weekOf(k){const d=parse(k);const back=(d.getDay()+1)%7;const s=add(k,-b
 function pct(keys,h){if(!keys.length)return 0;let t=0;keys.forEach(k=>t+=habitDone(k,h));return Math.round(100*t/keys.length)}
 function range(a,b){const r=[];for(let k=a;k<=b;k=add(k,1))r.push(k);return r}
 const todayK=()=>iso(new Date());
-function save(){S.ts=Date.now();try{localStorage.setItem('dsys',JSON.stringify(S))}catch(e){}
+function save(){S.ts=Date.now();try{localStorage.setItem('dsys',JSON.stringify(S))}catch(e){}try{asSyncSoon()}catch(e){}
  flash('✓ انحفظ')}
 function flash(t){const e=document.getElementById('sv');e.textContent=t;e.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>e.classList.remove('show'),1500)}
 async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){clearTimeout(timer);timer=setTimeout(publish,2500);return}const json=JSON.stringify(S).replace(/</g,'\\u003c');
@@ -1306,7 +1306,7 @@ let asSkip=null,asRes=null,asSheetOff=false;
 function asSlots(){const m=nowMin(),bed=tmn(EX().cfg.bed),out=[];for(let t=Math.ceil((m+15)/15)*15;t<=bed-60&&out.length<4;t+=30)if(!asConflict(t))out.push(t);return out}
 function asConflict(t){const k=todayK(),p=asPlan(k).filter(x=>x.crit||x.cat==='eprep');return p.some(x=>Math.abs(x.at-t)<15)||t>=tmn(EX().cfg.bed)-60}
 function asSnooze(id){const A=AS(),k=todayK(),key=k+'|'+id,n=(asStatus(k,id).sn||0);if(n>=2){flash('تأجل مرتين. اختاري: ابدي، أصغر، أو تخطي');return false}const t=nowMin()+A.snzMin;if(!ASCRIT.includes(id.replace(/2$/,''))&&asConflict(t)){flash('الوقت يتعارض ويا شي أهم، اختاري وقت ثاني');asRes=id;return false}A.snz[key]=t;asSet(k,id,{sn:n+1});axLog('nsnz',{nid:id});return true}
-function asStatusLine(){const A=AS(),nx=asNextRem(),perm=('Notification' in window)?Notification.permission:'unsupported',push=A.push&&A.push.ok;
+function asStatusLine(){const A=AS(),nx=asNextRem(),push=asPushOk();
  return `<div class="asline"><span class="dot ${push?'ok':''}"></span><span>${push?'التنبيهات شغالة':'التذكير داخل التطبيق بس'}${nx?' · الجاي '+fmn(nx.at)+': '+esc((ASCAT.find(c=>c[0]===nx.cat)||['',''])[1]):''}</span><button class="tg" data-v="as">المساعد</button></div>`}
 function asCommit(){const k=todayK(),m=nowMin(),P=asPlan(k);if(!P.length)return '';return `<details class="exmini"><summary>التزامات اليوم (${P.length})</summary><ul class="asl">${P.map(x=>{const s=asStatus(k,x.id);return `<li class="${s.r?'dn':x.at<m&&!s.r?'pa':''}"><b>${fmn(x.at)}</b><span>${esc(x.title)}</span><small>${s.r?'✓':s.u?'ما انأكد':x.at<m?'فات':''}</small></li>`}).join('')}</ul></details>`}
 function asLearn(){const A=AX(),E=EX(),out=[];
@@ -1322,9 +1322,9 @@ function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?No
  return `<div class="card"><h2>المساعد <small>الحالة</small></h2>
  <div class="acst"><span>إذن التنبيهات</span><b>${perm==='granted'?'مسموح':perm==='denied'?'مرفوض':perm==='default'?'ما انطلب':'غير مدعوم هنا'}</b></div>
  <div class="acst"><span>فاتح من الشاشة الرئيسية</span><b>${sa?'إي':'لا'}</b></div>
- <div class="acst"><span>الإرسال والتطبيق مسكّر</span><b>${A.push&&A.push.ok?'شغال':'ما انربط بعد'}</b></div>
+ <div class="acst"><span>الإرسال والتطبيق مسكّر</span><b>${asPushOk()?'مربوط'+(PS().at?' · آخر مزامنة '+new Date(PS().at).toTimeString().slice(0,5):''):'ما انربط بعد'}</b></div>
  ${!sa?'<p class="note" style="text-align:start">بالآيفون: من سفاري دوسي مشاركة ← إضافة للشاشة الرئيسية، وافتحي التطبيق من الأيقونة. بس هيج تشتغل التنبيهات.</p>':''}
- ${perm==='default'&&sa?`<p class="note" style="text-align:start">التنبيهات تذكرج بالصحيان والطلعة والمهمة، بوقتها، حتى والتطبيق مسكّر. تكدرين تطفين أي نوع من تحت.</p><button class="acb" data-asperm>فعّلي التنبيهات</button>`:''}
+ ${asLinkCard(perm,sa)}
  ${perm==='denied'?'<p class="note" style="text-align:start">رفضتي الإذن، والآيفون ما يرجع يسأل. فعّليه من إعدادات التلفون ← التنبيهات ← الانضباط.</p>':''}
  <button class="acb2" data-astest style="margin-top:8px">جربي تنبيه هسه</button></div>
  ${sug.length?`<div class="card"><h2>اقتراحات من سلوكج</h2>${sug.map(s=>`<p class="fnd">${esc(s.t)}</p><div class="acbtns">${s.do==='note'?'':`<button class="acb2" data-assg="${s.id}:yes">إي</button>`}<button class="acgh" data-assg="${s.id}:no">${s.do==='note'?'فهمت':'لا'}</button></div>`).join('')}</div>`:''}
@@ -1364,7 +1364,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
   else if(r==='open'){done();view='day'}}
  else if(a.asskip){const[id,w]=a.asskip.split(':');asSet(k,id,{r:'skip'});asSet(k,'task2',{r:'auto'});axLog('avoid',{r:w,nid:id});asSkip=null;flash('انسجل السبب')}
  else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asPlan(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('انعاد جدولته')}
- else if(a.asperm!==undefined){e.stopPropagation();Notification.requestPermission().then(p=>{flash(p==='granted'?'انسمح':'ما انسمح');render()});return}
+ else if(a.asperm!==undefined){e.stopPropagation();asConnect();return}
+ else if(a.aslinksave!==undefined){e.stopPropagation();const u=(document.getElementById('aslu').value||'').trim(),y=(document.getElementById('aslk').value||'').trim();if(!/^(https:\/\/|http:\/\/localhost)[^\s]+$/.test(u)||y.length<8){flash('الرابط لازم يبدي بـ https والرمز 8 حروف أو أكثر');return}PSset({url:u.replace(/\/+$/,''),key:y});asCheck();return}
+ else if(a.asjwk!==undefined){e.stopPropagation();asJwk().then(j=>{asJ=j;render()});return}
+ else if(a.asjwkcp!==undefined){e.stopPropagation();const t=document.getElementById('asjwk');try{navigator.clipboard.writeText(t.value).then(()=>flash('انتسخ'),()=>{t.select();flash('دوسي مطوّل وانسخي')})}catch(x){t.select()}return}
+ else if(a.ascheck!==undefined){e.stopPropagation();asCheck();return}
+ else if(a.asunlink!==undefined){if(!confirm('تفصلين الربط بهذا الجهاز؟'))return;localStorage.removeItem('dpush');localStorage.removeItem('dpush_last')}
  else if(a.astest!==undefined){e.stopPropagation();asTest();return}
  else if(a.assg){const[id,v]=a.assg.split(':'),s=asLearn().find(x=>x.id===id);AS().sugg[id]=v;if(s&&v==='yes'){if(s.do==='est'){axP(s.pk).estF=s.f}if(s.do==='off'){A.on[s.cat]=0}}}
  else if(a.asdel!==undefined){const i=+a.asdel;if(!confirm('تحذفين هذا السجل؟'))return;AX().log.splice(i,1)}
@@ -1378,9 +1383,41 @@ app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AS();let h
  else if(ds.asn){A[ds.asn]=+t.value}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
-async function asTest(){try{if(!('Notification' in window)){flash('التنبيهات مو مدعومة هنا');return}if(Notification.permission!=='granted'){flash('فعّلي التنبيهات أول');return}const reg=await navigator.serviceWorker.ready;await reg.showNotification('تجربة من الانضباط',{body:'إذا شفتي هذا، الإذن شغال. الإرسال والتطبيق مسكّر يحتاج ربط Cloudflare.',tag:'test',data:{url:'./?r=test'}});flash('انرسل')}catch(err){flash('ما اشتغل: '+(err&&err.message||''))}}
+async function asTest(){if(asPushOk()){try{const j=await asApi('/test',{});flash(j.ok?'انرسل من Cloudflare. سكري التطبيق وانتظري':'ما وصل: '+j.status)}catch(err){flash('ما اشتغل: '+err.message)}return}try{if(!('Notification' in window)){flash('التنبيهات مو مدعومة هنا');return}if(Notification.permission!=='granted'){flash('فعّلي التنبيهات أول');return}const reg=await navigator.serviceWorker.ready;await reg.showNotification('تجربة من الانضباط',{body:'إذا شفتي هذا، الإذن شغال. الإرسال والتطبيق مسكّر يحتاج ربط Cloudflare.',tag:'test',data:{url:'./?r=test'}});flash('انرسل')}catch(err){flash('ما اشتغل: '+(err&&err.message||''))}}
 function asTick(){asUnconfirmed();if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))render()}
 setInterval(asTick,30000);
+// ===== Push link (phase B client) =====
+const PS=()=>{try{return JSON.parse(localStorage.getItem('dpush')||'{}')||{}}catch(e){return {}}};
+const PSset=o=>{try{localStorage.setItem('dpush',JSON.stringify(Object.assign(PS(),o)))}catch(e){}};
+const asPushOk=()=>!!PS().ok;
+let asJ='',asChk=null;
+async function asApi(path,body){const p=PS();if(!p.url)throw new Error('ماكو رابط');if(!p.id){p.id=b64e(crypto.getRandomValues(new Uint8Array(18)));PSset({id:p.id})}
+ const r=await fetch(p.url+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Key':p.key||''},body:JSON.stringify(Object.assign({id:p.id},body))}:{});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error({key:'الرمز غلط',nodev:'الجهاز مو مسجل',full:'الأجهزة وصلت الحد',nosub:'الاشتراك انتهى، فعّلي من جديد'}[j.error]||j.error||('HTTP '+r.status));return j}
+async function asJwk(){const V=await vkeys(),raw=b64u(V.pub);return JSON.stringify({x:b64e(raw.slice(1,33)),y:b64e(raw.slice(33,65)),d:V.priv})}
+async function asCheck(){try{const j=await asApi('',null);asChk=j.ready?'ok':'half'}catch(e){asChk='bad:'+e.message}render()}
+async function asConnect(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){flash('افتحي التطبيق من أيقونة الشاشة الرئيسية أول');return}
+ try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const pm=await Notification.requestPermission();if(pm!=='granted'){flash('ما انسمح');render();return}
+  const V=await vkeys();let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&b64e(k)!==V.pub){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V.pub)});
+  await asApi('/sub',{sub:sub.toJSON()});PSset({ok:1});localStorage.removeItem('dpush_last');await asSync();flash('انربط. جربي التنبيه هسه');render()}catch(e){flash('ما انربط: '+(e&&e.message||e))}}
+function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asPlan(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
+async function asSync(){if(!asPushOk())return;const it=asItems(),sig=JSON.stringify(it);if(localStorage.getItem('dpush_last')===sig)return;try{await asApi('/plan',{items:it});localStorage.setItem('dpush_last',sig);PSset({at:Date.now()})}catch(e){}}
+function asSyncSoon(){clearTimeout(asSyncSoon.t);asSyncSoon.t=setTimeout(asSync,3000)}
+function asLinkCard(perm,sa){const p=PS();if(p.ok)return `<button class="acgh" data-asunlink>افصلي الربط بهذا الجهاز</button>`;
+ return `<div class="aslink"><h3 style="margin:10px 0 6px">ربط الإرسال (Cloudflare)</h3>
+ <p class="note" style="text-align:start;margin:0 0 6px">١. هذا المفتاح تلصقينه بـ Cloudflare كـ Secret اسمه VAPID_JWK. لا تدزينه لأحد ولا تحطينه بـ GitHub.</p>
+ ${asJ?`<textarea id="asjwk" class="ei" rows="3" readonly style="width:100%;font-size:11px;direction:ltr">${esc(asJ)}</textarea><button class="acb2" data-asjwkcp>انسخي المفتاح</button>`:`<button class="acb2" data-asjwk>طلعي المفتاح</button>`}
+ <p class="note" style="text-align:start;margin:10px 0 6px">٢. رابط الـ Worker والرمز اللي حطيتيه بـ APP_KEY:</p>
+ <input id="aslu" class="ei" dir="ltr" placeholder="https://....workers.dev" value="${esc(p.url||'')}" style="width:100%;margin-bottom:6px"><input id="aslk" class="ei" dir="ltr" type="password" placeholder="APP_KEY" value="${esc(p.key||'')}" style="width:100%;margin-bottom:6px">
+ <button class="acb2" data-aslinksave>احفظي وتحققي</button>
+ ${asChk?`<p class="note" style="text-align:start">${asChk==='ok'?'الـ Worker جاهز.':asChk==='half'?'الـ Worker يرد، بس ناقص KV أو Secret.':'ما يرد: '+esc(asChk.slice(4))}</p>`:''}
+ ${p.url&&asChk==='ok'?(sa?`<p class="note" style="text-align:start;margin:10px 0 6px">٣. التنبيهات تذكرج بالصحيان والطلعة والمهمة بوقتها، حتى والتطبيق مسكّر. تكدرين تطفين أي نوع من تحت.</p><button class="acb" data-asperm>فعّلي التنبيهات</button>`:'<p class="note" style="text-align:start">٣. افتحي التطبيق من أيقونة الشاشة الرئيسية حتى تكدرين تفعلين.</p>'):''}</div>`}
+try{const q=new URLSearchParams(location.search).get('r');if(q){history.replaceState(null,'',location.pathname);asSheetOff=false}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{asSyncSoon()}catch(e){}}});
+setTimeout(()=>{try{asSync()}catch(e){}},2000);
+
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
