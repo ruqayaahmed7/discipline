@@ -2,7 +2,6 @@
   "name": "discipline-push",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "triggers": { "crons": ["* * * * *"] }
-  // KV binding is added after the namespace exists:
-  // "kv_namespaces": [{ "binding": "KV", "id": "<namespace id>" }]
+  "triggers": { "crons": ["* * * * *"] },
+  "kv_namespaces": [{ "binding": "KV", "id": "09a06f8387404b6c80c0f21caab3f24b" }]
 }
