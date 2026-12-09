@@ -689,7 +689,7 @@ function journalView(){const star=(S.jr||[]).filter(x=>x.star);const rest=(S.jr|
  ${days.map(k=>{const dt=parse(k);return `<div class="card"><h2>${DN[dt.getDay()]} <small>${dt.getDate()} ${MN[dt.getMonth()]}</small></h2>${grp[k].sort((a,b)=>b.ts-a.ts).map(x=>`<div class="idea"><span>${esc(x.t)}</span><div class="sort"><button data-jrstar="${x.id}">⭐</button><button class="x" data-jrx="${x.id}" aria-label="حذف">×</button></div></div>`).join('')}</div>`}).join('')}
  ${!S.jr.length?'<p class="note">ماكو خواطر بعد. اكتبي أي شي، حتى لو ما تعرفين ليش</p>':''}`}
 function progView(){return `<div class="seg2">${[['ana','تحليلي'],['week','الأسبوع'],['month','الشهر'],['prj','مشاريعي']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='ana'?anaView():pv==='week'?weekView():pv==='prj'?prjView():monthView())}
-let pv='week',qc=false,pfMenu=null,rs='papers',rp='P1';
+let pv='ac',qc=false,pfMenu=null,rs='papers',rp='P1';
 if(!S.ckv){Object.values(S.papers||{}).forEach(p=>{if(p.ck){const n={};Object.keys(p.ck).forEach(i=>{if(+i>=4)n[+i-4]=p.ck[i]});p.ck=n}});S.ckv=2}
 if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];if(!S.jr)S.jr=[];if(!S.prj)S.prj=[];if(!S.lt)S.lt=[];if(!S.rp)S.rp={};if(S.duaDate===undefined)S.duaDate='';
 if(!S.rd){S.rd=[];Object.keys(S.src).forEach(k=>(S.src[k]||[]).forEach(x=>S.rd.push({id:'r'+Math.random().toString(36).slice(2,8),t:x.r,p:k,why:'',pass:0,c5:{},cl:x.cl||'',w:x.w||'',ok:x.ok||0,cite:1})))}
@@ -854,6 +854,9 @@ function acStats(){const A=AC(),N=14,ks=[];for(let j=N-1;j>=0;j--)ks.push(add(to
  <div class="card"><h2>تقدم الملفات</h2>${A.files.map(f=>{const n=ACSTG[f.k].length-1;return bar(Math.round(f.st/n*100),esc(f.n)+' · '+esc(ACSTG[f.k][f.st]),f.st>=n?'#4a8a4f':'')}).join('')}</div>
  ${wy.length?`<div class="card"><h2>ليش تأجلين</h2>${wy.map(([k,v])=>`<div class="acst"><span>${(ACWHY.find(w=>w[0]===k)||['',k])[1]}</span><b>${v}</b></div>`).join('')}</div>`:''}
  <div class="card"><h2>يومي</h2>${bar(pr,'الصلوات بوقتها')}${bar(sl,'نوم قبل '+esc(A.sleepT))}<div class="acst"><span>أيام بيها صدقة</span><b>${sq} من ${N}</b></div></div>`}
+function statsView(){const seg=`<div class="seg2">${[['ac','ملخصي'],['month','الشهر'],['ana','التحليل'],['week','الأسبوع']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`;
+ return seg+(pv==='month'?monthView():pv==='ana'?anaView():pv==='week'?weekView():acStats())+`<button class="acb2" data-v="old" style="margin:6px 0 20px">📂 أيامي القديمة يوم بيوم</button>`}
+function oldView(){return `<div class="acrec">هذا سجلج القديم كامل، تتنقلين بين الأيام بالأسهم. <button class="tg" data-v="stats">رجوع</button></div>`+dayView()}
 function acSet(){const A=AC();return `<div class="card"><h2>ملفاتي</h2>${A.files.map((f,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-acn="${i}" value="${esc(f.n)}"></span></div>`).join('')}</div>
  <div class="card"><h2>النوم</h2><label class="slsel">أنام قبل: <input class="ei" data-acsl value="${esc(A.sleepT)}" style="width:80px"></label></div>
  <div class="card"><h2>نسخة احتياطية</h2><p class="note" style="text-align:start;margin:0 0 8px">بياناتج بس بهالتلفون. انسخيها واحفظيها بمكان ثاني كل فترة.</p><button class="acb2" data-acbak>انسخي كل البيانات</button></div>`}
@@ -884,7 +887,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.acn!==undefined){AC().files[+ds.acn].n=t.value.trim()||AC().files[+ds.acn].n;save()}else if(ds.acsl!==undefined){AC().sleepT=t.value.trim()||'11:30';save()}},true);
 if(S.ac&&S.ac.sess&&!acTimer)acTimer=setInterval(acTick,1000);
 
-function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(!['day','files','jr','stats','set'].includes(view))view='day';app.innerHTML=head()+({day:acDay,files:acFiles,jr:journalView,stats:acStats,set:acSet})[view]()+acWhyHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(!['day','files','jr','stats','set','old'].includes(view))view='day';app.innerHTML=head()+({day:acDay,files:acFiles,jr:journalView,stats:statsView,set:acSet,old:oldView})[view]()+acWhyHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
