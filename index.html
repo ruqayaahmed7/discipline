@@ -125,6 +125,9 @@ fieldset{border:0;padding:0;margin:0;min-width:0}fieldset.locked{opacity:.7}
 .sh>div{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{font-family:"Reem Kufi";margin:0 0 12px;font-size:19px}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt button[disabled]{opacity:.35}
+.box.sv{border-style:dashed;color:var(--acc)}
+.pr button.qd{border-style:dashed;color:var(--acc)}
 .opt button{min-height:60px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px Cairo;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .opt button b{font-size:20px;line-height:1;display:flex}.opt svg{width:22px;height:22px}.opt button.on{background:var(--ink);color:var(--bg)}
 .rm{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -208,7 +211,8 @@ const peek=k=>S.days[k];
 const PT=x=>{if(!x.pt){x.pt={};if(x.task||x.reach){x.pt[x.pp||'P1']={task:x.task||'',reach:x.reach||''}}delete x.task;delete x.reach}if(!x.pp||!TASKS.some(t=>t[0]===x.pp))x.pp=(TASKS[0]||['P1'])[0];return x.pt};
 const PL=k=>(TASKS.find(p=>p[0]===k)||PAPERS.find(p=>p[0]===k)||[k,k])[1];
 const OK=v=>v===1||v===true,NO=v=>v==='x';
-const MK=v=>OK(v)?'✓':NO(v)?'✗':'';const CL=v=>OK(v)?'on':NO(v)?'no':'';
+const SV=v=>v==='s',QD=v=>v==='q';
+const MK=v=>OK(v)?'✓':NO(v)?'✗':SV(v)?'~':QD(v)?'↺':'';const CL=v=>OK(v)?'on':NO(v)?'no':SV(v)?'sv':QD(v)?'qd':'';
 const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg>';
 const RM=(d,key)=>d.rem&&d.rem[key]?`<span class="bell">${BELL}${esc(d.rem[key])}</span>`:'';
 const habitDone=(k,h)=>{const d=peek(k);if(!d)return 0;if(h==='pray')return d.p.filter(OK).length/5;return OK(d.h[h])?1:0};
@@ -321,7 +325,7 @@ function occCard(){const k=cur,t=occ(k),tn=tonight(k),tm=occ(add(k,1)),late=new 
  return `<div class="card occ"><h2>اليوم والليلة <small>${esc(hd)}</small></h2>${body||'<p class="note">ماكو مناسبة خاصة اليوم أو باجر</p>'}<p class="note">التاريخ الهجري حسب تقويم أم القرى، وممكن يفرق يوم عن الإعلان الرسمي بالعراق</p></div>`}
 function firstDay(){const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return d&&(d.p.some(v=>OK(v)||NO(v))||Object.keys(d.h).length||d.vow)}).sort();return ks[0]||todayK()}
 function streak(h){let k=todayK(),n=0,gap=0;const f=firstDay();if(!OK((peek(k)||{h:{}}).h[h]))k=add(k,-1);
- while(k>=f){const v=OK((peek(k)||{h:{}}).h[h]);if(v){n++;gap=0}else{gap++;if(gap>=2)break}k=add(k,-1)}return n}
+ while(k>=f){const raw=(peek(k)||{h:{}}).h[h],v=OK(raw);if(v){n++;gap=0}else if(SV(raw)){}else{gap++;if(gap>=2)break}k=add(k,-1)}return n}
 function vowCard(d){if(cur!==todayK()||LOCK(cur))return '';const prev=peek(add(cur,-1));
  if(!d.vow)return `<div class="card vow"><h2>عهد اليوم <small>قبل أي شي ثاني</small></h2>
  <label class="f">شنو الشي الوحيد اللي لازم يصير اليوم؟</label><input id="vt" value="${esc(prev&&prev.next||'')}" placeholder="مثلاً: أصلّح جدول 3 بالورقة">
@@ -329,8 +333,13 @@ function vowCard(d){if(cur!==todayK()||LOCK(cur))return '';const prev=peek(add(c
  <div class="shf"><button data-vow="0">ألتزم</button><button class="go" data-vow="1">ألتزم وذكّريني</button></div></div>`;
  const v=d.vow,r=v.r;return `<div class="card vow ${r?'vdone':''}"><h2>عهد اليوم <small>${esc(v.tm||'')}</small></h2><p class="vt">${esc(v.t)}</p>${v.min?`<small class="vm">أقل شي: ${esc(v.min)}</small>`:''}
  <div class="opt" style="margin-top:12px"><button data-vr="1" class="${r===1?'on':''}"><b>✓</b>سويته</button><button data-vr="h" class="${r==='h'?'on':''}"><b>½</b>الأقل بس</button><button data-vr="x" class="${r==='x'?'on':''}"><b>✗</b>ما سويته</button></div></div>`}
+const RES=2;
+function resLeft(k){const[a,b]=weekOf(k);let n=0;range(a,b).forEach(x=>{const d=peek(x);if(d)n+=Object.values(d.h).filter(SV).length});return RES-n}
+function lastActive(before){return Object.keys(S.days).filter(k=>{if(k>=before)return false;const d=S.days[k];return d&&(d.p.some(v=>OK(v)||QD(v))||Object.values(d.h).some(OK)||d.vow)}).sort().pop()||''}
+function freshCard(d){if(cur!==todayK()||d.fresh)return '';const la=lastActive(cur);if(!la)return '';const g=diff(la,cur)-1;if(g<2)return '';
+ return `<div class="card carry"><h2>بداية جديدة</h2><p class="note" style="text-align:start;margin:0 0 8px">غبتي ${g} أيام. ما نحسبها عليج ولا نرجع نحاسب عليها، اليوم صفحة جديدة. اختاري شي واحد بس من تحت وسوي نسخته الصغيرة.</p><button class="go" data-fresh style="min-height:46px;border-radius:12px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font:700 15px Cairo;padding:0 16px">أبدي من اليوم</button></div>`}
 function twiceCard(){if(cur!==todayK())return '';const y=add(cur,-1);if(y<firstDay())return '';const yd=peek(y)||{h:{}},td=peek(cur)||{h:{}};
- const miss=S.cfg.habits.filter(h=>!h.off&&h.k!=='side'&&!OK(yd.h[h.k])&&!OK(td.h[h.k]));const vm=yd.vow&&yd.vow.r==='x';
+ const miss=S.cfg.habits.filter(h=>!h.off&&h.k!=='side'&&!OK(yd.h[h.k])&&!SV(yd.h[h.k])&&!OK(td.h[h.k])&&!SV(td.h[h.k]));const vm=yd.vow&&yd.vow.r==='x';
  if(!miss.length&&!vm)return '';
  return `<div class="card twice"><h2>لا تفوتينها يومين</h2><p class="note" style="text-align:start;margin:0 0 6px">هاي فاتت البارحة. اليوم تكفي نسختها الصغرى حتى ما تنقطع السلسلة</p>${vm?`<div class="tw"><b>عهد البارحة</b><span>${esc(yd.vow.t)}</span></div>`:''}${miss.map(h=>`<div class="tw"><b>${esc(h.t)}</b><span>${h.min?'الأقل: '+esc(h.min):'اكتبي نسختها الصغرى من الإعدادات'}</span></div>`).join('')}</div>`}
 function icsMany(evs,name){const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const cl=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
@@ -414,7 +423,7 @@ function hero(d){const dt=parse(cur),T=cur===todayK(),ms=msOf(cur),v=d.vow,prev=
  <div class="hfoot"><span>${acc?'كتاب القبول وصل ✓':'باقي '+left+' يوم لكتاب القبول'}</span>${nm?`<span>بعد ${diff(cur,nm.d)} يوم: ${esc(nm.t)}</span>`:''}${!T?`<button data-nav="0">رجوع لليوم</button>`:''}</div></section>`}
 function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();const prev=peek(add(cur,-1));
  const occ1=T?(()=>{const a=occ(cur).concat(tonight(cur)),b=occ(add(cur,1));const x=a[0]?a[0][0]:b[0]?'باجر: '+b[0][0]:'';return x?`<div class="strip"><b>اليوم والليلة</b>${esc(x)}</div>`:''})():'';
- return `${T?ticker():''}${hero(d)}${T?msgLine():''}${T?duaCard():''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${twiceCard()}${occ1}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
+ return `${T?ticker():''}${hero(d)}${T?msgLine():''}${T?duaCard():''}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${freshCard(d)}${freshCard(d)?'':twiceCard()}${occ1}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
  <div class="card"><h2>اليوم <small>${d.p.filter(OK).length}/5 صلوات</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div>
  <ul class="hl" style="margin-top:8px">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul></div>
  ${colCards(d)}
@@ -528,7 +537,7 @@ function sheetHTML(){if(!sheet)return '';const x=D(cur),[t,i]=sheet.key.split(':
  const er=sheet.err?`<div class="evh">${esc(sheet.err)}</div>`:'';const cv=t==='pr'?x.p[i]:t==='h'?x.h[i]:t==='top'?x.top[i].d:t==='cl'?((x.cl||{})[i]||{})[sheet.key.split(':')[2]]:null;const nd=t==='next'?add(cur,1):cur;const tm=(x.rem&&x.rem[sheet.key])||(t==='next'?'08:00':'');
  const rem=`<div class="rm"><label class="f">اليوم<input id="rd" type="date" value="${nd}"></label><label class="f">الساعة<input id="rt" type="time" value="${esc(tm)}"></label></div>
  <div class="shf"><button data-sh="close">إلغاء</button><button class="go" data-sh="go">أضيفي التنبيه</button></div>`;
- return `<div class="sh" data-sh="close"><div><h3>${esc(ttl)}</h3>${sheet.rem?rem:`<div class="opt"><button data-sh="ok" class="${OK(cv)?'on':''}"><b>✓</b>سويته</button><button data-sh="no" class="${NO(cv)?'on':''}"><b>✗</b>ما سويته</button><button data-sh="bell"><b>${BELL}</b>تذكير</button></div>${er}<div class="shf"><button data-sh="clear">مسح</button><button data-sh="close">إلغاء</button></div>`}</div></div>`}
+ return `<div class="sh" data-sh="close"><div><h3>${esc(ttl)}</h3>${sheet.rem?rem:`<div class="opt"><button data-sh="ok" class="${OK(cv)?'on':''}"><b>✓</b>سويته</button><button data-sh="no" class="${NO(cv)?'on':''}"><b>✗</b>ما سويته</button><button data-sh="bell"><b>${BELL}</b>تذكير</button>${t==='h'?(n=>`<button data-sh="sv" class="${SV(cv)?'on':''}" ${n<=0&&!SV(cv)?'disabled':''}><b>~</b>سماح<small style="font-weight:400;font-size:11px">باقي ${Math.max(n,0)} هالأسبوع</small></button>`)(resLeft(cur)):''}${t==='pr'?`<button data-sh="qd" class="${QD(cv)?'on':''}"><b>↺</b>قضيتها</button>`:''}</div>${t==='h'?`<p class="note" style="text-align:start;margin:8px 0 0">السماح لليوم الصعب فعلاً: ما ينحسب إنجاز بس ما يقطع السلسلة. عندج ${RES} بالأسبوع، حاولي ما تصرفيهن.</p>`:''}${er}<div class="shf"><button data-sh="clear">مسح</button><button data-sh="close">إلغاء</button></div>`}</div></div>`}
 let addTo='h',newDays=[5];
 function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  return `<div class="card"><h2>أضيفي شي جديد</h2><label class="f">الاسم</label><input id="nn" placeholder="مثلاً: مراجعة CCNA"><label class="f">ملاحظة صغيرة (اختياري)</label><input id="ns" placeholder="مثلاً: 20 دقيقة">
@@ -571,7 +580,8 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  if((a.pick||a.rem||a.en)&&view==='day'&&LOCK(cur)){flash('اليوم مقفول');return}
  if(a.pick){sheet={key:a.pick,rem:false};render();return}
  if(a.rem){sheet={key:a.rem,rem:true};render();return}
- if(a.sh!==undefined){const x=d(),[t,i]=sheet.key.split(':'),v=a.sh==='ok'?1:a.sh==='no'?'x':0;
+ if(a.sh!==undefined){const x=d(),[t,i]=sheet.key.split(':'),v=a.sh==='ok'?1:a.sh==='no'?'x':a.sh==='sv'?'s':a.sh==='qd'?'q':0;
+  if(a.sh==='sv'&&!SV(t==='h'?x.h[i]:0)&&resLeft(cur)<=0){flash('خلصن سماحات هالأسبوع');return}
   if(a.sh==='bell'){sheet.rem=true;render();return}
   if(a.sh==='close'){sheet=null;render();return}
   if(a.sh==='go'){const tm=document.getElementById('rt').value,dt=document.getElementById('rd').value;if(!tm||!dt)return;(x.rem||(x.rem={}))[sheet.key]=tm;ics(dt,tm,label(sheet.key,x));sheet=null}
@@ -653,6 +663,7 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.expx!==undefined){S.exp.splice(+a.expx,1)}
  else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
  else if(a.duaplay!==undefined){playDua();return}
+ else if(a.fresh!==undefined){D(cur).fresh=1}
  else if(a.pfex){const r=(document.getElementById('exr').value||'').trim();if(r.length<15){flash('اكتبي السبب بـ15 حرف على الأقل');return}const d=D(todayK());(d.pf||(d.pf={}))[a.pfex]={ex:r,at:nowHM()};alarm(false);pfMsg=''}
  else if(a.pfdel){S.cfg.proofs.splice(+a.pfdel,1)}
  else if(a.pfadd!==undefined){const n=document.getElementById('pn').value.trim(),w=document.getElementById('pw').value.trim(),t2=document.getElementById('pt').value;if(!n||!w||!t2){flash('اكتبي الاسم وشنو تبين الصورة والوقت');return}S.cfg.proofs.push({k:'p'+Date.now().toString(36),n,what:w,tm:t2,from:add(todayK(),1)});flash('✓ انضافت')}
