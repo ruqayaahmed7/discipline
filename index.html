@@ -208,6 +208,10 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
  .brand{display:block;font:800 20px Cairo;color:var(--acc);margin:0 8px 18px}
  nav.tabs button,nav.tabs .gear{display:flex;align-items:center;gap:10px;min-height:46px;border:0!important;border-radius:12px;background:transparent!important;color:var(--ink);font:600 15px Cairo;padding:0 12px;flex:none;width:auto}
  nav.tabs button.on{background:var(--accs)!important;color:var(--acc)}nav.tabs .gear{margin-top:auto}}
+.asline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin:6px 2px 8px}.asline span:nth-child(2){flex:1}.asline .dot{position:static;width:8px;height:8px;border-radius:50%;background:var(--sand);border:0}.asline .dot.ok{background:var(--acc)}
+.asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
+.asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
+.asdl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.asdl span{flex:1}
 .rh3{font-size:13px;color:var(--mute);margin:16px 0 4px;font-weight:700}
 .axm.pop{animation:pop .6s ease}@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.015);box-shadow:0 0 0 4px var(--golds)}100%{transform:scale(1)}}
 .act,.axtt b,.axfirst b,input,textarea,.axj input{unicode-bidi:plaintext}
@@ -994,7 +998,7 @@ let axSheet=null,axTimer=null,axSel=null,axOpen=null;
 function axPhase(){const s=AX().sess;if(!s)return null;const P=s.mini?[['جلسة قصيرة',10]]:s.med?AX().sched.slice(0,4):AX().sched;const el=(Date.now()-s.start)/60000;let t=0;
  for(let i=0;i<P.length;i++){if(el<t+P[i][1])return {i,P,name:P[i][0],left:Math.ceil((t+P[i][1]-el)*60)};t+=+P[i][1]}return {done:true,P}}
 function axTick(){const ph=axPhase(),el=document.getElementById('axclk');if(!ph){clearInterval(axTimer);axTimer=null;return}
- if(ph.done){const s=AX().sess;axLog('sess',{tid:s.tid,min:ph.P.reduce((a,p)=>a+ +p[1],0)});AX().sess=null;AX().focus=0;save();clearInterval(axTimer);axTimer=null;flash('خلصت الجلسة');render();return}
+ if(ph.done){const s=AX().sess;axLog('sess',{tid:s.tid,min:ph.P.reduce((a,p)=>a+ +p[1],0)});if(s.mini)axLog('partial',{tid:s.tid});AX().sess=null;AX().focus=0;save();clearInterval(axTimer);axTimer=null;flash('خلصت الجلسة');render();return}
  if(el){if(+el.dataset.i!==ph.i){render();return}el.textContent=Math.floor(ph.left/60)+':'+String(ph.left%60).padStart(2,'0')}}
 function axStart(tid,mini){const f=axFind(tid);if(!f)return;if(f.t.mini){mini=true;f.t.mini=0}if(f.t.st==='todo')f.t.st='doing';AX().sess={start:Date.now(),tid,mini:!!mini,med:!mini&&exEnergy()==='mid'};axLog('start',{tid,pk:f.pk});if(!axTimer)axTimer=setInterval(axTick,1000)}
 function axShown(tid){const A=AX(),k=todayK();if(!A.log.some(x=>x.d===k&&x.type==='shown'&&x.tid===tid)){axLog('shown',{tid,pk:(axFind(tid)||{}).pk});save()}}
@@ -1097,14 +1101,14 @@ function exReports(){const A=AX(),E=EX(),[s0,e0]=weekOf(todayK()),inW=x=>x.d>=s0
  const row=(l,v)=>`<div class="acst"><span>${l}</span><b>${v}</b></div>`;
  return `<div class="card"><h2>تقرير الأسبوع <small>${fd(s0)} – ${fd(e0)}</small></h2>
  <h3 class="rh3">التنفيذ الفعلي</h3>${row('مهام انخططت',shown.length)}${row('منها خلصت',doneP.length)}${row('مهام خلصت (تسليمات)',doneT.length)}${row('أفعال صغيرة خلصت',acts)}${row('بديتي بيها وما خلصت',startedNot)}
- <h3 class="rh3">الجلسات</h3>${row('مرات بدء',starts)}${row('جلسات كاملة (25 د أو أكثر)',full)}${row('دقايق تركيز',mins)}
+ <h3 class="rh3">الجلسات</h3>${row('مرات بدء',starts)}${row('إنجاز جزئي (جلسات قصيرة)',L.filter(x=>x.type==='partial').length)}${row('تذكيرات بدون رد',L.filter(x=>x.type==='nomiss').length)}${row('تأجيلات',L.filter(x=>x.type==='snz'||x.type==='nsnz').length)}${row('جلسات كاملة (25 د أو أكثر)',full)}${row('دقايق تركيز',mins)}
  <p class="note" style="text-align:start;margin:2px 0 0">البدء أو فتح الملف ما ينحسب تسليم. التسليم مهمة أو فعل خلص.</p>
  <h3 class="rh3">الدوام</h3>${row('أيام متأخرة',S7.lateD.length+' من '+S7.rec.length)}${row('دقايق تأخير',S7.tot)}${row('فاتج الخط',S7.missed)}${row('صحيتي بالوقت',S7.wakeOk+' من '+S7.wkN)}
  <h3 class="rh3">المشاريع</h3>${['thesis','local','sa','sb'].map(pk=>`<div class="acst"><span>${AXP[pk].n}</span><b>${axProg(pk)}%</b><div class="meter"><i style="width:${axProg(pk)}%"></i></div></div>`).join('')}
  <h3 class="rh3">أكثر أسباب التأخير</h3>${wy.map(([k,v])=>row(WL[k]||k,v)).join('')||'<p class="note" style="text-align:start">ماكو أسباب مسجلة.</p>'}
  <h3 class="rh3">ينتظر غيرج</h3>${waits.map(w=>`<p class="note" style="text-align:start;margin:2px 0">• ${esc(w)}</p>`).join('')||'<p class="note" style="text-align:start">ولا شي.</p>'}
  <h3 class="rh3">أهم 3 نتائج للأسبوع الجاي</h3>${top.map((x,i)=>`<p class="fnd">${i+1}. ${esc(x.t.t)} · ${esc(AXP[x.pk].n)}</p>`).join('')||'<p class="note">ضيفي مهام لمشاريعج.</p>'}</div>`+exCal()}
-function exSettings(){const c=EX().cfg;const th=S.theme||'';return `<div class="card"><h2>المظهر</h2><div class="seg2">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,l])=>`<button data-extheme="${k}" class="${th===k?'on':''}">${l}</button>`).join('')}</div></div><div class="card"><h2>شغلات البيت</h2><p class="note" style="text-align:start;margin:0 0 6px">وحدة باليوم بالدور. كل سطر شغلة.</p><textarea data-exchores>${esc((c.chores||CHORES0).join('\n'))}</textarea></div>`+exSettings2()}
+function exSettings(){const c=EX().cfg;const th=S.theme||'';return `<button class="acb" data-v="as" style="margin:4px 0 10px">إعدادات المساعد والتنبيهات</button><div class="card"><h2>المظهر</h2><div class="seg2">${[['','تلقائي'],['light','فاتح'],['dark','غامق']].map(([k,l])=>`<button data-extheme="${k}" class="${th===k?'on':''}">${l}</button>`).join('')}</div></div><div class="card"><h2>شغلات البيت</h2><p class="note" style="text-align:start;margin:0 0 6px">وحدة باليوم بالدور. كل سطر شغلة.</p><textarea data-exchores>${esc((c.chores||CHORES0).join('\n'))}</textarea></div>`+exSettings2()}
 function exSettings2(){const c=EX().cfg;const f=(k,l,t)=>`<label class="slsel">${l}<input class="ei" data-excfg="${k}" ${t==='time'?'type="time"':'inputmode="numeric"'} value="${esc(c[k])}" style="width:110px"></label>`;
  return `<div class="card"><h2>الدوام</h2>${f('start','بداية الدوام','time')}<label class="slsel"><input type="checkbox" data-excfg="useBus" ${c.useBus?'checked':''}> أروح بالخط</label>${f('bus','وقت الخط','time')}${f('cmin','الطريق أقل شي (دقيقة)')}${f('cmax','الطريق أكثر شي (دقيقة)')}${f('buf','احتياط (دقيقة)')}${f('prep','التجهيز الصبح (دقيقة)')}${f('wake','هدف الصحيان','time')}${f('bed','هدف النوم','time')}
  <p class="fnd" style="margin-top:8px">لازم تطلعين ${fmn(exDep())}، يعني آخر وقت تصحين بيه ${fmn(exWakeBy())}.</p>
@@ -1206,9 +1210,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')|
   else if(r==='tired'){axSheet=null;axStart(tid,true)}else if(r==='distract'){axSheet=null;A.focus=1;axStart(tid,false);flash('خفيت كل شي غير المهمة')}}
  else if(a.axbig){axSheet={tid:a.axbig,m:'big'}}
  else if(a.axsplit!==undefined){const f=tk(axSheet.tid),m=axSheet.m,v=[...document.querySelectorAll('.sh input[name=axs]:checked')].map(i=>i.value);const x=clip((document.getElementById('axsx')||{}).value,140);if(x)v.push(x);if(!v.length){flash('اختاري فعل واحد على الأقل');return}
-  const acts=f.t.acts||(f.t.acts=[]);const at=acts.findIndex(y=>!y.done);acts.splice(at<0?acts.length:at,0,...v.map(t=>({id:uid(),t,est:25})));f.t.nb=0;axSheet=null;if(m==='start')axStart(f.t.id,true);else flash('انحفظت '+v.length+' أفعال')}
+  const acts=f.t.acts||(f.t.acts=[]);const at=acts.findIndex(y=>!y.done);acts.splice(at<0?acts.length:at,0,...v.map(t=>({id:uid(),t,est:Math.round(25*(axP(f.pk).estF||1))})));f.t.nb=0;axSheet=null;if(m==='start')axStart(f.t.id,true);else flash('انحفظت '+v.length+' أفعال')}
  else if(a.axwait!==undefined){const f=tk(axSheet.tid);f.t.st='wait';f.t.wf=clip(document.getElementById('axwf').value,140);axSheet=null;axSel=null;const n=axNext();flash(n?'المهمة الجاية: '+n.t.t:'ماكو مهمة ثانية مفتوحة')}
- else if(a.axact){const[tid,aid]=a.axact.split(':'),f=tk(tid);if(!f)return;const x=(f.t.acts||[]).find(y=>y.id===aid);if(!x)return;x.done=x.done?0:1;if(x.done){axLog('act',{tid});if(f.t.st==='todo')f.t.st='doing';if(f.t.acts.every(y=>y.done)){f.t.st='done';f.t.dd=todayK();axLog('done',{tid,pk:f.pk});flash('خلصت المهمة كلها ✓');window.__pop=Date.now();if(A.sess&&A.sess.tid===tid){}}else flash('زين. الجاي: '+axAct(f.t).t)}}
+ else if(a.axact){const[tid,aid]=a.axact.split(':'),f=tk(tid);if(!f)return;const x=(f.t.acts||[]).find(y=>y.id===aid);if(!x)return;x.done=x.done?0:1;if(x.done){if(A.sess&&A.sess.tid===tid){const from=Math.max(A.sess.start,f.t.la||0);x.am=Math.max(1,Math.round((Date.now()-from)/60000))}f.t.la=Date.now();axLog('act',{tid});if(f.t.st==='todo')f.t.st='doing';if(f.t.acts.every(y=>y.done)){f.t.st='done';f.t.dd=todayK();axLog('done',{tid,pk:f.pk});flash('خلصت المهمة كلها ✓');window.__pop=Date.now();if(A.sess&&A.sess.tid===tid){}}else flash('زين. الجاي: '+axAct(f.t).t)}}
  else if(a.axtdone){const f=tk(a.axtdone);if(f){f.t.st='done';f.t.dd=todayK();axLog('done',{tid:f.t.id,pk:f.pk});window.__pop=Date.now();const n=axNext();flash(n?(exEnergy()==='high'?'خلصت ✓ إذا عندج طاقة، الإضافية: ':'خلصت ✓ الجاية: ')+n.t.t:'خلصت ✓')}}
  else if(a.axtmr){const v=clip(document.getElementById('axtmr').value,160),f=tk(a.axtmr);if(!v)return;const n=axNext()||f;const T=n.t;(T.acts||(T.acts=[])).splice(Math.max(0,T.acts.findIndex(y=>!y.done)),0,{id:uid(),t:v,est:25});D(todayK()).next=v;flash('انحفظت لباجر')}
  else if(a.axtd){const f=tk(a.axtd);if(f){f.t.st=f.t.st==='done'?'todo':'done';if(f.t.st==='done'){f.t.dd=todayK();axLog('done',{tid:f.t.id,pk:f.pk})}}}
@@ -1268,8 +1272,119 @@ app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AX();let h
  if(h){e.stopPropagation();save();render()}},true);
 if(S.ax&&S.ax.sess&&!axTimer)axTimer=setInterval(axTick,1000);
 
+// ===== Adaptive Assistant (phase A: in-app) =====
+const ASCAT=[['wake','الصحيان'],['prep','تجهيز الصبح'],['depart','الطلعة للدوام'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','تجهيز باجر'],['bed','وقت النوم']];
+const ASCRIT=['wake','depart'];
+function AS(){if(!S.as)S.as={on:{wake:1,prep:1,depart:1,energy:1,task:1,eprep:1,bed:1},study:[['18:00','20:00']],meals:{b:'06:30',l:'17:15',d:'20:30'},rest:['17:00','18:00'],quiet:['23:00','05:30'],critQuiet:1,follow:1,snzMin:10,hideTitles:1,learn:1,st:{},snz:{},seen:{},sugg:{}};return S.as}
+const inRange=(m,a,b)=>{a=tmn(a);b=tmn(b);if(a==null||b==null)return false;return a<=b?m>=a&&m<b:m>=a||m<b};
+function asQuiet(m){const Q=AS().quiet;return inRange(m,Q[0],Q[1])}
+function asPlan(k){const A=AS(),E=EX(),c=E.cfg,out=[],work=isWork(k)&&!AX().rest[k],r=E.att[k]||{},dep=exDep(),wk=tmn(c.wake),bed=tmn(c.bed),en=(E.en||{})[k];
+ const add2=(id,cat,at,title,body,extra)=>{if(!A.on[cat])return;at=(A.snz[k+'|'+id]!=null)?A.snz[k+'|'+id]:at;if(asQuiet(at)&&!(A.critQuiet&&ASCRIT.includes(cat)))return;out.push(Object.assign({id,cat,at,title,body,crit:ASCRIT.includes(cat)},extra||{}))};
+ if(work){if(r.wake==null){add2('wake','wake',wk,'وقت الصحيان','الطلعة '+fmn(dep)+'. سجلي "صحيت".');if(A.follow>0)add2('wake2','wake',wk+10,'بعدج ما سجلتي الصحيان','باقي '+(dep-wk-10)+' دقيقة على الطلعة.',{fu:1})}
+  if(r.left==null){add2('prep','prep',dep-35,'ابدي تلبسين','الملابس والجنطة من البارحة. الطلعة بعد 35 دقيقة.');add2('depart','depart',dep-10,'الطلعة بعد 10 دقايق',''+(c.useBus?'الخط ':'')+fmn(dep)+'.')}}
+ const st=(A.study[0]||[])[0],stM=tmn(st);
+ if(stM!=null&&!AX().rest[k]){if(!en)add2('energy','energy',stM,'شلون طاقتج هسه؟','نختار حجم شغل الليلة حسب جوابج.');
+  if(en!=='low'||true){const x=axNext();if(x&&!AX().log.some(l=>l.d===k&&l.type==='start')){const nm=A.hideTitles?'مهمة '+AXP[x.pk].n:x.t.t;add2('task','task',stM+10,en==='low'?'خطوة 10 دقايق':'وقت الشغل الأكاديمي',nm,{tid:x.t.id});if(A.follow>0)add2('task2','task',stM+30,'ما بديتي بعد','خليها 10 دقايق بس، أو اختاري سبب.',{tid:x.t.id,fu:1})}}}
+ if(isWork(add(k,1))&&exPrepState(k).done<exPrepState(k).n)add2('eprep','eprep',bed-90,'جهزي باجر','الملابس، الجنطة، الأكل، المفاتيح، المنبه.');
+ add2('bed','bed',bed-30,'بعد نص ساعة وقت النوم','الموبايل يشحن بعيد عن السرير.');
+ return out.sort((a,b)=>a.at-b.at)}
+function asStatus(k,id){return ((AS().st[k]||{})[id])||{}}
+function asSet(k,id,o){const A=AS();(A.st[k]||(A.st[k]={}))[id]=Object.assign(asStatus(k,id),o)}
+function asDue(){const k=todayK(),m=nowMin();return asPlan(k).filter(x=>x.at<=m&&m-x.at<=90&&!asStatus(k,x.id).r&&!asStatus(k,x.id).dis)}
+function asNextRem(){const k=todayK(),m=nowMin();return asPlan(k).find(x=>x.at>m&&!asStatus(k,x.id).r)||null}
+function asUnconfirmed(){const k=todayK(),m=nowMin();let ch=0;asPlan(k).forEach(x=>{const s=asStatus(k,x.id);if(!s.r&&m-x.at>90&&!s.u&&!x.fu){asSet(k,x.id,{u:1});axLog('nomiss',{nid:x.id,cat:x.cat,tid:x.tid});ch=1}});if(ch)save()}
+function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff)return '';const k=todayK(),s=asStatus(k,d.id),f=d.tid&&axFind(d.tid);const b=(r,l,c)=>`<button class="${c||'acb2'}" data-asr="${d.id}:${r}">${l}</button>`;
+ let btns='';if(d.cat==='wake')btns=b('ok','صحيت','acb')+b('snz','أجّلي '+AS().snzMin+' دقايق');
+ else if(d.cat==='prep')btns=b('ok','بديت أتجهز','acb')+b('snz','أجّلي '+AS().snzMin+' دقايق');
+ else if(d.cat==='depart')btns=b('ok','طلعت','acb')+b('miss','فاتني الخط');
+ else if(d.cat==='energy')btns=ENL.map(([e,l])=>b('en-'+e,l,e==='mid'?'acb':'acb2')).join('');
+ else if(d.cat==='task')btns=b('start','ابدي','acb')+b('done','خلصت')+b('small','أصغر: 10 دقايق')+b('tired','تعبانة')+b('snz','أجّلي '+AS().snzMin+' دقايق')+b('resch','غيري الوقت')+b('skip','تخطي مع السبب');
+ else if(d.cat==='eprep')btns=b('open','افتحي التجهيز','acb')+b('snz','أجّلي '+AS().snzMin+' دقايق');
+ else if(d.cat==='bed')btns=b('open','روتين النوم','acb')+b('snz','أجّلي '+AS().snzMin+' دقايق');
+ return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">باجر</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>بعدين</button></div></div></div>`}
+let asSkip=null,asRes=null,asSheetOff=false;
+function asSlots(){const m=nowMin(),bed=tmn(EX().cfg.bed),out=[];for(let t=Math.ceil((m+15)/15)*15;t<=bed-60&&out.length<4;t+=30)if(!asConflict(t))out.push(t);return out}
+function asConflict(t){const k=todayK(),p=asPlan(k).filter(x=>x.crit||x.cat==='eprep');return p.some(x=>Math.abs(x.at-t)<15)||t>=tmn(EX().cfg.bed)-60}
+function asSnooze(id){const A=AS(),k=todayK(),key=k+'|'+id,n=(asStatus(k,id).sn||0);if(n>=2){flash('تأجل مرتين. اختاري: ابدي، أصغر، أو تخطي');return false}const t=nowMin()+A.snzMin;if(!ASCRIT.includes(id.replace(/2$/,''))&&asConflict(t)){flash('الوقت يتعارض ويا شي أهم، اختاري وقت ثاني');asRes=id;return false}A.snz[key]=t;asSet(k,id,{sn:n+1});axLog('nsnz',{nid:id});return true}
+function asStatusLine(){const A=AS(),nx=asNextRem(),perm=('Notification' in window)?Notification.permission:'unsupported',push=A.push&&A.push.ok;
+ return `<div class="asline"><span class="dot ${push?'ok':''}"></span><span>${push?'التنبيهات شغالة':'التذكير داخل التطبيق بس'}${nx?' · الجاي '+fmn(nx.at)+': '+esc((ASCAT.find(c=>c[0]===nx.cat)||['',''])[1]):''}</span><button class="tg" data-v="as">المساعد</button></div>`}
+function asCommit(){const k=todayK(),m=nowMin(),P=asPlan(k);if(!P.length)return '';return `<details class="exmini"><summary>التزامات اليوم (${P.length})</summary><ul class="asl">${P.map(x=>{const s=asStatus(k,x.id);return `<li class="${s.r?'dn':x.at<m&&!s.r?'pa':''}"><b>${fmn(x.at)}</b><span>${esc(x.title)}</span><small>${s.r?'✓':s.u?'ما انأكد':x.at<m?'فات':''}</small></li>`}).join('')}</ul></details>`}
+function asLearn(){const A=AX(),E=EX(),out=[];
+ const rat={};Object.keys(A.p).forEach(pk=>A.p[pk].tasks.forEach(t=>(t.acts||[]).forEach(a=>{if(a.done&&a.am&&a.est)(rat[pk]||(rat[pk]=[])).push(a.am/a.est)})));
+ Object.entries(rat).forEach(([pk,r])=>{if(r.length>=5){const m=med(r);if(m>=1.3||m<=0.7)out.push({id:'est-'+pk,t:`الأفعال بـ${AXP[pk].n} تاخذ عادة ×${m.toFixed(1)} من تقديرج (${r.length} أفعال). أعدّل التقدير الافتراضي؟`,do:'est',pk,f:Math.round(m*10)/10})}});
+ const ks=[];for(let j=1;j<=10;j++){const k=add(todayK(),-j);if(isWork(k)&&E.att[k]&&E.att[k].wake!=null)ks.push(E.att[k].wake)}const wk=tmn(E.cfg.wake);
+ if(ks.length>=5){const late=ks.filter(w=>w>wk+15).length;if(late>=Math.ceil(ks.length*0.6))out.push({id:'wake',t:`بـ${late} من آخر ${ks.length} أيام دوام صحيتي بعد ${fmn(wk+15)}. جربي تنامين أبكر بربع ساعة، وخلي منبه التلفون ${fmn(wk-10)}.`,do:'note'})}
+ const L=A.log.filter(x=>x.type==='nomiss');const byCat={};L.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+1);Object.entries(byCat).forEach(([c,n])=>{if(n>=5)out.push({id:'nr-'+c,t:`تذكير "${(ASCAT.find(x=>x[0]===c)||['',c])[1]}" ما رديتي عليه ${n} مرات. نطفيه، لو نغير وقته؟`,do:'off',cat:c})});
+ return out.filter(s=>!AS().sugg[s.id])}
+function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?Notification.permission:'unsupported',sa=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const tm=(path,v)=>`<input class="ei" type="time" data-ast="${path}" value="${esc(v)}" style="width:120px">`;
+ const sug=asLearn();
+ return `<div class="card"><h2>المساعد <small>الحالة</small></h2>
+ <div class="acst"><span>إذن التنبيهات</span><b>${perm==='granted'?'مسموح':perm==='denied'?'مرفوض':perm==='default'?'ما انطلب':'غير مدعوم هنا'}</b></div>
+ <div class="acst"><span>فاتح من الشاشة الرئيسية</span><b>${sa?'إي':'لا'}</b></div>
+ <div class="acst"><span>الإرسال والتطبيق مسكّر</span><b>${A.push&&A.push.ok?'شغال':'ما انربط بعد'}</b></div>
+ ${!sa?'<p class="note" style="text-align:start">بالآيفون: من سفاري دوسي مشاركة ← إضافة للشاشة الرئيسية، وافتحي التطبيق من الأيقونة. بس هيج تشتغل التنبيهات.</p>':''}
+ ${perm==='default'&&sa?`<p class="note" style="text-align:start">التنبيهات تذكرج بالصحيان والطلعة والمهمة، بوقتها، حتى والتطبيق مسكّر. تكدرين تطفين أي نوع من تحت.</p><button class="acb" data-asperm>فعّلي التنبيهات</button>`:''}
+ ${perm==='denied'?'<p class="note" style="text-align:start">رفضتي الإذن، والآيفون ما يرجع يسأل. فعّليه من إعدادات التلفون ← التنبيهات ← الانضباط.</p>':''}
+ <button class="acb2" data-astest style="margin-top:8px">جربي تنبيه هسه</button></div>
+ ${sug.length?`<div class="card"><h2>اقتراحات من سلوكج</h2>${sug.map(s=>`<p class="fnd">${esc(s.t)}</p><div class="acbtns">${s.do==='note'?'':`<button class="acb2" data-assg="${s.id}:yes">إي</button>`}<button class="acgh" data-assg="${s.id}:no">${s.do==='note'?'فهمت':'لا'}</button></div>`).join('')}</div>`:''}
+ <div class="card"><h2>جدولي</h2>
+ <label class="slsel">الصحيان ${tm('cfg.wake',c.wake)}</label><label class="slsel">النوم ${tm('cfg.bed',c.bed)}</label><label class="slsel">بداية الدوام ${tm('cfg.start',c.start)}</label>
+ <p class="note" style="text-align:start;margin:4px 0">الطريق والتجهيز ووقت الخط من إعدادات الدوام. الطلعة المحسوبة ${fmn(exDep())}.</p>
+ <label class="slsel">الدراسة المسائية من ${tm('study.0.0',(A.study[0]||[])[0]||'')} إلى ${tm('study.0.1',(A.study[0]||[])[1]||'')}</label>
+ <label class="slsel">الراحة بعد الدوام من ${tm('rest.0',A.rest[0])} إلى ${tm('rest.1',A.rest[1])}</label>
+ <label class="slsel">الفطور ${tm('meals.b',A.meals.b)}</label><label class="slsel">الغدا ${tm('meals.l',A.meals.l)}</label><label class="slsel">العشا ${tm('meals.d',A.meals.d)}</label></div>
+ <div class="card"><h2>ساعات الهدوء</h2><label class="slsel">من ${tm('quiet.0',A.quiet[0])} إلى ${tm('quiet.1',A.quiet[1])}</label>
+ <label class="slsel"><input type="checkbox" data-asb="critQuiet" ${A.critQuiet?'checked':''}> الصحيان والطلعة يوصلن حتى بساعات الهدوء</label></div>
+ <div class="card"><h2>أنواع التنبيهات</h2>${ASCAT.map(([k,l])=>`<label class="slsel"><input type="checkbox" data-ason="${k}" ${A.on[k]?'checked':''}> ${l}${ASCRIT.includes(k)?' <small>(أولوية عالية)</small>':''}</label>`).join('')}</div>
+ <div class="card"><h2>طريقة التصرف</h2>
+ <label class="slsel">تذكير ثاني إذا ما رديتي <select data-asn="follow"><option value="0" ${!A.follow?'selected':''}>لا</option><option value="1" ${A.follow?'selected':''}>مرة وحدة</option></select></label>
+ <label class="slsel">مدة التأجيل <select data-asn="snzMin">${[5,10,15,20].map(v=>`<option value="${v}" ${A.snzMin===v?'selected':''}>${v} دقايق</option>`).join('')}</select></label>
+ <label class="slsel"><input type="checkbox" data-asb="hideTitles" ${A.hideTitles?'checked':''}> أخفي عناوين المهام بالتنبيه</label>
+ <label class="slsel"><input type="checkbox" data-asb="learn" ${A.learn?'checked':''}> اقترح تعديلات من سلوكي</label></div>
+ <div class="card"><h2>جدول تنبيهات اليوم</h2><ul class="asl">${asPlan(todayK()).map(x=>`<li><b>${fmn(x.at)}</b><span>${esc(x.title)}</span><small>${(ASCAT.find(c=>c[0]===x.cat)||['',''])[1]}</small></li>`).join('')||'<li>ولا تنبيه اليوم</li>'}</ul></div>
+ <button class="acb2" data-v="data" style="margin:4px 0 20px">سجلاتي: شوفي وعدلي واحذفي</button>`}
+const LOGN={start:'بدء',done:'خلصت مهمة',act:'خلص فعل',avoid:'ما بديت',snz:'تأجيل مهمة',sess:'جلسة',shown:'انعرضت',rev:'مراجعة ليلية',nresp:'رد على تذكير',nsnz:'تأجيل تذكير',nomiss:'تذكير بدون رد',partial:'إنجاز جزئي',ping:'متابعة المشرف',audit:'جرد',rest:'يوم راحة'};
+function asData(){const A=AX(),E=EX(),L=A.log.slice(-120).reverse(),ks=Object.keys(E.att).sort().reverse().slice(0,30);
+ return `<div class="card"><h2>سجلاتي <small>آخر 120</small></h2><p class="note" style="text-align:start;margin:0 0 6px">كل شي محفوظ بس بهالجهاز.</p>${L.map((x,i)=>{const f=x.tid&&axFind(x.tid);return `<div class="asdl"><span><b>${fd(x.d)} ${hm(x.tm)}</b> · ${LOGN[x.type]||x.type}${f?' · '+esc(f.t.t.slice(0,40)):''}${x.min?' · '+x.min+' د':''}${x.r?' · '+esc(x.r):''}</span><button class="x" data-asdel="${A.log.length-1-i}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">ماكو سجلات.</p>'}</div>
+ <div class="card"><h2>الدوام</h2>${ks.map(k=>{const r=E.att[k];return `<div class="asdl"><span><b>${fd(k)}</b> · صحيت ${fmn(r.wake)} · طلعت ${fmn(r.left)} · وصلت ${fmn(r.arr)}${r.missed?' · فاتني الخط':''}</span><button class="x" data-asdelatt="${k}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">ماكو.</p>'}</div>
+ <button class="acgh" data-v="as">رجوع للمساعد</button>`}
+app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.dataset&&e.target.dataset.asclose!==undefined?e.target:null);if(!b)return;const a=b.dataset;let h=true;const A=AS(),k=todayK();
+ if(a.asclose!==undefined){const d=asDue()[0];if(d)asSet(k,d.id,{later:1});asSheetOff=true;setTimeout(()=>{asSheetOff=false},15*60000);asSkip=asRes=null}
+ else if(a.asr){const[id,r]=a.asr.split(':'),d=asPlan(k).find(x=>x.id===id);if(!d)return;axLog('nresp',{nid:id,r});const base=id.replace(/2$/,''),done=()=>{asSet(k,base,{r});asSet(k,base+'2',{r:'auto'})};
+  if(r==='snz'){if(asSnooze(id))flash('تأجل '+A.snzMin+' دقايق')}
+  else if(r==='ok'){if(d.cat==='wake'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.wake==null)R.wake=nowMin();asSet(k,'wake2',{r:'auto'})}if(d.cat==='depart'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.left==null)R.left=nowMin()}done()}
+  else if(r==='miss'){const E=EX(),R=E.att[k]||(E.att[k]={});R.missed=1;done()}
+  else if(r.startsWith('en-')){const E=EX();(E.en||(E.en={}))[k]=r.slice(3);done()}
+  else if(r==='start'){axStart(d.tid,exEnergy()==='low');done();asSet(k,'task2',{r:'auto'});view='day'}
+  else if(r==='done'){const f=axFind(d.tid);if(f){const x=axAct(f.t);if(x){x.done=1;axLog('act',{tid:d.tid})}else{f.t.st='done';axLog('done',{tid:d.tid,pk:f.pk})}}done();asSet(k,'task2',{r:'auto'})}
+  else if(r==='small'||r==='tired'){if(r==='tired'){const E=EX();(E.en||(E.en={}))[k]='low'}axStart(d.tid,true);done();asSet(k,'task2',{r:'auto'});flash('10 دقايق بس. المهمة الأصلية وموعدها يبقون مثل ما هم')}
+  else if(r==='resch'){asRes=id;return void(render())}
+  else if(r==='skip'){asSkip=id;return void(render())}
+  else if(r==='open'){done();view='day'}}
+ else if(a.asskip){const[id,w]=a.asskip.split(':');asSet(k,id,{r:'skip'});asSet(k,'task2',{r:'auto'});axLog('avoid',{r:w,nid:id});asSkip=null;flash('انسجل السبب')}
+ else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asPlan(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('انعاد جدولته')}
+ else if(a.asperm!==undefined){e.stopPropagation();Notification.requestPermission().then(p=>{flash(p==='granted'?'انسمح':'ما انسمح');render()});return}
+ else if(a.astest!==undefined){e.stopPropagation();asTest();return}
+ else if(a.assg){const[id,v]=a.assg.split(':'),s=asLearn().find(x=>x.id===id);AS().sugg[id]=v;if(s&&v==='yes'){if(s.do==='est'){axP(s.pk).estF=s.f}if(s.do==='off'){A.on[s.cat]=0}}}
+ else if(a.asdel!==undefined){const i=+a.asdel;if(!confirm('تحذفين هذا السجل؟'))return;AX().log.splice(i,1)}
+ else if(a.asdelatt){if(!confirm('تحذفين سجل دوام هذا اليوم؟'))return;delete EX().att[a.asdelatt]}
+ else h=false;
+ if(h){e.stopPropagation();save();render()}},true);
+app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AS();let h=true;
+ if(ds.ast){const v=t.value;if(v&&tmn(v)==null)return;const p=ds.ast.split('.');if(p[0]==='cfg'){if(!v)return;EX().cfg[p[1]]=v}else if(p[0]==='study'){A.study[0]=A.study[0]||['',''];A.study[0][+p[2]]=v}else if(p[0]==='meals'){A.meals[p[1]]=v}else{A[p[0]][+p[1]]=v}}
+ else if(ds.ason){A.on[ds.ason]=t.checked?1:0}
+ else if(ds.asb){A[ds.asb]=t.checked?1:0}
+ else if(ds.asn){A[ds.asn]=+t.value}
+ else h=false;
+ if(h){e.stopPropagation();save();render()}},true);
+async function asTest(){try{if(!('Notification' in window)){flash('التنبيهات مو مدعومة هنا');return}if(Notification.permission!=='granted'){flash('فعّلي التنبيهات أول');return}const reg=await navigator.serviceWorker.ready;await reg.showNotification('تجربة من الانضباط',{body:'إذا شفتي هذا، الإذن شغال. الإرسال والتطبيق مسكّر يحتاج ربط Cloudflare.',tag:'test',data:{url:'./?r=test'}});flash('انرسل')}catch(err){flash('ما اشتغل: '+(err&&err.message||''))}}
+function asTick(){asUnconfirmed();if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))render()}
+setInterval(asTick,30000);
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;render()}})}catch(e){}
+
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old'].includes(view))view='day';app.innerHTML=head()+({day:exToday,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReports,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data'].includes(view))view='day';app.innerHTML=head()+({as:asSettings,data:asData,day:()=>asStatusLine()+exToday()+asCommit(),pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReports,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
