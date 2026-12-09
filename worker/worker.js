@@ -77,7 +77,7 @@ export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     const u = new URL(req.url);
-    if (req.method === 'GET' && u.pathname === '/') return J(req, { ok: true, ready: !!(env.KV && env.VAPID_JWK && env.APP_KEY) });
+    if (req.method === 'GET' && u.pathname === '/') return J(req, { ok: true, ready: !!(env.KV && env.VAPID_JWK && env.APP_KEY), kv: !!env.KV, vapid: !!env.VAPID_JWK, key: !!env.APP_KEY });
     if (req.method !== 'POST') return J(req, { error: 'method' }, 405);
     if (!same(req.headers.get('X-Key'), env.APP_KEY)) return J(req, { error: 'key' }, 401);
     let b; try { b = await req.json() } catch (e) { return J(req, { error: 'json' }, 400) }
