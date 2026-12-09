@@ -156,6 +156,11 @@ details.stn .sb{padding:0 14px 14px}details.stn .sb .card{background:none;box-sh
 .seal{position:absolute;top:-26px;inset-inline-start:calc(50% - 28px);width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b23a48,#6d1622);color:#f6d9a8;font:700 24px "Reem Kufi",Cairo;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 @keyframes envin{from{transform:translateY(40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 .ltw.good{background:var(--accs);border-radius:12px;padding:10px;border-top:0}
+.pill{font-size:11px;font-weight:700;border-radius:10px;padding:2px 10px}.pill.ok{background:#e3efdc;color:#2e6b34}.pill.mid{background:#f8ecd0;color:#8a5a0a}.pill.bad{background:#f6dcd6;color:#9a2d1c}
+.rpp{padding:10px 0;border-top:1px dashed var(--line)}.rpc{display:flex;align-items:center;gap:8px}.rpc span{flex:1}.rpc .go{min-height:40px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:700 13px Cairo;padding:0 12px}
+.rpax{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:2px}
+.rped summary{font-size:12px;color:var(--mute);cursor:pointer;margin-top:6px}
+.rpday{font-size:13px;padding:8px 10px;border-radius:10px;margin-bottom:8px;background:var(--accs)}.rpday.bad{background:#f6dcd6}.rpday.ok{background:#e3efdc}
 .fnd{margin:0 0 10px;line-height:1.7;padding-inline-start:10px;border-inline-start:3px solid var(--acc)}
 .slsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.slsel select{flex:1}
 .nxt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid var(--acc)}
@@ -527,7 +532,7 @@ function dayView(){const d=D(cur),T=cur===todayK();
  const occ1=T?(()=>{const a=occ(cur).concat(tonight(cur)),b=occ(add(cur,1));const x=a[0]?a[0][0]:b[0]?'باجر: '+b[0][0]:'';return x?`<div class="strip"><b>اليوم والليلة</b>${esc(x)}</div>`:''})():'';
  const hk=HB.filter(([k])=>k!=='side');const tot=5+hk.length,dn=d.p.filter(OK).length+hk.filter(([k])=>OK(d.h[k])).length,pc=Math.round(dn/tot*100);
  const pts=ptimes(parse(cur)),ci=curSlot(),rslot=S.cfg.readSlot||'maghrib',cslot='dhuhr',cols=colCards(d);
- const research=()=>{const rt=RT(d);return `<div class="sub">${focusCard(d)}<div class="rh"><b>مهام البحث</b><button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></div>
+ const research=()=>{const rt=RT(d);return `<div class="sub">${T?rescueToday():''}${focusCard(d)}<div class="rh"><b>مهام البحث</b><button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></div>
  <ul class="hl">${rt.map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="اكتبي المهمة">${x.c?'<small class="anc">نزلت من أمس</small>':''}</div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
  ${rt.length<5?`<button class="tg" data-rtadd style="margin-top:8px">+ مهمة</button>`:''}
  <label class="f">وين وصلتي؟ <small>يطلعلج باجر حتى تكملين منه</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3"></div>`};
@@ -618,9 +623,39 @@ function weekView(){const[s,e]=weekOf(cur);const ks=range(s,e).filter(k=>k<=toda
 
  <div class="card"><h2>تأمّل الأسبوع</h2><label class="f">شنو نجح؟</label><textarea data-w="wins">${esc(w.wins)}</textarea><label class="f">شنو عرقلني؟</label><textarea data-w="block">${esc(w.block)}</textarea><label class="f">أهم 3 أهداف للأسبوع الجاي</label><textarea data-w="goals">${esc(w.goals)}</textarea><label class="f">شي واحد راح أبسّطه</label><input data-w="simp" value="${esc(w.simp)}"></div>`}
 function resView(){const seg=`<div class="seg2">${[['papers','الأوراق'],['exp','التجارب']].map(([k,l])=>`<button data-rs="${k}" class="${rs===k?'on':''}">${l}</button>`).join('')}</div>`;if(rs==='exp')return seg+expView();return seg+resPapers()}
+function RP(k){if(!S.rp[k]){S.rp[k]={wait:k==='P1'?45:30,off:0,steps:[{t:'إكمال التعديلات',est:7,s:todayK()},{t:'فحص الاستلال',est:3},{t:'تجهيز القالب والإرسال',est:2}]}}return S.rp[k]}
+function rpFactor(){const r=[];Object.values(S.rp).forEach(p=>p.steps.forEach(x=>{if(x.done&&x.act&&x.est)r.push(x.act/x.est)}));if(r.length<2)return {f:1,n:r.length};const m=med(r);return {f:Math.min(3,Math.max(1,Math.round(m*10)/10)),n:r.length}}
+function rpCalc(k){const P=RP(k),F=rpFactor().f,t=todayK(),dl=DLN(),rem=P.steps.filter(x=>!x.done),dur=rem.map(x=>Math.max(1,Math.ceil((+x.est||1)*F)));
+ const need=dur.reduce((a,b)=>a+b,0)+(+P.wait||0),left=diff(t,dl),slack=left-need,last=P.steps.filter(x=>x.done).map(x=>x.e).sort().pop();
+ let by=null;if(rem.length){by=add(dl,-need)}
+ const sent=!rem.length,reply=sent&&last?add(last,+P.wait||0):null;
+ return {P,rem,dur,need,left,slack,by,sent,reply,F}}
+function rpBar(c){const W=320,H=26,N=Math.max(c.left,c.need,1),sc=W/N;let x=W,out='';const col=['#c66b4a','#d98e5f','#e3ad7d','#c99a5b','#b5835a'];
+ c.dur.forEach((d,i)=>{const w=d*sc;out+=`<rect x="${(x-w).toFixed(1)}" y="4" width="${Math.max(w-1,1).toFixed(1)}" height="${H-8}" rx="4" fill="${col[i%5]}"/>`;x-=w});
+ const ww=(+c.P.wait||0)*sc;out+=`<rect x="${(x-ww).toFixed(1)}" y="4" width="${Math.max(ww-1,1).toFixed(1)}" height="${H-8}" rx="4" fill="url(#hatch)"/>`;
+ const dx=W-c.left*sc;out+=`<line x1="${dx.toFixed(1)}" y1="0" x2="${dx.toFixed(1)}" y2="${H}" stroke="var(--ink)" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;direction:ltr"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--line)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--mute)" stroke-width="2"/></pattern></defs>${out}</svg><div class="rpax"><span>اليوم</span><span>الموعد ${fd(DLN())}</span></div>`}
+const fd=k=>{const d=parse(k);return d.getDate()+' '+MN[d.getMonth()]};
+function rpMsg(c){if(c.sent)return c.reply?(c.reply<=DLN()?['ok','انرسلت. الرد متوقع حوالي '+fd(c.reply)+'، قبل الموعد']:['bad','انرسلت، بس الرد متوقع '+fd(c.reply)+'، بعد الموعد']):['ok','انرسلت'];
+ if(c.slack>=7)return ['ok','عندج مهلة '+c.slack+' يوم. آخر يوم آمن تبدين بيه: '+fd(c.by)];
+ if(c.slack>=0)return ['mid','لازم تبدين هالأسبوع. آخر يوم آمن: '+fd(c.by)];
+ return ['bad','متأخرة '+(-c.slack)+' يوم على الحساب. الحل: مجلة ردها أسرع، أو تختصرين خطوة']}
+function rescueCard(){const papers=PUB.filter(([k])=>!RP(k).off),F=rpFactor(),dl=DLN();
+ const cs=papers.map(([k,l])=>({k,l,c:rpCalc(k)}));const best=cs.slice().sort((a,b)=>(b.c.sent-a.c.sent)||(b.c.slack-a.c.slack))[0];
+ return `<div class="card rescue"><h2>خطة الإنقاذ <small>من آخر يوم ورا</small></h2>
+ <p class="note" style="text-align:start;margin:0 0 8px">الموعد: ${fd(dl)}، باقي ${Math.max(0,diff(todayK(),dl))} يوم. تحتاجين ورقة وحدة تنقبل حتى تقدمين الرسالة. كل شريط يبدي من اليوم: خطواتج بالألوان، وبعدها انتظار رد المجلة، والخط الأسود هو الموعد. إذا الشريط عبر الخط، الورقة ما تلحق.</p>
+ ${best?`<p class="fnd">أحسن فرصة هسه: ${esc(best.l)}. ${esc(rpMsg(best.c)[1])}.</p>`:''}
+ ${cs.map(({k,l,c})=>{const[m,txt]=rpMsg(c),cur2=c.rem[0],ci=c.P.steps.indexOf(cur2);return `<div class="rpp"><div class="rh"><b>${esc(l)}</b><span class="pill ${m}">${m==='ok'?'تلحق':m==='mid'?'على الحافة':'ما تلحق'}</span></div>${rpBar(c)}<p class="note" style="text-align:start;margin:4px 0 6px">${esc(txt)}</p>
+  ${cur2?`<div class="rpc"><span>الخطوة الحالية: <b>${esc(cur2.t)}</b><small> · تقديرج ${cur2.est} أيام${c.F>1?'، وبسرعتج الحقيقية '+c.dur[0]:''}</small></span><button class="go" data-rpd="${k}:${ci}">خلصت ✓</button></div>`:''}
+  <details class="rped"><summary>عدّلي الخطوات والانتظار</summary>${c.P.steps.map((x,i)=>`<div class="it2"><span class="eiw" style="display:flex;gap:6px;align-items:center">${x.done?'✓':''}<input class="ei" data-rpe="${k}.${i}.t" value="${esc(x.t)}"><input class="ei" style="width:56px" inputmode="numeric" data-rpe="${k}.${i}.est" value="${esc(x.est)}"><small>يوم</small></span><button class="x" data-rpx="${k}:${i}" aria-label="حذف">×</button></div>`).join('')}
+  <button class="tg" data-rpa="${k}">+ خطوة</button><label class="slsel" style="margin-top:8px">انتظار رد المجلة: <input class="ei" style="width:60px" inputmode="numeric" data-rpw="${k}" value="${esc(c.P.wait)}"> يوم</label><button class="tg" data-rpoff="${k}" style="margin-top:8px">شيليها من الخطة</button></details></div>`}).join('')}
+ ${PUB.filter(([k])=>RP(k).off).map(([k,l])=>`<button class="tg" data-rpoff="${k}" style="margin:4px">+ ${esc(l)}</button>`).join('')}
+ <p class="note" style="text-align:start;margin:10px 0 0">${F.n>=2?`سرعتج الحقيقية: الخطوة تاخذ منج ×${F.f} من تقديرج (من ${F.n} خطوات). الخطة محسوبة بهالرقم.`:'بعد ما تخلصين خطوتين، أحسب سرعتج الحقيقية وأعدل الخطة عليها. أغلب الناس يقدرون أقل من الحقيقة.'}</p></div>`}
+function rescueToday(){const cs=PUB.filter(([k])=>!RP(k).off).map(([k,l])=>({k,l,c:rpCalc(k)})).filter(x=>x.c.rem.length).sort((a,b)=>a.c.slack-b.c.slack);
+ if(!cs.length)return '';const x=cs[0],st=x.c.rem[0],[m]=rpMsg(x.c);return `<div class="rpday ${m}">🎓 خطوة الماجستير: <b>${esc(st.t)}</b> · ${esc(x.l)}${x.c.by?` · آخر يوم آمن ${fd(x.c.by)}`:''}</div>`}
 function resPapers(){const t=todayK(),ms=(S.ms||[]).map((m,i)=>({...m,i})).sort((a,b)=>a.d<b.d?-1:1);
  const wm=(S.wk||{})[wkKey(t)]||{};
- return `<div class="card wkc"><h2>حدث هذا الأسبوع <small>شي واحد لازم يخلص قبل الجمعة</small></h2><div class="row"><input data-wkm value="${esc(wm.must||'')}" placeholder="مثلاً: Paper submission">${wm.must?`<button class="box ${wm.done?'on':''}" data-wkd aria-label="خلص">${wm.done?'✓':''}</button>`:''}</div></div>
+ return `${rescueCard()}<div class="card wkc"><h2>حدث هذا الأسبوع <small>شي واحد لازم يخلص قبل الجمعة</small></h2><div class="row"><input data-wkm value="${esc(wm.must||'')}" placeholder="مثلاً: Paper submission">${wm.must?`<button class="box ${wm.done?'on':''}" data-wkd aria-label="خلص">${wm.done?'✓':''}</button>`:''}</div></div>
  <div class="card"><h2>المايلستونات <small>يطلع بأعلى يومه</small></h2>
  ${ms.map(m=>{const n=diff(t,m.d);return `<div class="msr ${m.done?'done':''}"><button class="box ${m.done?'on':''}" data-msd="${m.i}" aria-label="تم">${m.done?'✓':''}</button><span><b>${esc(m.t)}</b><small>${m.d} · ${n>0?'بعد '+n+' يوم':n===0?'اليوم':'فات'}</small></span><button class="x" data-msx="${m.i}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">ماكو مايلستونات بعد. مثلاً: Paper submission day</p>'}
  <div class="rm"><label class="f">العنوان<input id="mst" placeholder="Paper submission day!"></label><label class="f">اليوم<input id="msdt" type="date" value="${add(t,7)}"></label></div><div class="shf"><button class="go" data-msadd>أضيفي المايلستون</button></div></div>
@@ -639,7 +674,7 @@ function journalView(){const star=(S.jr||[]).filter(x=>x.star);const rest=(S.jr|
 function progView(){return `<div class="seg2">${[['ana','تحليلي'],['week','الأسبوع'],['month','الشهر'],['prj','مشاريعي']].map(([k,l])=>`<button data-pv="${k}" class="${pv===k?'on':''}">${l}</button>`).join('')}</div>`+(pv==='ana'?anaView():pv==='week'?weekView():pv==='prj'?prjView():monthView())}
 let pv='week',qc=false,pfMenu=null,rs='papers',rp='P1';
 if(!S.ckv){Object.values(S.papers||{}).forEach(p=>{if(p.ck){const n={};Object.keys(p.ck).forEach(i=>{if(+i>=4)n[+i-4]=p.ck[i]});p.ck=n}});S.ckv=2}
-if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];if(!S.jr)S.jr=[];if(!S.prj)S.prj=[];if(!S.lt)S.lt=[];if(S.duaDate===undefined)S.duaDate='';
+if(!S.rv)S.rv={};if(!S.src)S.src={};if(!S.exp)S.exp=[];if(!S.jr)S.jr=[];if(!S.prj)S.prj=[];if(!S.lt)S.lt=[];if(!S.rp)S.rp={};if(S.duaDate===undefined)S.duaDate='';
 if(!S.rd){S.rd=[];Object.keys(S.src).forEach(k=>(S.src[k]||[]).forEach(x=>S.rd.push({id:'r'+Math.random().toString(36).slice(2,8),t:x.r,p:k,why:'',pass:0,c5:{},cl:x.cl||'',w:x.w||'',ok:x.ok||0,cite:1})))}
 const PASS=['بقائمة الانتظار','المرور الأول','المرور الثاني','المرور الثالث'];
 const PASSG=['','المرور الأول (5 إلى 10 دقايق): العنوان، الملخص، المقدمة، عناوين الأقسام، الخاتمة، ونظرة على المراجع. وبعدها جاوبي على الخمس أسئلة','المرور الثاني (لحد ساعة): اقريها بانتباه بس بدون تفاصيل البراهين، وركزي على الأشكال والجداول. بالأخير لازم تكدرين تلخصينها لغيرج','المرور الثالث: بس للأوراق القريبة من شغلج. أعيدي بناء الفكرة براسج وشوفي فرضياتها ونقاط ضعفها'];
@@ -738,6 +773,7 @@ const app=document.getElementById('app');
 function render(){const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';app.innerHTML=head()+({day:dayView,res:resView,prog:progView,jr:journalView,set:setView})[view]()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('انحفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('انحفظت')}},true);
+app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
 app.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k)OPEN[k]=e.target.open},true);
 app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target.classList.contains('pfo')){sheet=null;qc=false;pfMenu=null;letter=null;render();return}const b=e.target.closest('button,td.c,.tick');if(!b)return;const a=b.dataset,d=()=>D(cur);
  if(a.v){view=a.v;render();scrollTo(0,0);return}
@@ -832,6 +868,10 @@ app.addEventListener('click',e=>{if(e.target.classList.contains('sh')&&!e.target
  else if(a.greet!==undefined){greet=false;unlockAudio();render();return}
  else if(a.duaplay!==undefined){playDua();return}
  else if(a.fresh!==undefined){D(cur).fresh=1}
+ else if(a.rpd){const[k,i]=a.rpd.split(':'),P=RP(k),x=P.steps[+i];if(!x)return;const prev=P.steps.slice(0,+i).filter(y=>y.done).map(y=>y.e).sort().pop();const st=x.s||prev||todayK();x.done=1;x.e=todayK();x.act=Math.max(1,diff(st,todayK()));const nx=P.steps.find(y=>!y.done);if(nx&&!nx.s)nx.s=todayK();flash(nx?'زين. الجاية: '+nx.t:'انرسلت؟ هسه ننتظر الرد')}
+ else if(a.rpa){RP(a.rpa).steps.push({t:'خطوة جديدة',est:2})}
+ else if(a.rpx){const[k,i]=a.rpx.split(':');RP(k).steps.splice(+i,1)}
+ else if(a.rpoff){const P=RP(a.rpoff);P.off=P.off?0:1}
  else if(a.ltadd!==undefined){const t=(document.getElementById('ltt').value||'').trim();if(!t){flash('اكتبي الرسالة أول');return}S.lt.push({id:'l'+Date.now().toString(36),t,ts:Date.now(),seen:0});flash('انختمت ✉ تنفتح باليوم الصعب')}
  else if(a.ltopen!==undefined){letter=pickLetter();render();return}
  else if(a.ltx!==undefined){letter=null;render();return}
