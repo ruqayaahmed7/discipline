@@ -136,6 +136,19 @@ details.sec summary b{font-size:16px}details.sec summary small{flex:1;color:var(
 .si{font-size:18px}.chev{font-style:normal;color:var(--mute);font-size:20px;transition:transform .2s}details.sec[open] .chev{transform:rotate(-90deg)}
 details.sec .sb{padding:0 16px 14px}details.sec .sb .card{background:none;box-shadow:none;padding:0;margin:0 0 10px;border:0}
 .rh{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.tl{position:relative;margin:8px 0 10px;padding-inline-start:18px}.tl:before{content:"";position:absolute;inset-inline-start:7px;top:22px;bottom:22px;width:2px;background:var(--line)}
+details.stn{position:relative;background:var(--card);border-radius:18px;margin:0 0 10px;border:1.5px solid transparent}
+details.stn.now{border-color:var(--acc);box-shadow:0 6px 18px rgba(0,0,0,.06)}details.stn.past{opacity:.75}
+details.stn summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 14px;min-height:56px;cursor:pointer}details.stn summary::-webkit-details-marker{display:none}
+details.stn summary b{font-size:16px}details.stn summary .tm{color:var(--mute);font-size:12px}details.stn summary .cnt{flex:1;text-align:end;color:var(--mute);font-size:12px}
+details.stn summary em{font-style:normal;font-size:11px;font-weight:700;background:var(--acc);color:#fff;border-radius:10px;padding:2px 8px}
+.dot{position:absolute;inset-inline-start:-19px;top:18px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--line);font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--acc)}
+details.stn.now .dot{border-color:var(--acc);background:var(--acc);color:#fff}
+details.stn .sb{padding:0 14px 14px}details.stn .sb .card{background:none;box-shadow:none;padding:0;margin:8px 0 0;border:0}
+.prb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 15px Cairo;padding:0 14px;margin:4px 0 6px;text-align:start}
+.prb i{font-style:normal;width:22px;text-align:center}.prb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.prb.no{border-style:dashed;color:var(--mute)}.prb.qd{border-style:dashed;color:var(--acc)}
+.sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.slsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.slsel select{flex:1}
 .nxt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0;border:2px solid var(--acc)}
 .nxt .ar{font-size:24px;color:var(--acc);font-weight:900;transform:scaleX(-1)}
 .nxt div{flex:1;min-width:0}.nxt small{display:block;color:var(--mute);font-size:12px}.nxt b{display:block;font-size:16px;line-height:1.4}
@@ -467,28 +480,52 @@ function hero(d){const dt=parse(cur),T=cur===todayK(),ms=msOf(cur),v=d.vow,prev=
  :`${title?`<h1 class="ht ${/[؀-ۿ]/.test(title)?'ar':''}">${esc(title)}</h1>`:T&&!LOCK(cur)?`<button class="hadd" data-vowedit>+ شنو أهم شي اليوم؟ <small>اختياري</small></button>`:''}${v?`<div class="hmeta">${v.tm?`<span>${esc(v.tm)}</span>`:''}${v.min?`<span>أقل شي: ${esc(v.min)}</span>`:''}${T&&!LOCK(cur)?`<button data-vowedit aria-label="تعديل">✎</button>`:''}</div>`:''}
  ${v&&!LOCK(cur)?`<div class="hres">${[['1','✓ سويته'],['h','½ الأقل'],['x','✗ ما سويته']].map(([k,l])=>`<button data-vr="${k}" class="${(k==='1'?v.r===1:v.r===k)?'on':''}">${l}</button>`).join('')}</div>`:''}`}
  <div class="hfoot"><span>${acc?'كتاب القبول وصل ✓':'باقي '+left+' يوم لكتاب القبول'}</span>${nm?`<span>بعد ${diff(cur,nm.d)} يوم: ${esc(nm.t)}</span>`:''}${!T?`<button data-nav="0">رجوع لليوم</button>`:''}</div></section>`}
+function ptimes(dt){const lat=33.31,lng=44.36,tz=3;
+ const r=Math.PI/180,dsin=x=>Math.sin(x*r),dcos=x=>Math.cos(x*r),dtan=x=>Math.tan(x*r),dasin=x=>Math.asin(x)/r,dacos=x=>Math.acos(x)/r,datan2=(y,x)=>Math.atan2(y,x)/r,datan=x=>Math.atan(x)/r;
+ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+ let y=dt.getFullYear(),m=dt.getMonth()+1,dd=dt.getDate();if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+ const jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+dd+B-1524.5-lng/(15*24);
+ const sun=j=>{const D=j-2451545,g=fix(357.529+0.98560028*D,360),q=fix(280.459+0.98564736*D,360),L=fix(q+1.915*dsin(g)+0.020*dsin(2*g),360),e=23.439-0.00000036*D,RA=datan2(dcos(e)*dsin(L),dcos(L))/15;return {decl:dasin(dsin(e)*dsin(L)),eqt:q/15-fix(RA,24)}};
+ const mid=t=>fix(12-sun(jd+t).eqt,24);
+ const ang=(a,t,ccw)=>{const de=sun(jd+t).decl,n=mid(t),T=dacos((-dsin(a)-dsin(de)*dsin(lat))/(dcos(de)*dcos(lat)))/15;return n+(ccw?-T:T)};
+ const asrA=t=>{const de=sun(jd+t).decl;return -datan(1/(1+dtan(Math.abs(lat-de))))};
+ return [ang(18,5/24,1),mid(12/24),ang(asrA(13/24),13/24,0),ang(0.833,18/24,0),ang(17,18/24,0)].map(x=>Math.round((x+tz-lng/15)*60))}
 const OPEN={};
-function sec(k,icon,title,sum,body,def){if(!body)return '';const o=OPEN[k]!==undefined?OPEN[k]:!!def;return `<details class="sec" data-sec="${k}" ${o?'open':''}><summary><span class="si">${icon}</span><b>${title}</b><small>${sum||''}</small><i class="chev">‹</i></summary><div class="sb">${body}</div></details>`}
-function dayView(){const d=D(cur),dt=parse(cur),T=cur===todayK();
+const SL=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء'],['night','قبل النوم']];
+const SLD={phone:'fajr',quran:'fajr',paper:'asr',side:'isha',sleep:'night'};
+const fmtM=m=>{let h=Math.floor(m/60),mm=m%60,pm=h>=12;h=h%12||12;return h+':'+String(mm).padStart(2,'0')+(pm?' م':' ص')};
+function slotOf(k){const h=HO(k);if(h.slot)return h.slot;const w=h.when||'';const m=[['فجر','fajr'],['ظهر','dhuhr'],['عصر','asr'],['مغرب','maghrib'],['عشاء','isha'],['نوم','night']].find(([x])=>w.includes(x));return m?m[1]:SLD[k]||'asr'}
+function curSlot(){if(cur!==todayK())return -1;const n=new Date(),m=n.getHours()*60+n.getMinutes();if(n.getHours()>=22)return 5;const t=ptimes(parse(cur));let i=0;for(let j=0;j<5;j++)if(m>=t[j])i=j;return i}
+function slotItems(d,sk){const it=HB.filter(([k])=>slotOf(k)===sk);return it}
+function nextIn(d,sk,i){if(d.vow&&d.vow.t&&!d.vow.r&&i===curSlot())return {t:d.vow.min||d.vow.t,w:'أهم شي اليوم'};
+ for(const [k,t] of slotItems(d,sk)){const v=d.h[k];if(OK(v)||NO(v)||SV(v))continue;const h=HO(k);return {t:h.min?h.min+' ('+t+')':t,w:h.with?'وياها '+h.with:''}}
+ if(SLD.paper===sk||slotOf('paper')===sk){const r=RT(d).find(x=>x.t&&x.t.trim()&&!OK(x.d)&&!NO(x.d));if(r)return {t:r.t,w:PL(r.p)}}return null}
+function startRow(n){if(!n)return `<div class="nxt done"><span class="ar">✓</span><div><b>هالوقت خلص</b><small>اللي بعده بوقته</small></div></div>`;const run=starter&&starter.end>Date.now();
+ return `<div class="nxt"><span class="ar">➜</span><div><small>ابدي من هنا${n.w?' · '+esc(n.w):''}</small><b>${esc(n.t)}</b></div>${run?`<button class="stb on" data-stop><span id="stt">${fmtSt()}</span></button>`:`<button class="stb" data-start>ابدي 5 د</button>`}</div>`}
+function habitLi(d,k,t,s,T){return `<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${(h=>h.min||h.with?`<small class="anc">${h.min?'أقل شي: '+esc(h.min):''}${h.min&&h.with?' · ':''}${h.with?'وياها '+esc(h.with):''}</small>`:s?`<small>${esc(s)}</small>`:'')(HO(k))} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'&&(OK(d.h[k])||d.qf||d.qt)?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`}
+function dayView(){const d=D(cur),T=cur===todayK();
  const occ1=T?(()=>{const a=occ(cur).concat(tonight(cur)),b=occ(add(cur,1));const x=a[0]?a[0][0]:b[0]?'باجر: '+b[0][0]:'';return x?`<div class="strip"><b>اليوم والليلة</b>${esc(x)}</div>`:''})():'';
  const hk=HB.filter(([k])=>k!=='side');const tot=5+hk.length,dn=d.p.filter(OK).length+hk.filter(([k])=>OK(d.h[k])).length,pc=Math.round(dn/tot*100);
- const rt=RT(d).filter(x=>x.t&&x.t.trim()),rtd=rt.filter(x=>OK(x.d)).length;
- const cols=colCards(d);const night=new Date().getHours()>=20;
- const research=`${focusCard(d)}<div class="rh"><b>مهام اليوم</b><button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></div>
- <ul class="hl">${RT(d).map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="اكتبي المهمة"></div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
- ${RT(d).length<5?`<button class="tg" data-rtadd style="margin-top:8px">+ مهمة</button>`:''}
- <label class="f">وين وصلتي؟ <small>يطلعلج باجر حتى تكملين منه</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3">`;
- const tmr=`<div class="rh"><b>أول خطوة باجر</b><button class="bb" data-rem="next">${BELL}${d.rem?.next?esc(d.rem.next):'تذكير الصبح'}</button></div><textarea data-f="next" placeholder="مثلاً: أفتح الورقة 1 وأعدّل جدول 3">${esc(d.next)}</textarea>`;
+ const pts=ptimes(parse(cur)),ci=curSlot(),rslot=S.cfg.readSlot||'maghrib',cslot='dhuhr',cols=colCards(d);
+ const research=()=>{const rt=RT(d);return `<div class="sub">${focusCard(d)}<div class="rh"><b>مهام البحث</b><button class="bb" data-rem="paper">${BELL}${d.rem?.paper?esc(d.rem.paper):'تذكير'}</button></div>
+ <ul class="hl">${rt.map((x,i)=>`<li><button class="box ${CL(x.d)}" data-rtd="${i}" aria-label="تم">${MK(x.d)}</button><div class="t rtl"><button class="tag" data-rtp="${i}">${esc(PL(x.p)||'بدون')}</button><input data-rtt="${i}" value="${esc(x.t)}" placeholder="اكتبي المهمة"></div><button class="x" data-rtx="${i}" aria-label="حذف">×</button></li>`).join('')}</ul>
+ ${rt.length<5?`<button class="tg" data-rtadd style="margin-top:8px">+ مهمة</button>`:''}
+ <label class="f">وين وصلتي؟ <small>يطلعلج باجر حتى تكملين منه</small></label><input data-reach value="${esc(d.reach||'')}" placeholder="مثلاً: خلصت رد المحكم 2 نقطة 3"></div>`};
+ const stations=SL.map(([sk,nm],i)=>{const items=slotItems(d,sk);const hasP=i<5;
+  const parts=(hasP?1:0)+items.length;const done=(hasP&&OK(d.p[i])?1:0)+items.filter(([k])=>OK(d.h[k])).length;
+  const st=ci<0?'':i<ci?'past':i===ci?'now':'fut';
+  const body=`${i===ci&&!LOCK(cur)?startRow(nextIn(d,sk,i)):''}
+   ${hasP?`<button class="prb ${CL(d.p[i])}" data-pick="pr:${i}"><i>${MK(d.p[i])||'○'}</i>صلاة ${nm}${RM(d,'pr:'+i)}</button>`:''}
+   ${items.length?`<ul class="hl">${items.map(([k,t,s2])=>habitLi(d,k,t,s2,T)).join('')}</ul>`:''}
+   ${slotOf('paper')===sk?research():''}
+   ${T&&rslot===sk?readDay():''}
+   ${cols&&cslot===sk?cols:''}
+   ${sk==='night'?`${deedCard(d)}<div class="sub"><div class="rh"><b>أول خطوة باجر</b><button class="bb" data-rem="next">${BELL}${d.rem?.next?esc(d.rem.next):'تذكير الصبح'}</button></div><textarea data-f="next" placeholder="مثلاً: أفتح الورقة 1 وأعدّل جدول 3">${esc(d.next)}</textarea></div>`:''}`;
+  const o=OPEN['sl-'+sk]!==undefined?OPEN['sl-'+sk]:(i===ci||ci<0&&i===0);
+  return `<details class="stn ${st}" data-sec="sl-${sk}" ${o?'open':''}><summary><span class="dot">${hasP?(MK(d.p[i])||''):'☾'}</span><b>${nm}</b>${hasP?`<small class="tm">${fmtM(pts[i])}</small>`:''}${i===ci?'<em>هسه</em>':''}<small class="cnt">${parts?done+'/'+parts:''}</small></summary><div class="sb">${body}</div></details>`}).join('');
  return `${hero(d)}${LOCK(cur)?`<div class="card lockb"><b>هذا اليوم انقفل</b>تكدرين تشوفينه بس ما تكدرين تعدلين عليه</div>`:''}${endBanner(d)}${freshCard(d)}${freshCard(d)?'':twiceCard()}
  ${T?`<div class="prog1"><div><b>${dn} من ${tot}</b><small>${pc>=70?'وصلتي هدف الـ70%':'هدفج 70% مو 100%'}</small></div><div class="bar"><i style="width:${pc}%"></i><em style="inset-inline-start:70%"></em></div></div>`:''}
- ${nextCard(d)}${T?duaCard():''}<fieldset ${LOCK(cur)?'disabled class="locked"':''}>
- <div class="card"><h2>صلواتي <small>${d.p.filter(OK).length}/5</small></h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}${RM(d,'pr:'+i)}</button>`).join('')}</div></div>
- <div class="card"><h2>عاداتي <small>اضغطي المربع</small></h2>
- <ul class="hl">${HB.map(([k,t,s])=>`<li><button class="box ${CL(d.h[k])}" data-pick="h:${k}" aria-label="${esc(t)}">${MK(d.h[k])}</button><div class="t"><b>${esc(t)}</b>${(h=>h.when||h.with?`<small class="anc">${h.when?'بعد '+esc(h.when):''}${h.when&&h.with?' · ':''}${h.with?'وياها '+esc(h.with):''}</small>`:s?`<small>${esc(s)}</small>`:'')(HO(k))} ${T&&k!=='side'?(n=>n>1?`<span class="stk">سلسلة ${n}</span>`:'')(streak(k)):''} ${RM(d,'h:'+k)}${k==='quran'&&(OK(d.h[k])||d.qf||d.qt)?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div></li>`).join('')}</ul>${deedCard(d)}</div>
- ${sec('res','📄','شغل البحث',rt.length?`${rtd}/${rt.length} مهام`:'ما كتبتي مهمة',research,false)}
- ${T?sec('read','📖','القراءة','',readDay(),false):''}
- ${cols?sec('col','🧹','مهام إضافية','',cols,false):''}
- ${sec('tmr','🌙','قبل النوم',d.next?'كتبتي خطوة باجر ✓':'اكتبي أول خطوة باجر',tmr,night&&T)}
+ ${T?duaCard():''}<fieldset ${LOCK(cur)?'disabled class="locked"':''}><div class="tl">${stations}</div>
  ${occ1}${T?msgLine():''}</fieldset>
  <button class="fab" data-qc aria-label="فكرة سريعة">+</button>`}
 function msgLine(){const h=msgCard();if(!h)return '';return h.replace('class="card msg"','class="msgl"')}
@@ -609,7 +646,7 @@ function setView(){const H=S.cfg.habits,T=S.cfg.tasks;
  ${((S.cfg.mine)||[]).map((m,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="mine.${i}.t" value="${esc(m.t)}"><input class="ei es" data-ed="mine.${i}.src" value="${esc(m.src)}" placeholder="المصدر (اختياري)"></span><button class="x" data-mdel="${i}" aria-label="حذف">×</button></div>`).join('')}
  <label class="f">رسالة جديدة</label><textarea id="mt" placeholder="جملة كتبتيها أو حكمة تحبينها"></textarea><input id="ms" placeholder="المصدر (اختياري)">
  <div class="shf"><button class="go" data-madd>أضيفي الرسالة</button></div></div>
- <div class="card"><h2>عاداتي اليوم <small>${H.filter(h=>!h.off).length} ظاهرة</small></h2>${H.map((h,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="habits.${i}.t" value="${esc(h.t)}"><input class="ei es" data-ed="habits.${i}.s" value="${esc(h.s)}" placeholder="ملاحظة"><input class="ei es" data-ed="habits.${i}.min" value="${esc(h.min)}" placeholder="نسختها الصغرى إذا تعبت"><input class="ei es" data-ed="habits.${i}.when" value="${esc(h.when)}" placeholder="بعد شنو؟ مثلاً: صلاة العصر"><input class="ei es" data-ed="habits.${i}.with" value="${esc(h.with)}" placeholder="وياها شي تحبينه؟ مثلاً: بودكاست"></span><button class="tg" data-hoff="${i}">${h.off?'إظهار':'إخفاء'}</button>${h.c?`<button class="x" data-hdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
+ <div class="card"><h2>عاداتي اليوم <small>${H.filter(h=>!h.off).length} ظاهرة</small></h2>${H.map((h,i)=>`<div class="it2"><span class="eiw"><input class="ei" data-ed="habits.${i}.t" value="${esc(h.t)}"><input class="ei es" data-ed="habits.${i}.s" value="${esc(h.s)}" placeholder="ملاحظة"><input class="ei es" data-ed="habits.${i}.min" value="${esc(h.min)}" placeholder="نسختها الصغرى إذا تعبت"><label class="slsel">وقتها: <select class="ei es" data-ed="habits.${i}.slot">${SL.map(([k,n])=>`<option value="${k}" ${slotOf(h.k)===k?'selected':''}>${k==='night'?n:'بعد '+n}</option>`).join('')}</select></label><input class="ei es" data-ed="habits.${i}.with" value="${esc(h.with)}" placeholder="وياها شي تحبينه؟ مثلاً: بودكاست"></span><button class="tg" data-hoff="${i}">${h.off?'إظهار':'إخفاء'}</button>${h.c?`<button class="x" data-hdel="${i}" aria-label="حذف">×</button>`:''}</div>`).join('')}
  <p class="note">الإخفاء يخلي تأشيراتج القديمة محفوظة</p></div>
  <div class="card"><h2>نهاية اليوم</h2>
  <div class="it2"><span>تنبيه يومي قبل ما ينقفل اليوم<small>يتضاف لتقويم الآيفون ويتكرر كل يوم</small></span><input id="et" type="time" value="23:00" style="width:110px;border:1.5px solid var(--line);border-radius:10px;padding:6px"></div>
