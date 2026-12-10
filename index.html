@@ -1507,7 +1507,7 @@ function hrStep(x){if(!x)return '';const a=axAct(x.t),A=AS();return A.hideTitles
 function asHourly(k){const H=HRC();if(!H.on)return [];const A=AS(),E=EX(),x=axNext(),en=(E.en||{})[k],P=asPlan(k).filter(x=>!x.fu),ev=+H.every||60,ts=hrTimes(k),done=new Set(hrProg(k).filter(l=>l.type==='done').map(l=>l.tid)).size;
  const work=isWork(k)&&!AX().rest[k],r=E.att[k]||{};
  return ts.map(t0=>{const id='hr'+t0,t=A.snz[k+'|'+id]!=null?A.snz[k+'|'+id]:t0,hh=fmn(t0),miss=hrMissed(k,t),prog=hrProg(k).some(l=>l.tm>t-ev&&l.tm<=t);
-  const over=P.filter(p=>p.at<t&&!asStatus(k,p.id).r).sort((a,b)=>(b.crit-a.crit)||(b.at-a.at))[0],nxt=P.find(p=>p.at>t),step=hrStep(x);
+  const over=P.filter(p=>p.at<t&&t-p.at<=180&&!asStatus(k,p.id).r).sort((a,b)=>(b.crit-a.crit)||(b.at-a.at))[0],nxt=P.find(p=>p.at>t),step=hrStep(x);
   let title='مراجعة الساعة '+hh,body,sc;
   if(work&&r.arr==null&&r.left!=null&&t>tmn(E.cfg.start)&&t<tmn(E.cfg.start)+120){sc='W';body='لم يُسجَّل الوصول إلى العمل. هل وصلتِ؟ حدّثي الحالة.'}
   else if(prog||miss===0){sc='A';body=(done?'أُنجز اليوم '+done+(done>2?' مهام':' مهمة')+'. ':'تم تسجيل تقدم. ')+'استمري حسب الخطة.'+(nxt?' الالتزام التالي '+fmn(nxt.at)+'.':step?' التالي: '+step+'.':'')}
@@ -1572,7 +1572,7 @@ function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff)return '';const k=tod
  else if(d.cat==='eprep')btns=b('open','فتح قائمة الاستعداد','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='quran')btns=b('qr-full',TX.qrFull,'acb')+b('qr-part',TX.qrPart)+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='bed')btns=b('open','روتين النوم','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
- return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
+ return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${d.cat==='hr'?'المراجعة الدورية':(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
 let asSkip=null,asRes=null,asSheetOff=false;
 function asSlots(){const m=nowMin(),bed=tmn(EX().cfg.bed),out=[];for(let t=Math.ceil((m+15)/15)*15;t<=bed-60&&out.length<4;t+=30)if(!asConflict(t))out.push(t);return out}
 function asConflict(t){const k=todayK(),p=asPlan(k).filter(x=>x.crit||x.cat==='eprep');return p.some(x=>Math.abs(x.at-t)<15)||t>=tmn(EX().cfg.bed)-60}
