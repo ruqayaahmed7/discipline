@@ -1463,13 +1463,13 @@ async function asApi(path,body){const p=PS();if(!p.url)throw new Error('لا ي�
  const r=await fetch(p.url+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Key':p.key||''},body:JSON.stringify(Object.assign({id:p.id},body))}:{});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error({key:'الرمز غير صحيح',nodev:'الجهاز غير مسجل',full:'بلغ عدد الأجهزة الحد الأقصى',nosub:'انتهى الاشتراك، فعّلي من جديد'}[j.error]||j.error||('HTTP '+r.status));return j}
 async function asJwk(){const V=await vkeys(),raw=b64u(V.pub);return JSON.stringify({x:b64e(raw.slice(1,33)),y:b64e(raw.slice(33,65)),d:V.priv})}
-async function asCheck(){try{const j=await asApi('',null);asChk=j.ready?'ok':'half'}catch(e){asChk='bad:'+e.message}render()}
+async function asCheck(){try{const j=await asApi('',null);if(!j.ready){asChk='half'}else{await asApi('/ping',{});asChk='ok'}}catch(e){asChk='bad:'+e.message}render()}
 async function asConnect(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){flash('افتحي التطبيق من أيقونة الشاشة الرئيسية أولاً');return}
  try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const pm=await Notification.requestPermission();if(pm!=='granted'){flash('لم يُسمح');render();return}
   const V=await vkeys();let sub=await reg.pushManager.getSubscription();
   if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&b64e(k)!==V.pub){await sub.unsubscribe();sub=null}}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V.pub)});
-  await asApi('/sub',{sub:sub.toJSON()});PSset({ok:1});localStorage.removeItem('dpush_last');await asSync();flash('تم الربط. جرّبي الإشعار الآن');render()}catch(e){flash('تعذّر الربط: '+(e&&e.message||e))}}
+  await asApi('/sub',{sub:sub.toJSON()});PSset({ok:1});asChk=null;localStorage.removeItem('dpush_last');await asSync();flash('تم الربط. جرّبي الإشعار الآن');render()}catch(e){asChk='bad:'+(e&&e.message||e);render()}}
 function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asPlan(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
 async function asSync(){if(!asPushOk())return;const it=asItems(),sig=JSON.stringify(it);if(localStorage.getItem('dpush_last')===sig)return;try{await asApi('/plan',{items:it});localStorage.setItem('dpush_last',sig);PSset({at:Date.now()})}catch(e){}}
 function asSyncSoon(){clearTimeout(asSyncSoon.t);asSyncSoon.t=setTimeout(asSync,3000)}
