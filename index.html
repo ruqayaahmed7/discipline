@@ -612,6 +612,7 @@ input,select,textarea{accent-color:#37352F}.ill svg text{direction:ltr;unicode-b
 .ingl .x{background:none;border:0;color:var(--mute);font-size:22px;padding:0 6px}
 
 html,body{overflow-x:hidden!important}
+.ill .gl,.actc .gl{display:none!important}
 /* v8: tiny animals and sewn trinkets around drawings, stop-motion steps */
 .ill,.actc{position:relative}
 .dk{position:absolute;pointer-events:none;z-index:1}.dk svg{display:block;width:100%;height:100%}
@@ -2862,7 +2863,7 @@ const LIFEK=['pray','quran','sadaqa','work'];
 function dseed(n){let h=7;for(const c of todayK()+n)h=(h*31+c.charCodeAt(0))>>>0;return h}
 function ill(key,cls){if(!ILL[key])return '';const s=dseed(key),t=(s%7)-3;return `<div class="ill ${cls||(s%2?'l':'r')}" style="--t:${t}deg">${ILL[key]}${decoHTML(key,s)}</div>`}
 const ANK=['bunny','cat','bear','chick','frog','mush'],TRKK=['moon','heart','star','cloud'];
-function decoHTML(key,s){const an=ANK[(s>>>3)%ANK.length],tr=TRKK[(s>>>6)%TRKK.length],sd=(s>>>2)%2;return `<span class="dk an ${sd?'L':'R'}">${ANI[an]}</span><span class="dk tr ${sd?'R':'L'}">${TRK[tr]}</span>`}
+function decoHTML(key,s){const an=ANK[(s>>>3)%ANK.length],tr=TRKK[(s>>>6)%TRKK.length],sd=(s>>>2)%2;return `<span class="dk tr ${sd?'R':'L'}">${TRK[tr]}</span>`}
 function ill2(a,b){return `<div class="ill2">${ill(a,'p')}${ill(b,'p')}</div>`}
 function tabOf(v){return v==='life'||v==='cal'||v==='rcp'?'life':['set','as','data','stats','old','why','me','jr'].includes(v)?'set':'day'}
 function head5(){const t=tabOf(view),b=(v,l,ic)=>`<button data-v="${v}" class="${t===v?'on':''}" aria-label="${l}">${ic}<span>${l}</span></button>`;return `<nav class="tabs nt3">${b('day','Task',ICT)}${b('life','Lifestyle',ICL)}${b('set','الإعدادات',GEARI)}</nav>`}
