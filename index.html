@@ -587,6 +587,9 @@ nav.tabs.nt3 button.on svg{stroke-width:2.6}
 input,select,textarea{accent-color:#37352F}.ill svg text{direction:ltr;unicode-bidi:bidi-override}
 
 /* v6 */
+.actc{background:radial-gradient(closest-side,var(--bg) 72%,transparent)!important;border:0!important;box-shadow:none!important;padding:10px!important;border-radius:50%!important;width:min(84vw,330px)!important;animation:actpop 2.2s cubic-bezier(.2,.9,.3,1.2) forwards!important}
+@keyframes actpop{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.08)}26%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.actc{animation:actfade 2.2s forwards!important}}
 .mom{margin:2px 0 8px}.mom .ill{margin-bottom:0}.momt{margin:2px 4px 0;font-size:15px;font-weight:700;color:var(--ink);display:inline-block;border:1px solid var(--line);background:var(--accs);border-radius:12px;padding:7px 12px}
 .actov{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .actc{width:min(78vw,300px);background:var(--bg);border:1.5px solid var(--ink);border-radius:16px;padding:12px 12px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.12);animation:actin 2.3s ease-out forwards}
@@ -2897,7 +2900,7 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 
 // ===== v6: action drawings and time-of-day greeting =====
 function goalScene(t){t=t||'';return /إزالة/.test(t)?'ok':/كيّ|كي /.test(t)?'iron':/الملابس/.test(t)?'spray':/الشعر/.test(t)?'hair':/عطر/.test(t)?'goals':/الحواجب/.test(t)?'brows':/الشفاه/.test(t)?'lips':/الهدوء|التمهل/.test(t)?'tea':/الأظافر/.test(t)?'nails':/الحقيبة|جنطة/.test(t)?'bag':'ok'}
-function actHTML(sc,t){return `<div class="actov" aria-hidden="true"><div class="actc">${ILL[sc]||ILL.ok}<b>✓ ${esc(t||'')}</b></div></div>`}
+function actHTML(sc,t){return `<div class="actov" aria-hidden="true"><div class="actc">${ILL[sc]||ILL.ok}</div></div>`}
 function moment(){const X=dayCtx(),k=X.k,m=X.m,d=D(k),pt=ptimes(parse(k)),dp=d.p||[],r=X.r,A=AS();
  for(let i=4;i>=0;i--){if(pt[i]<=m&&m-pt[i]<=45&&!OK(dp[i]))return {sc:'pray',t:'يلا، وقت صلاة '+PR[i]}}
  const wk=X.wk!=null?X.wk:360,bed=X.bed!=null?X.bed:1350;
