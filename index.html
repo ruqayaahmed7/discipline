@@ -234,6 +234,7 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .asban{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:0;background:var(--accs);color:var(--ink);font:600 14px Cairo;text-align:start}.asban b{color:var(--acc)}
 .sec{margin:18px 4px}.sec .hct h3{font-size:15px}.sec .pln li{border-bottom:0;padding:5px 0}.sec .meter{margin:8px 0 4px}
 .hl2{margin:6px 0 0}.hl2 button{font-size:13px}
+.cgrid{display:grid;grid-template-columns:repeat(14,11px);justify-content:space-between;row-gap:8px;margin:10px 2px 6px;direction:ltr}.cgrid i{width:11px;height:11px;border-radius:50%;background:var(--line)}.cgrid i.ok{background:var(--acc)}.cgrid i.ms{background:var(--alert);opacity:.7}.cgrid i.na{background:transparent;border:1px solid var(--line)}.cgrid i.td{background:transparent;border:2px solid var(--acc)}
 .asm{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px;margin:6px 0;font-family:Cairo}.asm b{display:block;font-size:15px}.asm small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
 .asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
 .asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px;white-space:nowrap}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
@@ -1442,6 +1443,16 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a.planopen!==undefined){planOpen=!planOpen;e.stopPropagation();render();return}
  if(a.asopen!==undefined){asOpen=true;asSheetOff=false;e.stopPropagation();render();return}
  if(axMoreT&&b.closest('.sh')){axMoreT=null;setTimeout(render,0)}},true);
+
+// ===== Consistency (minimum day) =====
+function cDay(k){const A=AX().log.some(l=>l.d===k&&(['act','done','partial'].includes(l.type)||(l.type==='sess'&&+l.min>=10))),V=DV().log.some(l=>l.d===k&&(l.t==='done'||l.t==='part'));return A||V}
+function cStart(){const ds=AX().log.map(l=>l.d).concat(DV().log.map(l=>l.d)).filter(Boolean).sort();return ds[0]||todayK()}
+function consistHTML(){const k=todayK(),st=cStart(),N=56,dots=[];let ok=0,miss=0;
+ for(let j=N-1;j>=0;j--){const d=add(k,-j);let c='';if(d<st)c='na';else if(cDay(d)){c='ok';ok++}else if(d===k)c='td';else{c='ms';miss++}dots.push(`<i class="${c}" title="${fd(d)}"></i>`)}
+ const n=ok+miss,last=dots.length;
+ return `<div class="sec cons"><div class="hct"><h3>الاستمرار</h3><small>${n?ok+' من '+n+' يوماً':'يبدأ من اليوم'}</small></div>
+ <div class="cgrid">${dots.join('')}</div>
+ <p class="hcn">${cDay(k)?'سُجّلت خطوة حقيقية اليوم.':'الحد الأدنى لليوم: خطوة حقيقية واحدة.'} ${miss?'يوم فائت لا يمحو ما قبله؛ المهم ألا يتكرر يومين.':'الاستمرار لا يحتاج إلى الكمال.'}</p></div>`}
 // ===== Discipline OS 2.0: NOW, unified plan, review, Quran =====
 let nowMode='task';
 function QR(){if(!S.qr)S.qr={on:1,at:'20:10',min:15,part:{},hist:[]};return S.qr}
@@ -1769,7 +1780,7 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+nowWrap(exToday())+todayPlan()+homeProg(),rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+nowWrap(exToday())+todayPlan()+homeProg()+consistHTML(),rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
