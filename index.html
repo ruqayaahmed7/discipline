@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#e7e4df"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <title>الانضباط</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, personal, a paper planner that ticks itself
    IDEA: the printed discipline sheet, now in the hand
@@ -335,9 +335,10 @@ nav.tabs.book button[disabled]{opacity:.25}
 .idxs{margin:20px 2px 6px;font-size:12px;color:var(--mute);letter-spacing:.04em}
 
 /* ===== strict system ===== */
-body{font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-button,input,select,textarea{font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif!important}
-h1,h2,h3,.act,.hh b{font-family:"IBM Plex Sans Arabic",Cairo,sans-serif!important;letter-spacing:0}
+:root{--fb:"Readex Pro",Cairo,system-ui,sans-serif;--fh:"Noto Naskh Arabic","Readex Pro",serif}
+body{font-family:var(--fb);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-family:var(--fb)!important}
+h1,h2,h3,.act,.hh b{font-family:var(--fh)!important;letter-spacing:0;font-weight:700}
 .card{border-radius:6px!important;box-shadow:none!important;border:1px solid var(--line)}
 .card.acm{border:2px solid var(--ink)!important}
 .acb,.acb2,.axstart,.axgo,.asm,.hasi,.asban,.pchip,.lvls button,.cfb button,.dvseg button,.tg,.exck,.seg button,input,select,textarea{border-radius:4px!important}
@@ -354,6 +355,39 @@ nav.tabs button.on{color:var(--ink)!important;font-weight:700}
 .ctr{border:1px solid var(--ink);border-radius:4px;padding:12px 14px;margin:14px 0}.ctr .ctl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ctr b{font-size:14px}.ctr small{font-size:12px;color:var(--mute)}
 .ctr .due{color:var(--alert);font-weight:700;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wip{border-inline-start:3px solid var(--alert);padding:6px 10px;margin:8px 0;font-size:13px}
+
+/* ===== development path + page turn ===== */
+.sh>div{max-height:88vh;overflow-y:auto}
+.dvp{padding-top:14px}
+.dvsw{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}.dvsw button{flex:1;min-height:36px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font-weight:600;font-size:13px;white-space:nowrap;padding:0 10px}.dvsw button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dvpt{margin:0 0 10px;font-size:19px}
+.dvbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px}.dvbar span{width:50px;color:var(--mute)}.dvbar i{flex:1;height:6px;background:var(--line);position:relative}.dvbar i b{position:absolute;top:0;bottom:0;inset-inline-start:0;background:var(--ink)}.dvbar small{min-width:74px;text-align:end;color:var(--mute);font-size:12px}
+.dvvd{margin:8px 0 10px;font-size:13px;font-weight:600}.dvvd.bad{color:var(--alert)}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path:before{content:"";position:absolute;inset-inline-start:11px;top:26px;bottom:26px;width:2px;background:var(--line)}
+.path li>button,.path li>div{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;background:none;border:0;color:var(--ink);text-align:start;padding:4px 0;font-family:inherit;position:relative}
+.path .pn{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--card);box-sizing:border-box;position:relative;z-index:1;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--card);line-height:1}
+.path span{flex:1;min-width:0;display:flex;flex-direction:column}.path b{font-weight:500;font-size:15px}.path small{font-size:12px;color:var(--mute)}
+.ps.c1 .pn{border-color:var(--ink);background:linear-gradient(to left,var(--ink) 50%,var(--card) 50%)}
+.ps.c3 .pn{border-color:var(--ink);background:var(--ink)}.ps.c3 .pn:after{content:"✓"}
+.ps.td .pn{border-color:var(--ink);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}.ps.td b{font-weight:700}
+.ps em{font-style:normal;font-size:11px;font-weight:700;background:var(--ink);color:var(--card);padding:2px 7px;border-radius:3px}
+.pst .pn{border-radius:4px;border-color:var(--ink);color:var(--ink)}.pst.cu .pn,.pst.c3 .pn{background:var(--ink);color:var(--card)}
+.pst b{font-weight:700;font-size:14px}.pst .ia{font-style:normal;color:var(--mute);font-size:20px;width:22px;text-align:center}
+.pgl .pn{border-radius:4px!important;border-color:var(--ink)!important;color:var(--ink)!important;font-size:13px!important}.pgl b{font-size:14px}
+.dvl{margin:0}
+.sh .slsel{margin:8px 0;font-size:13px}.sh .slsel select{min-height:40px;padding:0 8px;font-size:14px}
+.flipw{position:fixed;top:0;bottom:0;left:0;right:0;z-index:15;overflow:hidden;pointer-events:none;perspective:1800px}
+.flipp{position:absolute;inset:0;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;transform-origin:right center;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.flipp:after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(0,0,0,0) 30%,rgba(0,0,0,.22));opacity:0}
+.flipi{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 14px 0}
+.flipw.nx .flipp{animation:flipNx .62s cubic-bezier(.4,.1,.6,1) forwards;box-shadow:-10px 0 30px rgba(0,0,0,.12)}.flipw.nx .flipp:after{animation:flipSh .62s forwards}
+.flipw.pv .flipp{animation:flipPv .62s cubic-bezier(.4,0,.6,.9) forwards;box-shadow:-10px 0 30px rgba(0,0,0,.12)}.flipw.pv .flipp:after{animation:flipSh .62s reverse forwards}
+@keyframes flipNx{from{transform:rotateY(0)}to{transform:rotateY(118deg)}}
+@keyframes flipPv{from{transform:rotateY(118deg)}to{transform:rotateY(0)}}
+@keyframes flipSh{from{opacity:0}to{opacity:1}}
+@media (min-width:900px){.flipw{right:220px}.flipi{max-width:680px}}
+@media (prefers-reduced-motion:reduce){.flipw{display:none}}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -1395,79 +1429,104 @@ function dvAct(s,low){const k=dvKind(s),net=dvG(s.g).key==='net',ex=DVEX[s.n];le
  else{first='اشرحي '+s.n+' دون ملاحظات خلال 5 دقائق، ثم قارني بالمصدر';out='درجة من 5 وما الذي فاتك';min=15}
  if(low){min=15;first='نسخة قصيرة: '+first}
  return {k,first,out,min}}
-function dvPick(){const D0=DV(),t=todayK(),act=D0.goals.filter(g=>g.active&&g.key!=='self').map(g=>g.id);
- const c=D0.skills.filter(s=>act.includes(s.g)&&s.lvl<s.tgt&&!(s.snz&&s.snz>t));if(!c.length)return null;
+function dvRank(){const D0=DV(),t=todayK(),act=D0.goals.filter(g=>g.active&&g.key!=='self'&&!g.linked).map(g=>g.id);
+ const c=D0.skills.filter(s=>act.includes(s.g)&&s.lvl<s.tgt&&!(s.snz&&s.snz>t));if(!c.length)return [];
  const score=s=>{const g=dvG(s.g),pre=D0.skills.filter(x=>x.g===s.g&&x.st<s.st&&x.lvl<2).length;return (s.next&&s.next<=t?-50:0)+pre*20+s.st*10+(s.lvl*3)+(g.pri*4)+(s.last?Math.min(14,(parse(t)-parse(s.last))/864e5)*-1:-5)+(s.imp===3?-8:0)};
- return c.slice().sort((a,b)=>score(a)-score(b))[0]}
+ return c.slice().sort((a,b)=>score(a)-score(b))}
+function dvPick(){return dvRank()[0]||null}
 function dvToday(){const D0=DV(),t=todayK();if(!D0.today||D0.today.d!==t||!dvS(D0.today.sid)||D0.today.done){const s=dvPick();if(!D0.today||D0.today.d!==t)D0.today=s?{d:t,sid:s.id}:null;else if(D0.today.done)return D0.today;else D0.today=s?{d:t,sid:s.id}:null}return D0.today}
 function dvSelf(){const E=EX(),A=AX(),c=E.cfg,wk=tmn(c.wake),dep=exDep(),ks=[];for(let j=0;j<14&&ks.length<7;j++){const k=add(todayK(),-j);if(isWork(k)&&!A.rest[k])ks.push(k)}
  const w=ks.filter(k=>E.att[k]&&E.att[k].wake!=null&&E.att[k].wake<=wk+10).length,l=ks.filter(k=>E.att[k]&&E.att[k].left!=null&&E.att[k].left<=dep).length,pr=ks.filter(k=>{const p=(E.prep||{})[add(k,-1)];return p&&p.first}).length;
- const [s0,e0]=weekOf(todayK()),L=A.log.filter(x=>x.d>=s0&&x.d<=e0),pl=new Set(L.filter(x=>['shown','start'].includes(x.type)).map(x=>x.tid)).size,dn=new Set(L.filter(x=>x.type==='done').map(x=>x.tid)).size,sz=L.filter(x=>x.type==='snz'||x.type==='nsnz').length;
- return {n:ks.length,w,l,pr,pl,dn,sz}}
-let dvSeg='home',dvOpen=null,dvEv=null;
-function dvView(){const D0=DV(),seg=[['home','اللوحة'],['goals','الأهداف'],['skills','المهارات']];
- return `<div class="dvseg">${seg.map(([k,l])=>`<button data-dvseg="${k}" class="${dvSeg===k?'on':''}">${l}</button>`).join('')}</div>`+(dvSeg==='goals'?dvGoals():dvSeg==='skills'?dvSkills():dvHome())}
-function dvMainCard(){const D0=DV(),T=dvToday(),s=T&&dvS(T.sid),low=exEnergy()==='low';
- if(s){const a=dvAct(s,low||T.small),g=dvG(s.g),run=D0.run&&D0.run.sid===s.id;
-  return T.done?`<div class="card acm"><small class="acl">نشاط اليوم</small><h2 class="act">أُنجز ✓</h2><p class="axwhy">${esc(s.n)} · ${esc(g.n)}</p></div>`:
-  `<div class="card acm"><small class="acl">نشاط اليوم · ${DVKN[a.k]} · ${a.min} دقيقة</small><h2 class="act">${esc(s.n)}</h2><p class="axwhy">${esc(g.n)} · ${esc(s.stn)} · المستوى: ${LVL[s.lvl]}</p>
-  <div class="axres"><small>الخطوة الأولى</small><b>${esc(a.first)}</b></div><div class="axres"><small>الناتج المتوقع</small><b>${esc(a.out)}</b></div>
-  ${run?`<p class="note" style="text-align:start">بدأتِ الساعة ${fmn(D0.run.tm)}</p>`:`<button class="axstart" data-dvstart="${s.id}">ابدئي</button>`}
-  ${dvEv===s.id?`<label class="f">ما الناتج الفعلي؟ (هذا يُحفظ كدليل)</label><textarea id="dvevt" class="ei" rows="3" maxlength="400" style="width:100%" placeholder="${esc(a.out)}"></textarea>${a.k==='assess'?`<label class="f">الدرجة من 5</label><select id="dvsc" class="ei">${[1,2,3,4,5].map(v=>`<option>${v}</option>`).join('')}</select>`:''}<div class="acbtns"><button class="acb" data-dvdone="${s.id}:full">حفظ كإنجاز</button><button class="acb2" data-dvdone="${s.id}:part">حفظ كإنجاز جزئي</button></div>`:
-  `<div class="acb3"><button class="acb2" data-dvev="${s.id}">أنجزت</button><button class="acb2" data-dvev="${s.id}">إنجاز جزئي</button><button class="acb2" data-dvsnz="${s.id}">إعادة جدولة</button></div>${T.small?'':`<button class="acgh" data-dvsmall>نسخة أصغر (15 دقيقة)</button>`}`}
-  ${s.pp>=2?`<p class="note" style="text-align:start;color:var(--alert)">أُجّلت ${s.pp} مرات. قد تكون المدة طويلة أو المهمة غير واضحة: ابدئي بالنسخة القصيرة 15 دقيقة.</p>`:''}</div>`}
- return `<div class="card"><h2>نشاط اليوم</h2><p class="note">لا توجد مهارة مفتوحة في الأهداف النشطة.</p></div>`
-}
-function dvHome(){const D0=DV(),act=D0.goals.filter(g=>g.active),[s0,e0]=weekOf(todayK());const main=dvMainCard();
+ const [s0,e0]=weekOf(todayK()),L=A.log.filter(x=>x.d>=s0&&x.d<=e0),pl0=new Set(L.filter(x=>['shown','start'].includes(x.type)).map(x=>x.tid)).size,dn=new Set(L.filter(x=>x.type==='done').map(x=>x.tid)).size,sz=L.filter(x=>x.type==='snz'||x.type==='nsnz').length;
+ const pl=Math.max(pl0,dn);return {n:ks.length,w,l,pr,pl,dn,sz}}
+let dvEv=null,dvSh=null,dvPG=null,dvStO={};
+const dvPathGoals=()=>DV().goals.filter(g=>g.active&&g.key!=='self'&&!g.linked);
+function dvView(){const D0=DV(),T=dvToday(),ts=T&&dvS(T.sid),[s0,e0]=weekOf(todayK());
  const wev=D0.skills.reduce((a,x)=>a+x.ev.filter(e=>e.d>=s0&&e.d<=e0).length,0),wses=D0.log.filter(l=>l.d>=s0&&l.d<=e0&&l.t==='done').length;
- const att=D0.skills.filter(x=>act.some(g=>g.id===x.g)&&x.lvl<x.tgt&&x.next&&x.next<=todayK()).sort((a,b)=>a.next<b.next?-1:1)[0]||D0.skills.filter(x=>act.some(g=>g.id===x.g)&&x.lvl<x.tgt&&x.imp===3&&!x.last)[0];
- return main+`<div class="card hc"><div class="hct"><h3>الأهداف النشطة</h3><small>${act.length}/3</small></div>${act.slice(0,3).map(g=>dvGoalRow(g)).join('')}</div>
- ${att?`<div class="card hc"><div class="hct"><h3>مهارة تحتاج انتباهاً</h3></div><p style="margin:6px 0">${esc(att.n)} <small class="note">· ${att.next?'موعد مراجعتها '+fd(att.next):'مهمة ولم تبدأ بعد'}</small></p></div>`:''}
- <div class="card hc"><div class="hct"><h3>هذا الأسبوع فعلياً</h3></div><div class="hpg" style="grid-template-columns:repeat(3,1fr)"><div class="${wses?'':'z'}"><b>${wses}</b><small>جلسات أُنجزت</small></div><div class="${wev?'':'z'}"><b>${wev}</b><small>أدلة محفوظة</small></div><div><b>${D0.skills.filter(x=>x.lvl>=3).length}</b><small>مهارات بمستوى كفء</small></div></div><p class="hcn">التقدم يُحسب من الأدلة والتقييمات، لا من الوقت.</p></div>`}
-function dvGoalRow(g){if(g.key==='self'){const m=dvSelf();return `<div class="dvg"><b>${esc(g.n)}</b><small>${esc(g.out)} · مراجعة كل 30 يوماً</small><div class="dvm">${m.n?`<span>استيقاظ في الموعد ${m.w}/${m.n}</span><span>خروج في الموعد ${m.l}/${m.n}</span><span>تحضير مسبق ${m.pr}/${m.n}</span>`:'<span>لا بيانات دوام بعد</span>'}<span>هذا الأسبوع: ${m.dn} من ${m.pl} مهام</span>${m.sz?`<span>تأجيلات ${m.sz}</span>`:''}</div></div>`}
- const p=dvProg(g),T=DV().today,ts=T&&dvS(T.sid),nx=ts&&ts.g===g.id?ts.n:(DV().skills.find(s=>s.g===g.id&&s.lvl<s.tgt)||{}).n;
- return `<div class="dvg"><b>${esc(g.n)}</b><small>${esc(g.out)}</small><div class="dvm"><span>المرحلة: ${esc(dvStage(g)||'—')}</span>${dvEnd(g)?`<span>ينتهي ${fd(dvEnd(g))}</span>`:''}<span>${p.comp}/${p.n} مهارات بمستوى كفء · ${p.ev} دليل</span>${nx?`<span>التالي: ${esc(nx)}</span>`:''}</div></div>`}
-function dvGoals(){const D0=DV();return D0.goals.map(g=>{const p=dvProg(g);return `<div class="card hc"><div class="hct"><h3>${esc(g.n)}</h3><small>${g.active?'نشط':'غير نشط'}</small></div><p class="hcn">${esc(g.out)}</p>
- <div class="dvm">${g.key==='self'?'<span>مستمر · مراجعة كل 30 يوماً</span>':`<span>المدة ${g.dur} يوماً</span>${g.start?`<span>بدأ ${fd(g.start)} · ينتهي ${fd(dvEnd(g))}</span>`:''}<span>${p.comp}/${p.n} مهارات بمستوى كفء</span>`}</div>
- ${g.key==='res'?`<p class="hcn">لا جلسات منفصلة لهذا الهدف. المهارات تُطوَّر عبر مهام مشاريعك (${['thesis','local','sa','sb'].map(k=>esc(AXP[k].n)).join('، ')})، وكل مهمة منجزة ذات صلة تظهر دليلاً في المهارة المقابلة دون احتسابها مرتين.</p>`:''}
- <div class="acbtns">${g.key==='res'?'':`<button class="acgh" data-dvact="${g.id}">${g.active?'إيقاف مؤقت':'تفعيل'}</button>`}${g.key!=='self'?`<button class="acgh" data-dvsg="${g.id}">المهارات</button>`:''}</div></div>`}).join('')}
-let dvSG=null;
-function dvSkills(){const D0=DV(),gs=D0.goals.filter(g=>g.key!=='self'),gid=dvSG||gs[0].id;
- const L=D0.skills.filter(s=>s.g===gid);let cur=-1,html='';
- L.forEach(s=>{if(s.st!==cur){cur=s.st;html+=`<p class="note" style="text-align:start;margin:12px 0 4px;font-weight:700">${esc(s.stn)}</p>`}
-  const rec=dvRec(s),open=dvOpen===s.id;
-  html+=`<div class="dvs ${open?'open':''}"><button class="dvsh" data-dvopen="${s.id}"><span>${esc(s.n)}</span><small>${LVL[s.lvl]}${s.ev.length?' · '+s.ev.length+' دليل':''}${rec?' · مقترح ترقية':''}</small></button>
-  ${open?`<div class="dvsb"><div class="lvls">${LVL.map((l,i)=>`<button data-dvlvl="${s.id}:${i}" class="${s.lvl===i?'on':''}">${l}</button>`).join('')}</div>
-   ${rec?`<p class="note" style="text-align:start">${esc(rec.why)} <button class="acgh" data-dvlvl="${s.id}:${rec.to}">رفع إلى ${LVL[rec.to]}</button></p>`:''}
-   <label class="slsel">الهدف <select data-dvtgt="${s.id}">${LVL.map((l,i)=>i?`<option value="${i}" ${s.tgt===i?'selected':''}>${l}</option>`:'').join('')}</select></label>
-   <label class="slsel">الأهمية <select data-dvimp="${s.id}">${[[1,'عادية'],[2,'متوسطة'],[3,'عالية']].map(([v,l])=>`<option value="${v}" ${s.imp===v?'selected':''}>${l}</option>`).join('')}</select></label>
-   <label class="f">المصادر</label><input class="ei" data-dvres="${s.id}" maxlength="200" value="${esc(s.res||'')}" placeholder="كتاب، دورة، رابط…">
-   <p class="note" style="text-align:start;margin:6px 0">آخر ممارسة: ${s.last?fd(s.last):'—'}</p>
-   ${dvPjEv(s).length?`<p class="note" style="text-align:start;margin:4px 0">من مهام المشاريع:</p><ul class="asl">${dvPjEv(s).map(e=>`<li><b>${fd(e.d)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul>`:''}
-   ${s.ev.length?`<ul class="asl">${s.ev.slice().reverse().map(e=>`<li><b>${fd(e.d)}</b><span>${DVKN[e.k]||''}${e.p?' (جزئي)':''}${e.sc?' · '+e.sc+'/5':''} · ${esc(e.t)}</span></li>`).join('')}</ul>`:'<p class="note" style="text-align:start">لا أدلة بعد. المستوى لا يرتفع بمشاهدة الفيديو وحدها.</p>'}
-   <button class="acb2" data-dvpick="${s.id}" style="margin-top:8px">اجعليها نشاط اليوم</button></div>`:''}</div>`});
- return `<div class="dvseg">${gs.map(g=>`<button data-dvsg="${g.id}" class="${gid===g.id?'on':''}">${esc(g.n.split(' ').slice(0,2).join(' '))}</button>`).join('')}</div><div class="card">${html||'<p class="note">لا مهارات.</p>'}</div>`}
+ const pg=dvPathGoals(),g=pg.find(x=>x.id===dvPG)||(ts&&pg.find(x=>x.id===ts.g))||pg[0];
+ return `<div class="pageh"><div class="pht"><h2>التطوير</h2></div><p class="phs">هذا الأسبوع: ${wses?wses+' جلسة مُنجزة':'لا جلسات بعد'} · ${wev?wev+' دليل محفوظ':'لا أدلة بعد'}</p></div>
+ ${dvMainCard()}${g?dvPath(g,pg):'<p class="note">لا يوجد هدف نشط له طريق. فعّلي هدفاً من القائمة أدناه.</p>'}${dvOthers(g)}`}
+function dvStops(L,tid){const t=todayK();return L.map(s=>{const c=s.lvl>=3?'c3':s.lvl>0?'c1':'c0',due=s.next&&s.next<=t&&s.lvl<s.tgt,ne=s.ev.length+dvPjEv(s).length;
+ return `<li class="ps ${c} ${s.id===tid?'td':''}"><button data-dvsk="${s.id}"><i class="pn"></i><span><b>${esc(s.n)}</b><small>${LVL[s.lvl]}${ne?' · '+ne+' دليل':''}${due?' · حان موعد مراجعتها':''}</small></span>${s.id===tid?'<em>اليوم</em>':''}</button></li>`}).join('')}
+function dvPath(g,pg){const D0=DV(),L=D0.skills.filter(s=>s.g===g.id),T=D0.today,tid=T&&T.d===todayK()?T.sid:null,t=todayK();
+ const days=g.start?Math.max(1,Math.round((parse(t)-parse(g.start))/864e5)+1):1,tp=Math.min(1,days/(g.dur||90));
+ const tot=L.reduce((a,s)=>a+s.tgt,0),pts=L.reduce((a,s)=>a+Math.min(s.lvl,s.tgt),0),pp=tot?pts/tot:0,late=tp-pp>.15;
+ const vd=pp>=1?'وصلتِ لمستوى الهدف في كل المهارات':late?'متأخرة: الوقت سبق الإنجاز':pp-tp>.1?'متقدمة على الوقت':'على المسار';
+ const sts=[...new Set(L.map(s=>s.st))].sort((a,b)=>a-b),curSt=Math.min(...L.filter(s=>s.lvl<3).map(s=>s.st).concat([99]));
+ let h='';sts.forEach(si=>{const SK=L.filter(s=>s.st===si),done=SK.every(s=>s.lvl>=3),key=g.id+':'+si,open=key in dvStO?dvStO[key]:si===curSt,n3=SK.filter(s=>s.lvl>=3).length;
+  h+=`<li class="pst ${done?'c3':si===curSt?'cu':''}"><button data-dvst="${key}" aria-expanded="${open}"><i class="pn">${done?'✓':si+1}</i><span><b>${esc(SK[0].stn)}</b><small>المرحلة ${si+1} · ${done?'مكتملة':si===curSt?'أنتِ هنا · '+n3+' من '+SK.length+' بمستوى كفء':SK.length+' مهارات'}</small></span><i class="ia">${open?'−':'+'}</i></button></li>`;
+  if(open)h+=dvStops(SK,tid)});
+ h+=`<li class="pgl"><div><i class="pn">⚑</i><span><b>${esc(g.out)}</b><small>${dvEnd(g)?'نهاية الهدف '+fd(dvEnd(g)):''}</small></span></div></li>`;
+ return `<p class="idxs">الطريق</p><div class="card dvp">${pg.length>1?`<div class="dvsw">${pg.map(x=>`<button data-dvpg="${x.id}" class="${x.id===g.id?'on':''}">${esc(x.n)}</button>`).join('')}</div>`:''}
+ <h3 class="dvpt">${esc(g.n)}</h3>
+ <div class="dvbar"><span>الوقت</span><i><b style="width:${Math.round(tp*100)}%"></b></i><small>يوم ${days} من ${g.dur}</small></div>
+ <div class="dvbar"><span>الإنجاز</span><i><b style="width:${Math.round(pp*100)}%"></b></i><small>${Math.round(pp*100)}%</small></div>
+ <p class="dvvd ${late?'bad':''}">${vd}</p><ol class="path">${h}</ol></div>`}
+function dvOthers(g){const D0=DV(),o=D0.goals.filter(x=>!g||x.id!==g.id);if(!o.length)return '';
+ return `<p class="idxs">أهداف أخرى</p><div class="idxl dvl">${o.map(x=>{let s;
+  if(x.key==='self'){const m=dvSelf();s=m.n?`استيقاظ في الموعد ${m.w}/${m.n} · خروج ${m.l}/${m.n} · تحضير ${m.pr}/${m.n}`:'لا بيانات دوام بعد'}
+  else if(x.linked){const ev=D0.skills.filter(y=>y.g===x.id).reduce((a,y)=>a+y.ev.length+dvPjEv(y).length,0);s='يتطوّر من مهام مشاريعك'+(ev?' · '+ev+' دليل':'')}
+  else{const p=dvProg(x);s=x.active?p.comp+' من '+p.n+' بمستوى كفء':'متوقف'}
+  return `<button class="idxr" data-dvgo="${x.id}"><span class="it"><b>${esc(x.n)}</b><small>${s}</small></span><i class="ia">‹</i></button>`}).join('')}</div>`}
+function dvSheetHTML(){if(!dvSh)return '';const it=(a,l,sm)=>`<button class="asm" ${a}><b>${l}</b>${sm?`<small>${sm}</small>`:''}</button>`,cl='<div class="shf"><button data-dvclose>إغلاق</button></div></div></div>';
+ if(dvSh.m==='more'){const s=dvS(dvSh.id),T=DV().today;if(!s)return '';const low=exEnergy()==='low'||(T&&T.small),alt=dvRank().filter(x=>x.id!==s.id).slice(0,3);
+  return `<div class="sh" data-dvclose><div><h3>${esc(s.n)}</h3>${it(`data-dvev="${s.id}"`,'أنجزتها بالفعل','تسجّلين الناتج، كاملاً أو جزئياً')}${low?'':it('data-dvsmall','نسخة أصغر','15 دقيقة بدل المدة الكاملة')}${it(`data-dvsnz="${s.id}"`,'تأجيل إلى الغد',s.pp?'أُجّلت '+s.pp+' مرة قبل هذه':'')}
+  ${alt.length?`<p class="note" style="text-align:start;margin:14px 0 2px">أو بدّلي مهارة اليوم:</p>${alt.map(x=>it(`data-dvpick="${x.id}"`,esc(x.n),esc(x.stn)+' · '+LVL[x.lvl])).join('')}`:''}${cl}`}
+ if(dvSh.m==='sk'){const s=dvS(dvSh.id);if(!s)return '';const g=dvG(s.g),rec=dvRec(s),pe=dvPjEv(s),T=DV().today,isT=T&&T.d===todayK()&&T.sid===s.id;
+  return `<div class="sh" data-dvclose><div><h3>${esc(s.n)}</h3><p class="note" style="text-align:start;margin:-6px 0 12px">${esc(g.n)} · المرحلة ${s.st+1}: ${esc(s.stn)}</p>
+  <label class="f">المستوى</label><div class="lvls">${LVL.map((l,i)=>`<button data-dvlvl="${s.id}:${i}" class="${s.lvl===i?'on':''}">${l}</button>`).join('')}</div>
+  ${rec?`<p class="note" style="text-align:start">${esc(rec.why)} <button class="acgh" style="width:auto" data-dvlvl="${s.id}:${rec.to}">رفع إلى ${LVL[rec.to]}</button></p>`:''}
+  <label class="slsel">الهدف <select data-dvtgt="${s.id}">${LVL.map((l,i)=>i?`<option value="${i}" ${s.tgt===i?'selected':''}>${l}</option>`:'').join('')}</select></label>
+  <label class="slsel">الأهمية <select data-dvimp="${s.id}">${[[1,'عادية'],[2,'متوسطة'],[3,'عالية']].map(([v,l])=>`<option value="${v}" ${s.imp===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f">المصادر</label><input class="ei" data-dvres="${s.id}" maxlength="200" value="${esc(s.res||'')}" placeholder="كتاب، دورة، رابط…">
+  <p class="note" style="text-align:start;margin:8px 0 4px">آخر ممارسة: ${s.last?fd(s.last):'—'}</p>
+  ${pe.length?`<p class="note" style="text-align:start;margin:4px 0">من مهام المشاريع:</p><ul class="asl">${pe.map(e=>`<li><b>${fd(e.d)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul>`:''}
+  ${s.ev.length?`<ul class="asl">${s.ev.slice().reverse().map(e=>`<li><b>${fd(e.d)}</b><span>${DVKN[e.k]||''}${e.p?' (جزئي)':''}${e.sc?' · '+e.sc+'/5':''} · ${esc(e.t)}</span></li>`).join('')}</ul>`:(pe.length?'':'<p class="note" style="text-align:start">لا أدلة بعد. المستوى لا يرتفع بالمشاهدة وحدها.</p>')}
+  ${g.linked||!g.active?'':isT?'<p class="note">هذه جلسة اليوم.</p>':`<button class="axstart" data-dvpick="${s.id}" style="margin-top:10px">اجعليها جلسة اليوم</button>`}${cl}`}
+ if(dvSh.m==='g'){const g=dvG(dvSh.id);if(!g)return '';const D0=DV(),tid=(D0.today||{}).sid;let b='';
+  if(g.key==='self'){const m=dvSelf();b=`<ul class="asl">${m.n?`<li><b>${m.w}/${m.n}</b><span>استيقاظ في الموعد · آخر ${m.n} أيام دوام</span></li><li><b>${m.l}/${m.n}</b><span>خروج في الموعد</span></li><li><b>${m.pr}/${m.n}</b><span>تحضير في الليلة السابقة</span></li>`:'<li><span>لا بيانات دوام بعد</span></li>'}<li><b>${m.dn}</b><span>مهام أُنجزت هذا الأسبوع</span></li>${m.sz?`<li><b>${m.sz}</b><span>تأجيلات هذا الأسبوع</span></li>`:''}</ul><p class="note" style="text-align:start">مستمر · مراجعة كل 30 يوماً</p>`}
+  else{const L=D0.skills.filter(s=>s.g===g.id),sts=[...new Set(L.map(s=>s.st))].sort((a,b)=>a-b);
+   b=(g.linked?`<p class="note" style="text-align:start">لا جلسات منفصلة لهذا الهدف. المهارات تتطوّر عبر مهام مشاريعك (${['thesis','local','sa','sb'].map(k=>esc(AXP[k].n)).join('، ')})، وكل مهمة منجزة ذات صلة تظهر دليلاً في المهارة المقابلة.</p>`:`<p class="note" style="text-align:start">المدة ${g.dur} يوماً${g.start?' · بدأ '+fd(g.start)+' · ينتهي '+fd(dvEnd(g)):''}</p>`)
+    +`<ol class="path">${sts.map(si=>{const SK=L.filter(s=>s.st===si);return `<li class="pst"><div><i class="pn">${si+1}</i><span><b>${esc(SK[0].stn)}</b></span></div></li>`+dvStops(SK,tid)}).join('')}</ol>`}
+  const pgs=dvPathGoals(),btn=(g.key==='res'?'':it(`data-dvact="${g.id}"`,g.active?'إيقاف مؤقت':'تفعيل الهدف',g.active?'يختفي من جلسات اليوم حتى تعيدي تفعيله':'الحد 3 أهداف نشطة'))+(g.active&&pgs.some(x=>x.id===g.id)?it(`data-dvpg="${g.id}"`,'اعرضي طريقه في الصفحة',''):'');
+  return `<div class="sh" data-dvclose><div><h3>${esc(g.n)}</h3><p class="note" style="text-align:start;margin:-6px 0 10px">${esc(g.out)} · ${g.active?'نشط':'متوقف'}</p>${b}${btn}${cl}`}
+ return ''}
+function dvMainCard(){const D0=DV(),T=dvToday(),s=T&&dvS(T.sid),low=exEnergy()==='low';
+ if(!s)return `<div class="card"><h2>جلسة اليوم</h2><p class="note">لا توجد مهارة مفتوحة في الأهداف النشطة.</p></div>`;
+ const a=dvAct(s,low||T.small),g=dvG(s.g),run=D0.run&&D0.run.sid===s.id,ev=dvEv===s.id;
+ if(T.done)return `<div class="card acm"><small class="acl">جلسة اليوم</small><h2 class="act">أُنجزت ✓</h2><p class="axwhy">${esc(s.n)} · ${esc(g.n)}</p></div>`;
+ return `<div class="card acm"><small class="acl">جلسة اليوم · ${DVKN[a.k]} · ${a.min} دقيقة</small><h2 class="act">${esc(s.n)}</h2><p class="axwhy">${esc(s.stn)} · ${LVL[s.lvl]}</p>
+ <div class="axres"><small>الخطوة الأولى</small><b>${esc(a.first)}</b></div><div class="axres"><small>الناتج المتوقع</small><b>${esc(a.out)}</b></div>
+ ${ev?`<label class="f">ما الناتج الفعلي؟ يُحفظ كدليل</label><textarea id="dvevt" class="ei" rows="3" maxlength="400" style="width:100%" placeholder="${esc(a.out)}"></textarea>${a.k==='assess'?`<label class="f">الدرجة من 5</label><select id="dvsc" class="ei">${[1,2,3,4,5].map(v=>`<option>${v}</option>`).join('')}</select>`:''}<div class="acbtns"><button class="acb" data-dvdone="${s.id}:full">حفظ كإنجاز</button><button class="acb2" data-dvdone="${s.id}:part">حفظ كإنجاز جزئي</button></div><div class="hlinks"><button data-dvevx>رجوع</button></div>`
+ :run?`<p class="note" style="text-align:start">بدأتِ الساعة ${fmn(D0.run.tm)}</p><button class="axstart" data-dvev="${s.id}">أنهيت · سجّلي الناتج</button><div class="hlinks"><button data-dvmore="${s.id}">خيارات ⋯</button></div>`
+ :`<button class="axstart" data-dvstart="${s.id}">ابدئي</button><div class="hlinks"><button data-dvmore="${s.id}">خيارات ⋯</button></div>`}
+ ${s.pp>=2?`<p class="note" style="text-align:start;color:var(--alert)">أُجّلت ${s.pp} مرات. ابدئي بالنسخة الأصغر 15 دقيقة.</p>`:''}</div>`}
 function dvRec(s){const pr=s.ev.filter(e=>e.k==='practice'&&!e.p).length,ln=s.ev.filter(e=>e.k==='learn').length,as=s.ev.filter(e=>e.k==='assess');const best=Math.max(0,...as.map(e=>+e.sc||0));
  if(s.lvl===0&&ln>=1)return {to:1,why:'سجّلتِ تعلّماً لهذه المهارة.'};
  if(s.lvl===1&&pr>=2)return {to:2,why:pr+' تطبيقات عملية مكتملة.'};
  if(s.lvl===2&&pr>=3&&best>=4)return {to:3,why:'تقييم بدرجة '+best+'/5 بعد '+pr+' تطبيقات.'};
  if(s.lvl===3&&as.filter(e=>+e.sc>=5).length>=2&&pr>=5)return {to:4,why:'تقييمان كاملان و'+pr+' تطبيقات.'};
  return null}
+app.addEventListener('click',e=>{if(dvSh&&e.target.classList&&e.target.classList.contains('sh')){dvSh=null;e.stopImmediatePropagation();render()}},true);
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset,D0=window.__dvq?null:null;let h=true;const k=todayK();
- if(a.dvseg){dvSeg=a.dvseg}
- else if(a.dvsg){dvSG=a.dvsg;dvSeg='skills'}
- else if(a.dvopen){dvOpen=dvOpen===a.dvopen?null:a.dvopen}
+ if(a.dvst){const[gid,si]=a.dvst.split(':'),g=dvG(gid);const L=DV().skills.filter(x=>x.g===gid),cs=Math.min(...L.filter(x=>x.lvl<3).map(x=>x.st).concat([99]));const cur=a.dvst in dvStO?dvStO[a.dvst]:+si===cs;dvStO[a.dvst]=!cur}
+ else if(a.dvsk){dvSh={m:'sk',id:a.dvsk}}
+ else if(a.dvgo){dvSh={m:'g',id:a.dvgo}}
+ else if(a.dvpg){dvPG=a.dvpg;dvSh=null;window.scrollTo(0,0)}
+ else if(a.dvmore){dvSh={m:'more',id:a.dvmore}}
+ else if(a.dvclose!==undefined){dvSh=null}
+ else if(a.dvevx!==undefined){dvEv=null}
  else if(a.dvact){const g=dvG(a.dvact);if(!g)return;if(!g.active&&DV().goals.filter(x=>x.active).length>=3){flash('الحد 3 أهداف نشطة. أوقفي هدفاً أولاً');return}g.active=g.active?0:1;if(g.active&&!g.start)g.start=k;DV().today=null}
  else if(a.dvstart){DV().run={sid:a.dvstart,tm:nowMin(),d:k};DV().log.push({d:k,tm:nowMin(),t:'start',sid:a.dvstart})}
- else if(a.dvev){dvEv=a.dvev}
+ else if(a.dvev){dvEv=a.dvev;dvSh=null}
  else if(a.dvdone){const[sid,m]=a.dvdone.split(':'),s=dvS(sid);if(!s)return;const el=document.getElementById('dvevt'),txt=clip((el&&el.value||'').trim(),400);if(!txt){flash('اكتبي الناتج الفعلي، ولو سطراً واحداً');return}
   const kind=dvKind(s),sc=document.getElementById('dvsc');const R=DV().run,min=R&&R.sid===sid?Math.max(1,nowMin()-R.tm):null;
   s.ev.push({d:k,k:kind,t:txt,p:m==='part'?1:0,sc:kind==='assess'&&sc?+sc.value:undefined,min});s.last=k;s.pp=0;s.next=add(k,kind==='learn'?2:kind==='practice'?3:7);
   DV().log.push({d:k,tm:nowMin(),t:m==='part'?'part':'done',sid,min});if(m!=='part')DV().today={d:k,sid,done:1};DV().run=null;dvEv=null;flash(m==='part'?'حُفظ كإنجاز جزئي':'حُفظ الدليل')}
- else if(a.dvsnz){const s=dvS(a.dvsnz);if(!s)return;s.pp=(s.pp||0)+1;s.snz=add(k,1);DV().log.push({d:k,tm:nowMin(),t:'snz',sid:s.id});DV().today=null;dvEv=null;flash(s.pp>=2?'أُجّلت مرة أخرى. سنقترح نسخة أقصر':'أُعيدت جدولتها إلى الغد')}
+ else if(a.dvsnz){const s=dvS(a.dvsnz);if(!s)return;s.pp=(s.pp||0)+1;s.snz=add(k,1);DV().log.push({d:k,tm:nowMin(),t:'snz',sid:s.id});DV().today=null;dvEv=null;dvSh=null;flash(s.pp>=2?'أُجّلت مرة أخرى. سنقترح نسخة أقصر':'أُعيدت جدولتها إلى الغد')}
  else if(a.dvlvl){const[sid,v]=a.dvlvl.split(':'),s=dvS(sid);if(!s)return;s.lvl=+v;DV().log.push({d:k,tm:nowMin(),t:'lvl',sid,v:+v})}
- else if(a.dvsmall!==undefined){const T=dvToday();if(T)T.small=1}
- else if(a.dvpick){DV().today={d:k,sid:a.dvpick};dvSeg='home';window.scrollTo(0,0)}
+ else if(a.dvsmall!==undefined){const T=dvToday();if(T)T.small=1;dvSh=null}
+ else if(a.dvpick){DV().today={d:k,sid:a.dvpick};dvSh=null;dvEv=null;window.scrollTo(0,0)}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};let h=true;
@@ -1530,7 +1589,7 @@ function dayLines(){const k=todayK(),m=nowMin(),E=EX(),c=E.cfg,A=AS(),r=E.att[k]
  const AL=AX().log.filter(l=>l.d===k),acad=AL.some(l=>['act','done','partial'].includes(l.type)||(l.type==='sess'&&+l.min>=10)),x=axNext(),T=dvToday(),ts=T&&dvS(T.sid);
  if(work){L.push({key:'wake',at:tmn(c.wake),t:'الاستيقاظ',done:r.wake!=null,fx:1});L.push({key:'depart',at:exDep(),t:'الخروج إلى العمل',done:r.left!=null,fx:1});L.push({key:'work',at:tmn(c.start),end:tmn(A.rest[0])||17*60,t:'الدوام',done:r.arr!=null&&m>=(tmn(A.rest[0])||17*60),fx:1,na:1})}
  if(st!=null)L.push({key:'task',at:st,end:se,t:x?(AS().hideTitles?'مهمة '+AXP[x.pk].n:x.t.t):'العمل الأكاديمي',sub:x?AXP[x.pk].n:'',done:acad});
- if(ts&&dvNetDue()||T&&T.done)L.push({key:'dev',at:st!=null?st+1:18*60,t:'جلسة الشبكات · '+(ts?ts.n:''),done:!!(T&&T.done)});
+ if(ts&&dvNetDue()||T&&T.done)L.push({key:'dev',at:st!=null?st+1:18*60,nt:1,t:'جلسة الشبكات · '+(ts?ts.n:''),done:!!(T&&T.done)});
  if(Q.on)L.push({key:'quran',at:tmn(Q.at),end:tmn(Q.at)+Q.min,t:'ورد القرآن',done:!!qrDone(k)});
  if(isWork(add(k,1)))L.push({key:'eprep',at:bed-90,t:'الاستعداد للغد',done:exPrepState(k).done>=exPrepState(k).n});
  L.push({key:'bed',at:bed,t:'النوم',done:(E.bed||{})[k]!=null,fx:1});
@@ -1541,7 +1600,7 @@ function dayLines(){const k=todayK(),m=nowMin(),E=EX(),c=E.cfg,A=AS(),r=E.att[k]
 function lineCard(key){const k=todayK();if(key==='wake'||key==='depart')return exMorning();if(key==='work')return exAtWork();if(key==='task')return nowMode==='rec'||nowMode==='energy'?exToday():axToday();if(key==='dev')return dvMainCard();if(key==='quran')return qrCard();if(key==='eprep')return exPrepCard(k);if(key==='bed')return exNight();return ''}
 function dayPage(){const k=todayK(),m=nowMin(),main=exToday(),L=dayLines(),dn=L.filter(x=>x.done).length,dd=D(k),prn=(dd.p||[]).filter(v=>OK(v)).length;
  const li=x=>{const open=x.cur&&!openLine||openLine===x.key,mk=x.done?'✓':x.cur?'▶':(x.end||x.at+60)<=m&&!x.na?'–':'○';
-  return `<li class="dl ${x.done?'dn':''} ${x.cur?'cu':''} ${open?'op':''}"><button class="dlh" data-dline="${x.key}"><i class="mk">${mk}</i><span class="dt"><b>${esc(x.t)}</b>${x.fx?'<em>ثابت</em>':''}</span><small>${fmn(x.at)}${x.end?'–'+fmn(x.end):''}</small></button>${open?`<div class="dlb">${x.cur&&!openLine?main:lineCard(x.key)}</div>`:''}</li>`};
+  return `<li class="dl ${x.done?'dn':''} ${x.cur?'cu':''} ${open?'op':''}"><button class="dlh" data-dline="${x.key}"><i class="mk">${mk}</i><span class="dt"><b>${esc(x.t)}</b>${x.fx?'<em>ثابت</em>':''}</span><small>${x.nt?'بعد البحث':fmn(x.at)+(x.end?'–'+fmn(x.end):'')}</small></button>${open?`<div class="dlb">${x.cur&&!openLine?main:lineCard(x.key)}</div>`:''}</li>`};
  return `<div class="pageh"><small>${TX.greet(m)} · ${isWork(k)&&!AX().rest[k]?TX.workDay:TX.offDay}</small><div class="pht"><h2>${TX.days[parse(k).getDay()]} ${fd(k)}</h2><span><i class="dot ${asPushOk()?'ok':''}"></i><button class="hasi" data-asmenu aria-label="المساعد">✦</button></span></div><p class="phs">${dn} من ${L.length} مُنجز${prn?' · الصلوات '+prn+'/5':''}</p></div>
  ${(()=>{const due=asOpen?null:asDue().find(x=>x.cat==='hr');return due?`<button class="asban" data-asopen><span>${esc(due.title)}</span><b>ردّي</b></button>`:''})()}
  <ol class="dlist">${L.map(li).join('')}<li class="dl rt"><button class="dlh" data-v="me"><i class="mk">○</i><span class="dt"><b>الصلوات والروتين</b></span><small>${prn}/5 ‹</small></button></li></ol>
@@ -1884,7 +1943,10 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:dayPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx'].includes(view))view='day';const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:dayPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
+const PGO={idx:0,day:1,pj:2,dv:3,rev:4,me:5,set:6,jr:7};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+function flipClone(html,y,cls){const w=document.createElement('div');w.className='flipw '+cls;w.setAttribute('aria-hidden','true');w.innerHTML='<div class="flipp"><div class="flipi"></div></div>';const i=w.querySelector('.flipi');i.innerHTML=html;i.querySelectorAll('nav.tabs,.sh').forEach(e=>e.remove());i.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(t=>{if(t.name==='id'||t.name.startsWith('data-'))e.removeAttribute(t.name)})});w.inert=true;i.style.transform='translateY('+(-y)+'px)';document.body.appendChild(w);return w}
+function flipRun(f){document.querySelectorAll('.flipw').forEach(x=>x.remove());const ws=[];if(f.dir>0)ws.push(flipClone(f.old,f.y,'nx'));else{ws.push(flipClone(f.old,f.y,'st'));ws.push(flipClone(app.innerHTML,scrollY,'pv'))}let done=0;const end=()=>{if(done)return;done=1;ws.forEach(w=>w.remove())};ws[ws.length-1].querySelector('.flipp').addEventListener('animationend',e=>{if(e.target.classList.contains('flipp')&&!e.pseudoElement)end()});setTimeout(end,1100)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
