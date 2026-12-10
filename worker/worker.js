@@ -65,7 +65,7 @@ export async function runDue(env, now = Date.now(), fetchFn = fetch) {
       if (d.n.c >= MAX_PER_DAY) break;
       d.sent[it.id] = now; d.n.c++; ch = true;
       const st = await sendPush(env, d.sub, { title: it.title, body: it.body, tag: it.tag, url: it.url, crit: it.crit }, fetchFn).catch(() => 0);
-      out.push([id, it.id, st]);
+      out.push([id, it.id, st]); d.ls = st;
       if (st === 404 || st === 410) { d.gone = 1; break }
     }
     if (ch) { for (const k in d.sent) if (now - d.sent[k] > 2 * 86400000) delete d.sent[k]; await putDev(env, id, d) }
@@ -78,6 +78,11 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     const u = new URL(req.url);
     if (req.method === 'GET' && u.pathname === '/') return J(req, { ok: true, ready: !!(env.KV && env.VAPID_JWK && env.APP_KEY), kv: !!env.KV, vapid: !!env.VAPID_JWK, key: !!env.APP_KEY });
+    if (req.method === 'GET' && u.pathname === '/health') {
+      const idx = JSON.parse(await env.KV.get('idx') || '[]'), out = [];
+      for (const id of idx) { const d = await getDev(env, id); if (!d) continue; out.push({ sub: !!d.sub, gone: !!d.gone, items: (d.items || []).length, synced: d.synced ? new Date(d.synced).toISOString() : null, sentToday: d.n ? d.n.c : 0, lastSent: Object.values(d.sent || {}).sort().slice(-1).map(t => new Date(t).toISOString())[0] || null, lastStatus: d.ls || null }) }
+      return J(req, { devices: out.length, list: out });
+    }
     if (req.method !== 'POST') return J(req, { error: 'method' }, 405);
     if (!same(req.headers.get('X-Key'), env.APP_KEY)) return J(req, { error: 'key' }, 401);
     let b; try { b = await req.json() } catch (e) { return J(req, { error: 'json' }, 400) }
