@@ -2743,9 +2743,9 @@ function rdStations(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k
  const qd=!!(d.ps&&d.ps.q),qp=!!(QR().part||{})[k];
  L.push({key:'quran',t:'قراءة القرآن',art:'quran',state:qd?'done':'open',sub:qd?'قرأتِ ورد اليوم':'ربع ساعة'+(qp?' · قرأتِ جزءاً':''),q:'قرأت'});
  const sq=d.sq||0;L.push({key:'sadaqa',t:'الصدقة',art:'sadaqa',state:sq?'done':'open',sub:sq?'تصدّقتِ اليوم':'ولو بشي قليل',q:'تصدّقت'});
- ['thesis','local','sa','sb'].forEach(pk=>{if(pk!=='thesis'&&isSent(pk))return;const P=axP(pk),op=P.tasks.filter(t=>t.st!=='done');if(pk==='thesis'&&!op.length)return;
+ ['thesis','local','sa','sb'].forEach(pk=>{if(pk!=='thesis'&&isSent(pk))return;const P=axP(pk),op=P.tasks.filter(t=>t.st!=='done');
   const today=P.tasks.some(t=>t.st==='done'&&t.dd===k),act=op.filter(t=>t.st!=='wait'),nt=act.find(t=>t.st==='doing')||act[0];
-  L.push({key:pk,t:pk==='thesis'?'تصحيحات الرسالة':AXP[pk].n,art:pk,proj:1,state:today?'done':op.length&&!act.length?'pass':'open',
+  L.push({key:pk,t:pk==='thesis'?'الرسالة':AXP[pk].n,art:pk,proj:1,state:today?'done':op.length&&!act.length?'pass':'open',
    sub:today?'خلّصتِ خطوة اليوم':nt?'التالية: '+nt.t:op.length?'بانتظار رد':'شنو سويتي عليه؟ أضيفي خطوة'})});
  const G=GL(),dl=G.items.filter(x=>x.f==='d'),gd=dl.filter(x=>gOn(x,k)).length;
  L.push({key:'goals',t:'Goals ✨',art:'goals',state:!dl.length?'pass':gd===dl.length?'done':'open',sub:dl.length?AR(gd)+' من '+AR(dl.length):'ما عندج أهداف يومية بعد'});
@@ -2786,7 +2786,7 @@ function ptsDay(k){const d=S.days[k]||{},o={},r=EX().att[k],lg=AX().log.filter(l
 const PTN=[['pray','الصلوات','نقطة لكل صلاة'],['quran','القرآن','نقطتين للورد كامل، وحدة للجزء'],['sadaqa','الصدقة','نقطة باليوم'],['work','الدوام','نقطتين للوصول بالوقت، وحدة إذا تأخرتي'],['steps','خطوات البحوث والرسالة','٣ نقاط لكل خطوة تكمّليها'],['sent','إرسال بحث','١٠ نقاط'],['goals','الأهداف اليومية','نقطة لكل هدف'],['net','الشبكات','نقطتين لكل جلسة أو خطوة']];
 function fuPage(){const k=todayK(),SD=['ح','ن','ث','ر','خ','ج','س'],days=[];for(let j=13;j>=0;j--){const d=add(k,-j);days.push([d,ptsDay(d)])}
  const tot=a=>a.reduce((s,[,o])=>s+o.total,0),wk=days.slice(7),pw=days.slice(0,7),mx=Math.max(1,...days.map(([,o])=>o.total)),M=tid2pk();
- const doms=['pray','quran','sadaqa','work','thesis','local','sa','sb','net'].filter(x=>x==='thesis'?axP('thesis').tasks.some(t=>t.st!=='done'):['local','sa','sb'].includes(x)?!isSent(x):true);
+ const doms=['pray','quran','sadaqa','work','thesis','local','sa','sb','net'].filter(x=>['local','sa','sb'].includes(x)?!isSent(x):true);
  const ago=j=>j==null?'ما مسجّل':j===0?'اليوم':j===1?'أمس':'قبل '+dys(j);
  return `<div class="pageh"><div class="pht"><h2>Follow up</h2></div><p class="phs">نقاطج، وآخر مرة اشتغلتي على كل شي، والتقرير المفصّل</p></div>
  <div class="card fuc"><div class="fut"><div><small>اليوم</small><b>${AR(days[13][1].total)}</b></div><div><small>آخر ٧ أيام</small><b>${AR(tot(wk))}</b></div><div><small>الـ٧ اللي قبلها</small><b>${AR(tot(pw))}</b></div></div>
@@ -2825,11 +2825,11 @@ function ill2(a,b){return `<div class="ill2">${ill(a,'p')}${ill(b,'p')}</div>`}
 function tabOf(v){return v==='life'||v==='cal'?'life':['set','as','data','stats','old','why','me','jr'].includes(v)?'set':'day'}
 function head5(){const t=tabOf(view),b=(v,l,ic)=>`<button data-v="${v}" class="${t===v?'on':''}" aria-label="${l}">${ic}<span>${l}</span></button>`;return `<nav class="tabs nt3">${b('day','Task',ICT)}${b('life','Lifestyle',ICL)}${b('set','الإعدادات',GEARI)}</nav>`}
 function nudgeList(keys){const k=todayK(),M=tid2pk();return keys.map(key=>({key,art:key,ok:domDone(key,k,M),g:gapOf(key,M)})).filter(n=>n.g>=NUDGE_N).sort((a,b)=>b.g-a.g).slice(0,3)}
-function taskKeys(){return ['thesis','local','sa','sb'].filter(pk=>pk==='thesis'?axP('thesis').tasks.some(t=>t.st!=='done'):!isSent(pk)).concat('net')}
+function taskKeys(){return ['thesis','local','sa','sb'].filter(pk=>pk==='thesis'||!isSent(pk)).concat('net')}
 function nudgeHTML(N){return N.length?`<section class="nud">${N.map(n=>`<button class="nd" ${LIFEK.includes(n.key)?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b><small>${n.ok?'✓ رجعتيله اليوم':'خليته أولوية اليوم'}</small></span></button>`).join('')}</section>`:''}
 function rdTasks(){const k=todayK(),T0=TD(),L=[];
  taskKeys().forEach(pk=>{if(pk==='net')return;const P=axP(pk),op=P.tasks.filter(t=>t.st!=='done'),today=P.tasks.some(t=>t.st==='done'&&t.dd===k),act=op.filter(t=>t.st!=='wait'),nt=act.find(t=>t.st==='doing')||act[0];
-  L.push({key:pk,t:pk==='thesis'?'تصحيحات الرسالة':AXP[pk].n,art:pk,state:today?'done':op.length&&!act.length?'pass':'open',doing:act.some(t=>t.st==='doing'),sub:today?'خلّصتِ خطوة اليوم':nt?'التالية: '+nt.t:op.length?'بانتظار رد':'شنو سويتي عليه؟ أضيفي خطوة'})});
+  L.push({key:pk,t:pk==='thesis'?'الرسالة':AXP[pk].n,art:pk,state:today?'done':op.length&&!act.length?'pass':'open',doing:act.some(t=>t.st==='doing'),sub:today?'خلّصتِ خطوة اليوم':nt?'التالية: '+nt.t:op.length?'بانتظار رد':'شنو سويتي عليه؟ أضيفي خطوة'})});
  const T=dvToday(),ts=T&&dvS(T.sid),ntOpen=T0.nt.filter(x=>!x.done),dvd=!!(T&&T.done&&T.d===k),ntd=T0.nt.some(x=>x.dd===k);
  L.push({key:'net',t:'الشبكات',art:'net',state:dvd||ntd?'done':(ts||ntOpen.length)?'open':'pass',sub:dvd?'جلسة اليوم تمّت':ntd?'خلّصتِ خطوة اليوم':ts?'جلسة اليوم: '+ts.n:ntOpen.length?ntOpen[0].t:'أضيفي خطوة'});
  L.forEach(x=>{if(x.state==='done')T0.seen[x.key]=k;x.ret=(x.state!=='done'&&T0.seen[x.key]===k)||T0.ret[x.key]===k});
