@@ -220,6 +220,7 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .acb3{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:8px 0}.acb3 .acb2{min-height:42px;font-size:13px;padding:0 6px}
 .hlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:4px 0 12px}.hlinks button{background:none;border:0;color:var(--mute);font:600 13px Cairo;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .hrl li span{display:block}.hrl em{font-style:normal;font-weight:700;font-size:12px;color:var(--acc)}
+.gk span{display:flex;flex-direction:column;text-align:start}.gk small{font-size:12px;color:var(--mute);font-weight:400;line-height:1.4}
 .asm{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px;margin:6px 0;font-family:Cairo}.asm b{display:block;font-size:15px}.asm small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
 .asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
 .asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px;white-space:nowrap}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
@@ -1078,8 +1079,22 @@ function exNight(){const E=EX(),k=todayK(),R0=(E.rev||(E.rev={}))[k]||{},pl=exTo
  ${B==null?`<button class="axstart" data-exsleep>سأنام الآن</button>`:`<p class="note" style="text-align:start">سُجّل النوم الساعة ${fmn(B)}.</p>`}</div>`}
 const CHORES0=['ترتيب السرير','غسل الصحون','ترتيب المكتب','تشغيل الغسالة','ترتيب الغرفة 10 دقائق','تنظيف المغسلة','ترتيب الخزانة 10 دقائق'];
 function exChore(k){const c=EX().cfg.chores||CHORES0;const n=Math.floor(parse(k).getTime()/864e5);return c[n%c.length]}
+
+// ===== Goals (clean girl list) =====
+const GOALS0=[['g1','العناية بالأظافر','تنظيفها وتقليمها وترتيبها باستمرار','w'],['g2','إزالة الشعر الزائد','للوجه والجسم بشكل دوري','w'],['g3','تثبيت عطر الجسم','زيت جاف أو مرطب الجسم مع زيت عطري','d'],['g4','تعطير الشعر','قطرتان من الزيت العطري في سيروم الشعر','d'],['g5','ترتيب الحواجب','تمشيطها وتنسيق شكلها','d'],['g6','أساسيات الحقيبة','معطر الفم وفرشاة أسنان صغيرة','w'],['g7','كيّ الملابس والحجاب','قبل الخروج','d'],['g8','تعطير الملابس','رشة معطر أقمشة قبل الارتداء','d'],['g9','ترطيب الشفاه','مرطب الشفاه في الحقيبة واستخدامه باستمرار','d'],['g10','الهدوء والتمهل','كل حركة ومهمة بهدوء ودون استعجال','d']];
+const GF={d:'يومي',w:'أسبوعي'};
+function GL(){if(!S.goals)S.goals={items:GOALS0.map(([id,t,n,f])=>({id,t,n,f})),done:{}};return S.goals}
+function gOn(x,k){const G=GL(),L=G.done[x.id]||[];if(x.f==='d')return L.includes(k);const w=add(k,-6);return L.some(d=>d>=w&&d<=k)}
+function goalsCard(){const G=GL(),k=todayK(),daily=G.items.filter(x=>x.f==='d'),weekly=G.items.filter(x=>x.f!=='d');
+ const row=x=>`<button class="exck gk ${gOn(x,k)?'on':''}" data-goal="${x.id}"><i>${gOn(x,k)?'✓':''}</i><span><b>${esc(x.t)}</b>${x.n?`<small>${esc(x.n)}</small>`:''}</span></button>`;
+ const dn=daily.filter(x=>gOn(x,k)).length,wn=weekly.filter(x=>gOn(x,k)).length;
+ return `<div class="card"><h2>Goals ✨ <small>${dn}/${daily.length} اليوم</small></h2>
+ ${daily.map(row).join('')}
+ ${weekly.length?`<p class="note" style="text-align:start;margin:10px 0 4px">مرة في الأسبوع · ${wn}/${weekly.length} خلال آخر 7 أيام</p>${weekly.map(row).join('')}`:''}
+ <details class="exmini"><summary>تعديل القائمة</summary>${G.items.map(x=>`<div class="asdl"><span>${esc(x.t)} · ${GF[x.f]||''}</span><button class="x" data-goalf="${x.id}" aria-label="تغيير التكرار">⇄</button><button class="x" data-goaldel="${x.id}" aria-label="حذف">×</button></div>`).join('')}
+ <div class="acrow" style="margin-top:8px"><input id="goaln" maxlength="60" placeholder="هدف جديد"><button class="acb2" style="width:auto" data-goaladd>إضافة</button></div></details></div>`}
 function exPersonal(){const k=todayK(),d=D(k),ps=d.ps||{},E=EX(),low=exEnergy()==='low';const row=(id,l,on)=>`<button class="exck ${on?'on':''}" data-exps="${id}"><i>${on?'✓':''}</i>${l}</button>`;
- return `<div class="card"><h2>الصلاة</h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}</button>`).join('')}</div></div>
+ return goalsCard()+`<div class="card"><h2>الصلاة</h2><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}</button>`).join('')}</div></div>
  <div class="card"><h2>القرآن</h2>${row('q','قرأتُ اليوم',ps.q)}${ps.q?`<div class="qp">من صفحة <input inputmode="numeric" data-f="qf" value="${esc(d.qf)}"> إلى <input inputmode="numeric" data-f="qt" value="${esc(d.qt)}"></div>`:''}</div>
  <div class="card"><h2>العناية والطعام</h2>${row('care','الاستحمام',ps.care)}${row('mb','الفطور',ps.mb)}${row('ml','الغداء',ps.ml)}${row('md','العشاء',ps.md)}</div>
  <div class="card"><h2>البيت <small>مهمة منزلية صغيرة واحدة يومياً</small></h2>${low?'<p class="note" style="text-align:start">طاقتك منخفضة اليوم، فمهام البيت غير مطلوبة.</p>':row('chore',esc(exChore(k)),ps.chore)}</div>
@@ -1486,6 +1501,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
  else if(a.asskip){const[id,w]=a.asskip.split(':');asSet(k,id,{r:'skip'});asSet(k,'task2',{r:'auto'});axLog('avoid',{r:w,nid:id});asSkip=null;flash('سُجّل السبب')}
  else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asAll(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('أُعيدت جدولته')}
  else if(a.asperm!==undefined){e.stopPropagation();asConnect();return}
+ else if(a.goal){const G=GL(),x=G.items.find(y=>y.id===a.goal);if(!x)return;const L=G.done[x.id]||(G.done[x.id]=[]);if(x.f==='d'){const i=L.indexOf(k);i<0?L.push(k):L.splice(i,1)}else{const w=add(k,-6),j=L.findIndex(dd=>dd>=w&&dd<=k);j<0?L.push(k):L.splice(j,1)}G.done[x.id]=L.slice(-120)}
+ else if(a.goalf){const x=GL().items.find(y=>y.id===a.goalf);if(x)x.f=x.f==='d'?'w':'d'}
+ else if(a.goaldel){if(!confirm('حذف هذا الهدف؟'))return;const G=GL();G.items=G.items.filter(y=>y.id!==a.goaldel);delete G.done[a.goaldel]}
+ else if(a.goaladd!==undefined){const el=document.getElementById('goaln'),v=clip((el&&el.value||'').trim(),60);if(!v){flash('اكتبي الهدف');return}GL().items.push({id:'g'+uid(),t:v,n:'',f:'d'})}
  else if(a.asmenu!==undefined){asMenu=true}
  else if(a.asmclose!==undefined){if(e.target.closest('.sh>div')&&!e.target.closest('button'))return;asMenu=false}
  else if(a.asm){asMenu=false;const x=axNext();view='day';
