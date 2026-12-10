@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#e7e4df"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <title>الانضباط</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=Playfair+Display:ital,wght@1,700;1,800&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, personal, a paper planner that ticks itself
    IDEA: the printed discipline sheet, now in the hand
    PICTURE: today's card — prayers and habits as big tappable marks
    COLOUR/TYPE: stone ground, white sheets, black ink, one brick accent; Reem Kufi + Cairo
    LAYOUT: one column for the phone, sticky tabs, nothing beside it */
-:root{color-scheme:light dark;--bg:light-dark(#f5f4f0,#131917);--card:light-dark(#fffefb,#1c2420);--ink:light-dark(#22302a,#ebe8e0);--mute:light-dark(#7d7466,#a59d8e);--line:light-dark(#e3ddd1,#2e3a34);--acc:light-dark(#2c3d36,#4f7a66);--accs:light-dark(#e9ede9,#24332c);--gold:#d4b674;--golds:light-dark(#f6eedb,#3a3322);--sand:#b3a48c;--alert:light-dark(#b57268,#c98378);--alerts:light-dark(#f5e3df,#3a2623)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f2f4,#0b0d10);--card:light-dark(#ffffff,#13171c);--ink:light-dark(#0f1419,#e8eaed);--mute:light-dark(#5b6470,#8b949e);--line:light-dark(#d5d9de,#272d34);--acc:light-dark(#0f1419,#e8eaed);--accs:light-dark(#e7e9ec,#1c2128);--gold:#d4b674;--golds:light-dark(#f6eedb,#3a3322);--sand:#b3a48c;--alert:light-dark(#c62828,#e5484d);--alerts:light-dark(#fbe9e9,#2a1517)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -315,6 +315,27 @@ label.f{display:block;font-size:13px;color:var(--mute);margin-top:10px}
 .save.show{opacity:.9}
 button{cursor:pointer}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.save{transition:none}}
+
+/* ===== strict system ===== */
+body{font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font-family:"IBM Plex Sans Arabic",Cairo,system-ui,sans-serif!important}
+h1,h2,h3,.act,.hh b{font-family:"IBM Plex Sans Arabic",Cairo,sans-serif!important;letter-spacing:0}
+.card{border-radius:6px!important;box-shadow:none!important;border:1px solid var(--line)}
+.card.acm{border:2px solid var(--ink)!important}
+.acb,.acb2,.axstart,.axgo,.asm,.hasi,.asban,.pchip,.lvls button,.cfb button,.dvseg button,.tg,.exck,.seg button,input,select,textarea{border-radius:4px!important}
+.axstart{box-shadow:none!important;background:var(--ink)!important;color:var(--card)!important;font-weight:700!important;letter-spacing:0!important}
+.acb{background:var(--ink)!important;color:var(--card)!important}
+.sh>div{border-radius:8px 8px 0 0!important}
+.acl,.nowh small,.hct small{letter-spacing:.02em}
+.nowh h3{color:var(--ink)!important;font-weight:700}
+.meter{border-radius:0!important;height:4px!important}.meter i{border-radius:0!important;background:var(--ink)!important}
+nav.tabs button.on{color:var(--ink)!important;font-weight:700}
+.dvseg button.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--card)!important}
+.axfirst{border-radius:4px!important;background:var(--accs)!important}
+.cgrid i.ok{background:var(--ink)}.cgrid i.ms{background:var(--alert);opacity:1}
+.ctr{border:1px solid var(--ink);border-radius:4px;padding:12px 14px;margin:14px 0}.ctr .ctl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ctr b{font-size:14px}.ctr small{font-size:12px;color:var(--mute)}
+.ctr .due{color:var(--alert);font-weight:700;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wip{border-inline-start:3px solid var(--alert);padding:6px 10px;margin:8px 0;font-size:13px}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -1263,7 +1284,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('button,label.axchk')|
  else if(a.axtx){const[pk,id]=a.axtx.split('|');if(!confirm('حذف المهمة؟'))return;axP(pk).tasks=axP(pk).tasks.filter(t=>t.id!==id)}
  else if(a.axaa){const f=tk(a.axaa),v=clip(document.getElementById('axna-'+a.axaa).value,140);if(!v){flash('اكتبي الخطوة');return}(f.t.acts||(f.t.acts=[])).push({id:uid(),t:v,est:25})}
  else if(a.axax){const[tid,aid]=a.axax.split(':'),f=tk(tid);f.t.acts=f.t.acts.filter(y=>y.id!==aid)}
- else if(a.axadd){const pk=a.axadd,v=clip(document.getElementById('axn-'+pk+(a.axstage!==undefined?'-'+a.axstage:'')).value,200);if(!v){flash('اكتبي المهمة');return}const t={id:uid(),t:v,st:'todo',acts:[],stage:a.axstage!==undefined?+a.axstage:(pk==='local'?axP('local').stage:0),est:25};axP(pk).tasks.push(t);
+ else if(a.axadd){const pk=a.axadd,v=clip(document.getElementById('axn-'+pk+(a.axstage!==undefined?'-'+a.axstage:'')).value,200);if(!v){flash('اكتبي المهمة');return}
+ if(['local','sa','sb'].includes(pk)&&/تجرب|تشغيل|تدريب|اختبار|experiment|run|train|seed/i.test(v)&&axP(pk).tasks.some(x=>x.st!=='done'&&/كتاب|صياغ|اكتب|ورقة|مسودة|write|draft|section|discussion|مناقشة/i.test(x.t))&&!confirm('توجد مهمة كتابة مفتوحة في هذا البحث. هل ستغيّر هذه التجربة نتيجة مكتوبة في الورقة؟ إذا لم تكن كذلك، ارجعي إلى الكتابة.\n\nموافق = التجربة ضرورية وتغيّر نتيجة')){flash('لم تُضف. الأولوية للكتابة');return}
+ const t={id:uid(),t:v,st:'todo',acts:[],stage:a.axstage!==undefined?+a.axstage:(pk==='local'?axP('local').stage:0),est:25};axP(pk).tasks.push(t);
   if(isVague(v)){axOpen=t.id;axSheet={tid:t.id,m:'big'};flash('المهمة عامة، لنقسّمها')}else flash('أُضيفت')}
  else if(a.axls!==undefined){if(+a.axls>=4&&!ckState('local').full){flash('أكملي قائمة الجاهزية قبل الإرسال');return}axP('local').stage=+a.axls}
  else if(a.ck){const[pk,k]=a.ck.split(':'),P=axP(pk);(P.ck||(P.ck={}))[k]=P.ck[k]?0:1}
@@ -1443,6 +1466,30 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a.planopen!==undefined){planOpen=!planOpen;e.stopPropagation();render();return}
  if(a.asopen!==undefined){asOpen=true;asSheetOff=false;e.stopPropagation();render();return}
  if(axMoreT&&b.closest('.sh')){axMoreT=null;setTimeout(render,0)}},true);
+
+
+// ===== Strict mechanics: contract, WIP, postpone limit, experiment gate =====
+function CT(){if(!S.ct)S.ct={on:0,stake:'',since:null,paid:{}};return S.ct}
+function ctOwed(){const C=CT();if(!C.on||!C.since)return [];const out=[],k=todayK();for(let d=C.since;d<k;d=add(d,1)){if(AX().rest[d])continue;if(!cDay(d)&&!C.paid[d])out.push(d)}return out}
+function ctHTML(){const C=CT(),k=todayK();if(!C.on)return `<div class="ctr"><div class="ctl"><b>عقد الالتزام</b><small>غير مفعّل</small></div><p class="hcn" style="margin:6px 0">حدّدي ما تدفعينه إذا مرّ يوم دون خطوة حقيقية. الالتزام المكلف أثبت أثره في التجارب الميدانية أكثر من النية وحدها.</p><div class="acrow"><input id="ctstake" maxlength="80" placeholder="مثلاً: صدقة 5000 دينار"><button class="acb2" style="width:auto" data-ctset>توقيع</button></div></div>`;
+ const ow=ctOwed(),today=cDay(k);
+ return `<div class="ctr"><div class="ctl"><b>عقد الالتزام</b><small>منذ ${fd(C.since)}</small></div><p class="hcn" style="margin:6px 0">يوم دون خطوة حقيقية = ${esc(C.stake)}. اليوم: ${today?'نُفّذ الحد الأدنى':'لم يُنفَّذ بعد'}.</p>${ow.length?`<div class="due"><span>مستحق: ${ow.length} × ${esc(C.stake)} (${ow.slice(-3).map(fd).join('، ')})</span><button class="acb2" style="width:auto;min-height:36px" data-ctpay>سدّدت</button></div>`:''}</div>`}
+function wipOther(tid){let o=null;Object.keys(AX().p).forEach(pk=>AX().p[pk].tasks.forEach(t=>{if(t.st==='doing'&&t.id!==tid&&!o)o={pk,t}}));return o}
+let wipSheet=null;
+function wipHTML(){if(!wipSheet)return '';const o=axFind(wipSheet.other),n=axFind(wipSheet.tid);if(!o||!n)return '';
+ if(wipSheet.m==='snz')return `<div class="sh"><div><h3>لا تأجيل ثالث</h3><p class="note" style="text-align:start">«${esc(n.t.t)}» أُجّلت ${n.t.pc||0} مرات. التأجيل لم يعد خياراً. اختاري:</p><button class="asm" data-axbig="${n.t.id}"><b>تقسيمها إلى خطوات أصغر</b></button><button class="asm" data-axmini="${n.t.id}"><b>البدء الآن 10 دقائق</b></button><button class="asm" data-wipdrop="${n.t.id}"><b>إسقاطها بقرار</b><small>تُنقل إلى بانتظار مع السبب</small></button><div class="shf"><button data-wipclose>إغلاق</button></div></div></div>`;
+ return `<div class="sh"><div><h3>مهمة واحدة في كل مرة</h3><p class="note" style="text-align:start">«${esc(o.t.t)}» ما زالت مفتوحة. لا تبدئي مهمة جديدة قبل إنهائها أو ركنها بقرار.</p><button class="asm" data-axgo="${o.t.id}" data-wipgo><b>العودة إلى المفتوحة</b></button><button class="asm" data-wippark="${o.t.id}"><b>ركن المفتوحة والبدء بالجديدة</b><small>يُسجَّل الركن في السجل</small></button><div class="shf"><button data-wipclose>إغلاق</button></div></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app button');if(!b)return;const a=b.dataset;const A=AX();
+ if((a.axgo||a.axmini)&&a.wipgo===undefined&&!wipSheet){const tid=a.axgo||a.axmini,o=wipOther(tid);if(o){wipSheet={tid,other:o.t.id,mini:!!a.axmini};e.stopImmediatePropagation();render();return}}
+ if(a.axsnz){const f=axFind(a.axsnz);if(f&&(f.t.pc||0)>=2){wipSheet={m:'snz',tid:f.t.id,other:f.t.id};e.stopImmediatePropagation();render();return}}
+ if(a.wipclose!==undefined){wipSheet=null;e.stopImmediatePropagation();render();return}
+ if(a.wipgo!==undefined){wipSheet=null}
+ if(a.wippark){const f=axFind(a.wippark);if(f){f.t.st='todo';axLog('park',{tid:f.t.id})}const n=wipSheet;wipSheet=null;if(n){n.mini?axStart(n.tid,true):axStart(n.tid,false)}e.stopImmediatePropagation();save();render();return}
+ if(a.wipdrop){const f=axFind(a.wipdrop);if(f){f.t.st='wait';f.t.wf='أُسقطت بقرار بعد تأجيلات متكررة';axLog('drop',{tid:f.t.id})}wipSheet=null;e.stopImmediatePropagation();save();render();return}
+ if((a.axbig||a.axmini)&&wipSheet&&wipSheet.m==='snz'){wipSheet=null}
+ if(a.ctset!==undefined){const el=document.getElementById('ctstake'),v=clip((el&&el.value||'').trim(),80);if(!v){flash('اكتبي الثمن أولاً');e.stopImmediatePropagation();return}const C=CT();C.on=1;C.stake=v;C.since=todayK();C.paid={};e.stopImmediatePropagation();save();render();return}
+ if(a.ctpay!==undefined){if(!confirm('تأكيد أنك سدّدتِ المستحق كاملاً؟')){e.stopImmediatePropagation();return}const C=CT();ctOwed().forEach(d=>C.paid[d]=todayK());axLog('ctpay',{n:Object.keys(C.paid).length});e.stopImmediatePropagation();save();render();return}
+},true);
 
 // ===== Consistency (minimum day) =====
 function cDay(k){const A=AX().log.some(l=>l.d===k&&(['act','done','partial'].includes(l.type)||(l.type==='sess'&&+l.min>=10))),V=DV().log.some(l=>l.d===k&&(l.t==='done'||l.t==='part'));return A||V}
@@ -1780,7 +1827,7 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+nowWrap(exToday())+todayPlan()+homeProg()+consistHTML(),rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+nowWrap(exToday())+todayPlan()+homeProg()+consistHTML()+ctHTML(),rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
