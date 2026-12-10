@@ -226,6 +226,9 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .dvm{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;color:var(--ink)}.dvm span{background:var(--accs);border-radius:8px;padding:2px 8px}
 .dvs{border-bottom:1px dashed var(--line)}.dvsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;min-height:44px;background:none;border:0;color:var(--ink);font:600 14px Cairo;text-align:start;padding:6px 0}.dvsh small{color:var(--mute);font-weight:400;font-size:12px;white-space:nowrap}
 .dvsb{padding:0 0 12px}.lvls{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}.lvls button{min-height:34px;padding:0 10px;border-radius:17px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 12px Cairo}.lvls button.on{background:var(--accs);border-color:var(--acc);color:var(--acc)}
+.nowh{display:flex;align-items:baseline;gap:8px;margin:2px 2px 6px}.nowh h3{margin:0;font-size:15px;color:var(--acc)}.nowh small{font-size:12px;color:var(--mute)}
+.pln li.up{opacity:1}.pln li.ps{opacity:.55}.asl .fx{font-style:normal;font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-inline-start:4px}
+.rtn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}.rtn button{margin-inline-start:auto;background:none;border:0;color:var(--acc);font:700 13px Cairo;text-decoration:underline;min-height:34px}
 .asm{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px;margin:6px 0;font-family:Cairo}.asm b{display:block;font-size:15px}.asm small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
 .asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
 .asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px;white-space:nowrap}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
@@ -360,7 +363,7 @@ async function enablePush(){if(!('serviceWorker' in navigator)||!('PushManager' 
   const V=await vkeys();let sub=await reg.pushManager.getSubscription();if(sub&&localStorage.getItem('dsys_sub')===null){await sub.unsubscribe();sub=null}if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V.pub)});
   localStorage.setItem('dsys_sub',JSON.stringify(sub));flash('✓ انفعّلت الإشعارات');render()}catch(e){flash('ما انفعّلت: '+(e&&e.message||e))}}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-let greet=true,pfBusy=false,pfMsg='',hiddenAt=0,testK=null,pfNow=false;
+let greet=false,pfBusy=false,pfMsg='',hiddenAt=0,testK=null,pfNow=false;
 function fajrHM(k){try{const t=new adhan.PrayerTimes(new adhan.Coordinates(33.3152,44.3661),parse(k),adhan.CalculationMethod.MuslimWorldLeague());return String(t.fajr.getHours()).padStart(2,'0')+':'+String(t.fajr.getMinutes()).padStart(2,'0')}catch(e){return ''}}
 const pStart=p=>p.auto==='fajr'?(fajrHM(todayK())||p.tm):p.tm;
 const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
@@ -383,7 +386,7 @@ function playDua(){unlockDua();if(!DUA){DUA=new Audio('dua.m4a');DUA.setAttribut
 function duaCard(){if(cur!==todayK())return '';if(duaDue())return `<button class="duab" data-duaplay>▶ دعاء الصباح</button>`;
  if(S.duaDate===todayK())return `<button class="tg" data-duaplay style="margin:0 0 10px">🔁 إعادة تشغيل دعاء الصباح</button>`;
  return ''}
-function greetHTML(){if(!greet||view!=='day')return '';const d=D(todayK());const left=HB.filter(([k])=>!OK(d.h[k])&&!NO(d.h[k]));const pr=d.p.filter(v=>!OK(v)&&!NO(v)).length;
+function greetHTML(){return '';if(!greet||view!=='day')return '';const d=D(todayK());const left=HB.filter(([k])=>!OK(d.h[k])&&!NO(d.h[k]));const pr=d.p.filter(v=>!OK(v)&&!NO(v)).length;
  const pf=(S.cfg.proofs||[]).filter(p=>!pfState(p.k));
  return `<div class="sh gr"><div><h3>مهامج اليوم</h3>${d.vow?`<div class="tw"><b>عهد اليوم</b><span>${esc(d.vow.t)} ${esc(d.vow.tm||'')}</span></div>`:`<div class="tw"><b>عهد اليوم</b><span>ما حددتيه بعد، هو أول شي</span></div>`}
  
@@ -549,8 +552,8 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
  const doc='<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head>'+document.head.innerHTML+'</head><body>\n<div id="app"></div><div class="save" id="sv"></div>\n<script type="application/json" id="state">'+json+'<\/script>\n<script id="code">'+document.getElementById('code').textContent+'<\/script>\n</body></html>';
  try{await art.publish(doc)}catch(e){flash('محفوظ على هذا الجهاز فقط')}}
 
-const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
-function head(){return `<nav class="tabs"><b class="brand">الانضباط</b>${[['day','اليوم'],['pj','المشاريع'],['dv','تطويري'],['me','شخصي'],['rep','التقارير']].map(([v,l])=>`<button data-v="${v}" class="${view===v?'on':''}">${NAVI[v]}<span>${l}</span></button>`).join('')}<button data-v="set" class="gear ${view==='set'?'on':''}" aria-label="الإعدادات">${GEAR}<span>الإعدادات</span></button></nav>`}
+const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6\"/></svg>","rev":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
+function head(){return `<nav class="tabs"><b class="brand">الانضباط</b>${[['day','اليوم'],['pj','المشاريع'],['dv','التطوير'],['rev','المراجعة']].map(([v,l])=>`<button data-v="${v}" class="${view===v?'on':''}">${NAVI[v]}<span>${l}</span></button>`).join('')}<button data-v="set" class="gear ${view==='set'?'on':''}" aria-label="الإعدادات">${GEAR}<span>الإعدادات</span></button></nav>`}
 function heroBg(){return S.cfg.bg?`background-image:linear-gradient(180deg,rgba(30,18,8,.35),rgba(30,18,8,.55)),url(${S.cfg.bg})`:''}
 function msOf(k){return (S.ms||[]).find(m=>m.d===k)}
 function nextMs(k){return (S.ms||[]).filter(m=>m.d>k&&!m.done).sort((a,b)=>a.d<b.d?-1:1)[0]}
@@ -1060,12 +1063,12 @@ function exPrepCard(k){const E=EX(),st=exPrepState(k),wk=fmn(tmn(E.cfg.wake));co
 function exPrepSheet(){return ''}
 function exToday(){const E=EX(),k=todayK(),m=nowMin(),r=E.att[k]||{},dep=exDep(),bed=tmn(E.cfg.bed),tm=add(k,1);
  const prepNeeded=isWork(tm)&&exPrepState(k).done<exPrepState(k).n;
- if(isWork(k)&&!AX().rest[k]){if(r.arr==null&&m>=3*60&&m<dep+150)return exMorning()+exMini();if(r.arr!=null&&r.back==null&&m<17*60)return exAtWork()+exMini()}
- if(prepNeeded&&m>=bed-90)return exPrepCard(k);
- if(m>=bed-60||m<3*60)return exNight();
- if(((axGap()>=2&&E.rec!==k)||E.recOn===k)&&!AX().sess)return exRecovery();
- if(!exEnergy()&&!AX().rest[k]&&AX().p&&Object.values(AX().p).some(P=>P.tasks.length))return exEnergyCard();
- return axToday()+(prepNeeded&&m>=19*60?`<button class="exnext" data-exshowprep>${TX.prepT} · ${exPrepState(k).done}/${exPrepState(k).n}</button>`:'')}
+ if(isWork(k)&&!AX().rest[k]){if(r.arr==null&&m>=3*60&&m<dep+150){nowMode='morning';return exMorning()+exMini()}if(r.arr!=null&&r.back==null&&m<17*60){nowMode='work';return exAtWork()+exMini()}}
+ if(prepNeeded&&m>=bed-90){nowMode='prep';return exPrepCard(k)}
+ if(m>=bed-60||m<3*60){nowMode='night';return exNight()}
+ if(((axGap()>=2&&E.rec!==k)||E.recOn===k)&&!AX().sess){nowMode='rec';return exRecovery()}
+ if(!exEnergy()&&!AX().rest[k]&&AX().p&&Object.values(AX().p).some(P=>P.tasks.length)){nowMode='energy';return exEnergyCard()}
+ return nowPick()+(prepNeeded&&m>=19*60?`<button class="exnext" data-exshowprep>${TX.prepT} · ${exPrepState(k).done}/${exPrepState(k).n}</button>`:'')}
 function exMini(){return ''}
 const ENL=[['low','منخفضة','خطوة واحدة مهمة من 5 إلى 10 دقائق'],['mid','متوسطة','جلسة أو جلستا تركيز'],['high','مرتفعة','جلستا تركيز، ومهمة إضافية إن رغبتِ']];
 function exEnergy(){const E=EX();if(!E.en)E.en={};return E.en[todayK()]||null}
@@ -1315,7 +1318,7 @@ const DVSEED=[
   ['Switching',['VLANs','منافذ Access و Trunk','الاتصال بين الـ VLANs','أساسيات STP','Port Security']],
   ['Routing',['Static Routing','Default Routes','أساسيات التوجيه','NAT','تشخيص مشاكل التوجيه']],
   ['البنية العملية',['أساسيات MikroTik','أساسيات الجدار الناري','مقدمة FortiGate','المراقبة بـ Zabbix و PRTG','تحليل الحزم بـ Wireshark']]]},
- {key:'res',n:'مهارات البحث العلمي',out:'استقلالية أكبر في البحث والتحليل النقدي والكتابة العلمية ومنهجية البحث',dur:90,active:1,stages:[
+ {key:'res',n:'مهارات البحث العلمي',out:'استقلالية أكبر في البحث والتحليل النقدي والكتابة العلمية ومنهجية البحث',dur:90,active:0,linked:1,stages:[
   ['قراءة البحوث',['تحليل الأوراق العلمية','تحديد سؤال البحث','تحديد الفجوة البحثية','مقارنة المنهجيات','تحديد حدود الدراسة']],
   ['تحليل البحث',['مراجعة الأدبيات','مصفوفة الأدبيات','تقييم مجموعات البيانات','تصميم التجارب','مقاييس التقييم','تفسير النتائج إحصائياً']],
   ['الكتابة العلمية',['الكتابة الأكاديمية','تفسير النتائج','كتابة المناقشة','إدارة المراجع','الرد على المحكّمين']],
@@ -1324,8 +1327,11 @@ const DVSEED=[
  {key:'en',n:'التواصل بالإنجليزية',out:'تواصل تقني وأكاديمي أوضح بالإنجليزية',dur:90,active:0,stages:[
   ['التواصل',['المصطلحات التقنية','الفهم السمعي','قراءة الوثائق التقنية','شرح المفاهيم التقنية شفهياً','الكتابة الأكاديمية بالإنجليزية','التواصل في المقابلات']]]}];
 const DVEX={'Subnetting':['حلّي 5 تمارين Subnetting واشرحي الطريقة','5 تمارين محلولة مع شرح الطريقة'],'VLANs':['ابني طوبولوجيا فيها VLANين على Packet Tracer','ملف الطوبولوجيا + 3 أسطر شرح'],'تحليل الحزم بـ Wireshark':['افتحي ملف التقاط واحد وتتبعي جلسة DNS أو DHCP كاملة','وصف الحزم المهمة بالترتيب'],'مصفوفة الأدبيات':['أضيفي بحثاً واحداً إلى مصفوفة الأدبيات','مدخل كامل: الهدف، البيانات، المنهج، النتيجة، الحدود'],'تحليل الأوراق العلمية':['حلّلي بحثاً واحداً: السؤال، المنهج، النتائج، الحدود','صفحة تحليل واحدة'],'أوامر التشخيص الأساسية':['نفّذي ping و tracert و ipconfig و nslookup وفسّري المخرجات','جدول بالأوامر وما تعنيه مخرجاتها']};
-function DV(){if(!S.dv){const g=[],sk=[];DVSEED.forEach((G,gi)=>{const id='g'+(gi+1);g.push({id,key:G.key,n:G.n,out:G.out,dur:G.dur,active:G.active,start:G.active?todayK():null,pri:gi+1});G.stages.forEach((st,si)=>st[1].forEach(n=>sk.push({id:'s'+uid(),g:id,n,st:si,stn:st[0],lvl:0,tgt:3,imp:2,last:null,next:null,ev:[],asm:[],pp:0})))});S.dv={v:1,goals:g,skills:sk,log:[],today:null}}return S.dv}
+function DV(){if(S.dv&&(S.dv.v||1)<2){const r=S.dv.goals.find(g=>g.key==='res');if(r){r.linked=1;if(!S.dv.skills.some(x=>x.g===r.id&&x.ev.length))r.active=0}S.dv.v=2;if(S.dv.today&&dvS(S.dv.today.sid)&&(dvG(dvS(S.dv.today.sid).g)||{}).key==='res')S.dv.today=null;setTimeout(save,0)}
+ if(!S.dv){const g=[],sk=[];DVSEED.forEach((G,gi)=>{const id='g'+(gi+1);g.push({id,key:G.key,n:G.n,out:G.out,dur:G.dur,active:G.active,start:G.active?todayK():null,pri:gi+1});G.stages.forEach((st,si)=>st[1].forEach(n=>sk.push({id:'s'+uid(),g:id,n,st:si,stn:st[0],lvl:0,tgt:3,imp:2,last:null,next:null,ev:[],asm:[],pp:0})))});g.forEach(x=>{if(x.key==='res')x.linked=1});S.dv={v:2,goals:g,skills:sk,log:[],today:null}}return S.dv}
 const dvG=id=>DV().goals.find(g=>g.id===id);
+const RESMAP=[[/أدبيات|دراسات سابقة|literature/i,'مراجعة الأدبيات'],[/منهج|method/i,'مقارنة المنهجيات'],[/نتائج|results?/i,'تفسير النتائج'],[/مناقشة|discussion/i,'كتابة المناقشة'],[/مراجع|استشهاد|citation|reference/i,'إدارة المراجع'],[/محكّم|محكم|reviewer/i,'الرد على المحكّمين'],[/كتابة|صياغة|writing/i,'الكتابة الأكاديمية'],[/بيانات|dataset/i,'تقييم مجموعات البيانات']];
+function dvPjEv(s){const g=dvG(s.g);if(!g||g.key!=='res')return [];const out=[];AX().log.filter(x=>x.type==='done'||x.type==='act').forEach(x=>{const f=x.tid&&axFind(x.tid);if(!f)return;const hit=RESMAP.find(([rx])=>rx.test(f.t.t));if(hit&&hit[1]===s.n&&!out.some(o=>o.tid===x.tid))out.push({d:x.d,tid:x.tid,t:f.t.t})});return out}
 const dvS=id=>DV().skills.find(s=>s.id===id);
 function dvEnd(g){return g.start?add(g.start,g.dur):null}
 function dvStage(g){const S2=DV().skills.filter(s=>s.g===g.id);if(!S2.length)return null;const st=Math.min(...S2.filter(s=>s.lvl<3).map(s=>s.st).concat([99]));return st===99?'كل المراحل بمستوى كفء':(S2.find(s=>s.st===st)||{}).stn}
@@ -1350,18 +1356,19 @@ function dvSelf(){const E=EX(),A=AX(),c=E.cfg,wk=tmn(c.wake),dep=exDep(),ks=[];f
 let dvSeg='home',dvOpen=null,dvEv=null;
 function dvView(){const D0=DV(),seg=[['home','اللوحة'],['goals','الأهداف'],['skills','المهارات']];
  return `<div class="dvseg">${seg.map(([k,l])=>`<button data-dvseg="${k}" class="${dvSeg===k?'on':''}">${l}</button>`).join('')}</div>`+(dvSeg==='goals'?dvGoals():dvSeg==='skills'?dvSkills():dvHome())}
-function dvHome(){const D0=DV(),T=dvToday(),s=T&&dvS(T.sid),low=exEnergy()==='low',act=D0.goals.filter(g=>g.active),[s0,e0]=weekOf(todayK());
- const wev=D0.skills.reduce((a,x)=>a+x.ev.filter(e=>e.d>=s0&&e.d<=e0).length,0),wses=D0.log.filter(l=>l.d>=s0&&l.d<=e0&&l.t==='done').length;
- let main='';
- if(s){const a=dvAct(s,low),g=dvG(s.g),run=D0.run&&D0.run.sid===s.id;
-  main=T.done?`<div class="card acm"><small class="acl">نشاط اليوم</small><h2 class="act">أُنجز ✓</h2><p class="axwhy">${esc(s.n)} · ${esc(g.n)}</p></div>`:
+function dvMainCard(){const D0=DV(),T=dvToday(),s=T&&dvS(T.sid),low=exEnergy()==='low';
+ if(s){const a=dvAct(s,low||T.small),g=dvG(s.g),run=D0.run&&D0.run.sid===s.id;
+  return T.done?`<div class="card acm"><small class="acl">نشاط اليوم</small><h2 class="act">أُنجز ✓</h2><p class="axwhy">${esc(s.n)} · ${esc(g.n)}</p></div>`:
   `<div class="card acm"><small class="acl">نشاط اليوم · ${DVKN[a.k]} · ${a.min} دقيقة</small><h2 class="act">${esc(s.n)}</h2><p class="axwhy">${esc(g.n)} · ${esc(s.stn)} · المستوى: ${LVL[s.lvl]}</p>
   <div class="axres"><small>الخطوة الأولى</small><b>${esc(a.first)}</b></div><div class="axres"><small>الناتج المتوقع</small><b>${esc(a.out)}</b></div>
   ${run?`<p class="note" style="text-align:start">بدأتِ الساعة ${fmn(D0.run.tm)}</p>`:`<button class="axstart" data-dvstart="${s.id}">ابدئي</button>`}
   ${dvEv===s.id?`<label class="f">ما الناتج الفعلي؟ (هذا يُحفظ كدليل)</label><textarea id="dvevt" class="ei" rows="3" maxlength="400" style="width:100%" placeholder="${esc(a.out)}"></textarea>${a.k==='assess'?`<label class="f">الدرجة من 5</label><select id="dvsc" class="ei">${[1,2,3,4,5].map(v=>`<option>${v}</option>`).join('')}</select>`:''}<div class="acbtns"><button class="acb" data-dvdone="${s.id}:full">حفظ كإنجاز</button><button class="acb2" data-dvdone="${s.id}:part">حفظ كإنجاز جزئي</button></div>`:
-  `<div class="acb3"><button class="acb2" data-dvev="${s.id}">أنجزت</button><button class="acb2" data-dvev="${s.id}">إنجاز جزئي</button><button class="acb2" data-dvsnz="${s.id}">إعادة جدولة</button></div>`}
+  `<div class="acb3"><button class="acb2" data-dvev="${s.id}">أنجزت</button><button class="acb2" data-dvev="${s.id}">إنجاز جزئي</button><button class="acb2" data-dvsnz="${s.id}">إعادة جدولة</button></div>${T.small?'':`<button class="acgh" data-dvsmall>نسخة أصغر (15 دقيقة)</button>`}`}
   ${s.pp>=2?`<p class="note" style="text-align:start;color:var(--alert)">أُجّلت ${s.pp} مرات. قد تكون المدة طويلة أو المهمة غير واضحة: ابدئي بالنسخة القصيرة 15 دقيقة.</p>`:''}</div>`}
- else main=`<div class="card"><h2>نشاط اليوم</h2><p class="note">لا توجد مهارة مفتوحة في الأهداف النشطة.</p></div>`;
+ return `<div class="card"><h2>نشاط اليوم</h2><p class="note">لا توجد مهارة مفتوحة في الأهداف النشطة.</p></div>`
+}
+function dvHome(){const D0=DV(),act=D0.goals.filter(g=>g.active),[s0,e0]=weekOf(todayK());const main=dvMainCard();
+ const wev=D0.skills.reduce((a,x)=>a+x.ev.filter(e=>e.d>=s0&&e.d<=e0).length,0),wses=D0.log.filter(l=>l.d>=s0&&l.d<=e0&&l.t==='done').length;
  const att=D0.skills.filter(x=>act.some(g=>g.id===x.g)&&x.lvl<x.tgt&&x.next&&x.next<=todayK()).sort((a,b)=>a.next<b.next?-1:1)[0]||D0.skills.filter(x=>act.some(g=>g.id===x.g)&&x.lvl<x.tgt&&x.imp===3&&!x.last)[0];
  return main+`<div class="card hc"><div class="hct"><h3>الأهداف النشطة</h3><small>${act.length}/3</small></div>${act.slice(0,3).map(g=>dvGoalRow(g)).join('')}</div>
  ${att?`<div class="card hc"><div class="hct"><h3>مهارة تحتاج انتباهاً</h3></div><p style="margin:6px 0">${esc(att.n)} <small class="note">· ${att.next?'موعد مراجعتها '+fd(att.next):'مهمة ولم تبدأ بعد'}</small></p></div>`:''}
@@ -1371,8 +1378,8 @@ function dvGoalRow(g){if(g.key==='self'){const m=dvSelf();return `<div class="dv
  return `<div class="dvg"><b>${esc(g.n)}</b><small>${esc(g.out)}</small><div class="dvm"><span>المرحلة: ${esc(dvStage(g)||'—')}</span>${dvEnd(g)?`<span>ينتهي ${fd(dvEnd(g))}</span>`:''}<span>${p.comp}/${p.n} مهارات بمستوى كفء · ${p.ev} دليل</span>${nx?`<span>التالي: ${esc(nx)}</span>`:''}</div></div>`}
 function dvGoals(){const D0=DV();return D0.goals.map(g=>{const p=dvProg(g);return `<div class="card hc"><div class="hct"><h3>${esc(g.n)}</h3><small>${g.active?'نشط':'غير نشط'}</small></div><p class="hcn">${esc(g.out)}</p>
  <div class="dvm">${g.key==='self'?'<span>مستمر · مراجعة كل 30 يوماً</span>':`<span>المدة ${g.dur} يوماً</span>${g.start?`<span>بدأ ${fd(g.start)} · ينتهي ${fd(dvEnd(g))}</span>`:''}<span>${p.comp}/${p.n} مهارات بمستوى كفء</span>`}</div>
- ${g.key==='res'?`<p class="hcn">مرتبط بمشاريعك: ${['thesis','local','sa','sb'].map(k=>esc(AXP[k].n)).join('، ')}. مهامها تبقى في صفحة المشاريع.</p>`:''}
- <div class="acbtns"><button class="acgh" data-dvact="${g.id}">${g.active?'إيقاف مؤقت':'تفعيل'}</button>${g.key!=='self'?`<button class="acgh" data-dvsg="${g.id}">المهارات</button>`:''}</div></div>`}).join('')}
+ ${g.key==='res'?`<p class="hcn">لا جلسات منفصلة لهذا الهدف. المهارات تُطوَّر عبر مهام مشاريعك (${['thesis','local','sa','sb'].map(k=>esc(AXP[k].n)).join('، ')})، وكل مهمة منجزة ذات صلة تظهر دليلاً في المهارة المقابلة دون احتسابها مرتين.</p>`:''}
+ <div class="acbtns">${g.key==='res'?'':`<button class="acgh" data-dvact="${g.id}">${g.active?'إيقاف مؤقت':'تفعيل'}</button>`}${g.key!=='self'?`<button class="acgh" data-dvsg="${g.id}">المهارات</button>`:''}</div></div>`}).join('')}
 let dvSG=null;
 function dvSkills(){const D0=DV(),gs=D0.goals.filter(g=>g.key!=='self'),gid=dvSG||gs[0].id;
  const L=D0.skills.filter(s=>s.g===gid);let cur=-1,html='';
@@ -1385,6 +1392,7 @@ function dvSkills(){const D0=DV(),gs=D0.goals.filter(g=>g.key!=='self'),gid=dvSG
    <label class="slsel">الأهمية <select data-dvimp="${s.id}">${[[1,'عادية'],[2,'متوسطة'],[3,'عالية']].map(([v,l])=>`<option value="${v}" ${s.imp===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="f">المصادر</label><input class="ei" data-dvres="${s.id}" maxlength="200" value="${esc(s.res||'')}" placeholder="كتاب، دورة، رابط…">
    <p class="note" style="text-align:start;margin:6px 0">آخر ممارسة: ${s.last?fd(s.last):'—'}</p>
+   ${dvPjEv(s).length?`<p class="note" style="text-align:start;margin:4px 0">من مهام المشاريع:</p><ul class="asl">${dvPjEv(s).map(e=>`<li><b>${fd(e.d)}</b><span>${esc(e.t)}</span></li>`).join('')}</ul>`:''}
    ${s.ev.length?`<ul class="asl">${s.ev.slice().reverse().map(e=>`<li><b>${fd(e.d)}</b><span>${DVKN[e.k]||''}${e.p?' (جزئي)':''}${e.sc?' · '+e.sc+'/5':''} · ${esc(e.t)}</span></li>`).join('')}</ul>`:'<p class="note" style="text-align:start">لا أدلة بعد. المستوى لا يرتفع بمشاهدة الفيديو وحدها.</p>'}
    <button class="acb2" data-dvpick="${s.id}" style="margin-top:8px">اجعليها نشاط اليوم</button></div>`:''}</div>`});
  return `<div class="dvseg">${gs.map(g=>`<button data-dvsg="${g.id}" class="${gid===g.id?'on':''}">${esc(g.n.split(' ').slice(0,2).join(' '))}</button>`).join('')}</div><div class="card">${html||'<p class="note">لا مهارات.</p>'}</div>`}
@@ -1407,6 +1415,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   DV().log.push({d:k,tm:nowMin(),t:m==='part'?'part':'done',sid,min});if(m!=='part')DV().today={d:k,sid,done:1};DV().run=null;dvEv=null;flash(m==='part'?'حُفظ كإنجاز جزئي':'حُفظ الدليل')}
  else if(a.dvsnz){const s=dvS(a.dvsnz);if(!s)return;s.pp=(s.pp||0)+1;s.snz=add(k,1);DV().log.push({d:k,tm:nowMin(),t:'snz',sid:s.id});DV().today=null;dvEv=null;flash(s.pp>=2?'أُجّلت مرة أخرى. سنقترح نسخة أقصر':'أُعيدت جدولتها إلى الغد')}
  else if(a.dvlvl){const[sid,v]=a.dvlvl.split(':'),s=dvS(sid);if(!s)return;s.lvl=+v;DV().log.push({d:k,tm:nowMin(),t:'lvl',sid,v:+v})}
+ else if(a.dvsmall!==undefined){const T=dvToday();if(T)T.small=1}
  else if(a.dvpick){DV().today={d:k,sid:a.dvpick};dvSeg='home';window.scrollTo(0,0)}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
@@ -1414,6 +1423,47 @@ app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};let h=true;
  if(ds.dvtgt){const s=dvS(ds.dvtgt);if(s)s.tgt=+t.value}
  else if(ds.dvimp){const s=dvS(ds.dvimp);if(s)s.imp=+t.value}
  else if(ds.dvres){const s=dvS(ds.dvres);if(s)s.res=clip(t.value.trim(),200)}
+ else h=false;
+ if(h){e.stopPropagation();save();render()}},true);
+
+
+// ===== Discipline OS 2.0: NOW, unified plan, review, Quran =====
+let nowMode='task';
+function QR(){if(!S.qr)S.qr={on:1,at:'20:10',min:15,part:{},hist:[]};return S.qr}
+function qrDone(k){const d=D(k);return d.ps&&d.ps.q?'full':(QR().part||{})[k]?'part':null}
+function qrSet(v){const k=todayK(),d=D(k),Q=QR();if(v==='full'){(d.ps||(d.ps={})).q=1;d.h.quran=1}else{(Q.part||(Q.part={}))[k]=1}axLog('qr',{v})}
+function qrCard(){const Q=QR(),st=qrDone(todayK());nowMode='quran';return `<div class="card acm"><small class="acl">${Q.min} ${TX.min}</small><h2 class="act">${TX.qrT}</h2><p class="axwhy">${TX.qrWhy}</p>${st==='part'?`<p class="note" style="text-align:start">${TX.qrPartDone}</p>`:''}<div class="acbtns"><button class="acb" data-qr="full">${TX.qrFull}</button><button class="acb2" data-qr="part">${TX.qrPart}</button></div></div>`}
+function dvNetDue(){const D0=DV(),g=D0.goals.find(x=>x.key==='net'&&x.active);if(!g)return false;const k=todayK(),[s0,e0]=weekOf(k),T=dvToday();if(!T||(T.done&&T.d===k))return false;
+ if(D0.log.some(l=>l.d>=s0&&l.d<=e0&&(l.t==='done'||l.t==='part')&&(dvS(l.sid)||{}).g===g.id))return false;
+ const L=AX().log.filter(x=>x.d===k),acad=L.some(x=>x.type==='done'||x.type==='sess');return !isWork(k)||!axNext()||acad||parse(k).getDay()===4}
+function nowPick(){const k=todayK(),m=nowMin(),Q=QR(),st=tmn(Q.at);
+ if(Q.on&&!qrDone(k)&&m>=st&&m<st+Q.min+30)return qrCard();
+ if(dvNetDue()){nowMode='dev';return dvMainCard()}
+ nowMode='task';return axToday()}
+function nowWrap(h){const E=EX(),c=E.cfg,ctx={morning:'صباح يوم عمل · الخروج '+fmn(exDep()),work:'في العمل',prep:'قبل النوم · الاستعداد للغد',night:'نهاية اليوم',rec:'وضع الاستعادة',energy:'قبل اختيار العمل',quran:'ورد القرآن',dev:'التطوير المهني · جلسة هذا الأسبوع',task:'العمل الأكاديمي'}[nowMode]||'';
+ return `<div class="nowh"><h3>${TX.now}</h3><small>${ctx}</small></div>`+h}
+function todayPlan(){const k=todayK(),m=nowMin(),E=EX(),c=E.cfg,A=AS(),work=isWork(k)&&!AX().rest[k],P=asPlan(k).filter(x=>!x.fu),Q=QR(),rows=[];
+ const pid=id=>P.find(x=>x.id===id);
+ const add1=(at,end,t,fixed,id,doneF)=>rows.push({at,end,t,fixed,id:id&&pid(id)?id:null,doneF});
+ const r=E.att[k]||{},wk=tmn(c.wake),bed=tmn(c.bed),st=tmn((A.study[0]||[])[0]),se=tmn((A.study[0]||[])[1]),rs=tmn(A.rest[0]),re=tmn(A.rest[1]);
+ add1(wk,null,'الاستيقاظ',1,'wake',()=>r.wake!=null);
+ if(work){add1(exDep()-35,null,'التجهيز',0,'prep',()=>r.left!=null);add1(exDep(),null,'الخروج'+(c.useBus?' (خط النقل)':''),1,'depart',()=>r.left!=null);add1(tmn(c.start),rs||17*60,'الدوام',1,null,()=>r.arr!=null?true:null);if(rs!=null)add1(rs,re,'راحة',1,null,()=>null)}
+ if(st!=null){const x=axNext(),dv=dvNetDue()?dvS(dvToday().sid):null;add1(st,se,'الدراسة: '+(dv?dv.n:x?(AS().hideTitles?AXP[x.pk].n:x.t.t):'لا مهمة محددة'),0,null,()=>{const L=AX().log.filter(l=>l.d===k&&['start','act','done','sess','partial'].includes(l.type)).length+DV().log.filter(l=>l.d===k&&(l.t==='done'||l.t==='part')).length;return L?true:m>=se?false:null})}
+ if(Q.on)add1(tmn(Q.at),tmn(Q.at)+Q.min,'ورد القرآن',0,'quran',()=>!!qrDone(k));
+ if(isWork(add(k,1)))add1(bed-90,null,'الاستعداد للغد',0,'eprep',()=>exPrepState(k).done>=exPrepState(k).n);
+ add1(bed,null,'النوم',1,'bed',()=>(E.bed||{})[k]!=null);
+ rows.sort((a,b)=>a.at-b.at);
+ const row=x=>{const z=x.id?asStatus(k,x.id):{},f=x.doneF?x.doneF():null,done=f===true||(z.r&&z.r!=='no'&&z.r!=='skip'),past=(x.end||x.at+15)<=m,cur=x.at<=m&&!past;
+  let st,cls;if(done){st=TX.sDone;cls='dn'}else if(z.r==='no'||z.r==='skip'){st=TX.sNo;cls='ms'}else if(f===false&&!x.id){st=TX.noProg;cls='ms'}else if(cur){st=TX.sNow;cls='now'}else if(past&&x.id){st='';cls='un'}else if(past){st='';cls='ps'}else{st='';cls='up'}
+  return `<li class="${cls}"><b>${fmn(x.at)}${x.end?'–'+fmn(x.end):''}</b><span>${esc(x.t)}${x.fixed?' <i class="fx">ثابت</i>':''}</span>${cls==='un'?`<span class="cfb"><button data-ascf="${x.id}:ok">${TX.didIt}</button><button data-ascf="${x.id}:no">${TX.didnt}</button></span>`:`<small>${st}</small>`}</li>`};
+ return `<div class="card hc"><div class="hct"><h3>${TX.plan}</h3><small>${work?TX.workDay:TX.offDay}</small></div><ul class="asl pln">${rows.map(row).join('')}</ul></div>`}
+let rvSeg='week';
+function rvView(){const segs=[['week','الأسبوع'],['att','الدوام'],['hr','المتابعة'],['data','السجلات'],['arch','الأرشيف']];
+ const body=rvSeg==='att'?exCal()+exAttEdit():rvSeg==='hr'?hrView():rvSeg==='data'?asData():rvSeg==='arch'?`<div class="card"><h2>الأرشيف</h2><p class="note" style="text-align:start">صفحات الإصدارات السابقة. بياناتها محفوظة كما هي.</p><div class="acbtns"><button class="acb2" data-v="jr">خواطري</button><button class="acb2" data-v="stats">الإحصائيات القديمة</button><button class="acb2" data-v="old">أيامي القديمة</button></div></div>`:exReports();
+ return `<div class="dvseg">${segs.map(([k,l])=>`<button data-rvseg="${k}" class="${rvSeg===k?'on':''}">${l}</button>`).join('')}</div>`+body}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;let h=true;
+ if(a.qr){qrSet(a.qr);flash(a.qr==='full'?TX.qrFullF:TX.qrPartF)}
+ else if(a.rvseg){rvSeg=a.rvseg}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 
@@ -1434,12 +1484,13 @@ const TX={
  amIntro:'يعتمد المساعد على مهامك وجدولك المسجلين في التطبيق.',amNow:'ماذا أفعل الآن؟',amNoTask:'لا توجد مهمة متاحة الآن',amNowF:'المهمة التالية في أعلى الصفحة',
  amStart:'ساعديني أبدأ',amStartD:'جلسة قصيرة من 10 دقائق على المهمة التالية',amTired:'أنا متعبة',amTiredD:'يتحول اليوم إلى خطوة واحدة من 5 إلى 10 دقائق',amTiredF:'تم تخفيف خطة اليوم',
  amPri:'راجعي أولوياتي',amPriD:'ترتيب المهام وسبب كل ترتيب',amRec:'الخطة غير واقعية اليوم',amRecD:'وضع الاستعادة: تحديث المواعيد وخطوة واحدة وإيقاف التذكيرات غير الضرورية',amRecF:'وضع الاستعادة مفعّل لليوم',
+ now:'الآن',plan:'خطة اليوم',noProg:'دون تقدم مسجّل',prayers:'الصلوات',partial:'جزئي',routines:'روتيني',qrT:'ورد القرآن',qrWhy:'10 دقائق قراءة، و5 دقائق تأمل أو مراجعة إن رغبتِ.',qrFull:'قرأت',qrPart:'قرأت جزءاً',qrPartDone:'سُجّلت قراءة جزئية.',qrFullF:'سُجّلت القراءة',qrPartF:'سُجّلت قراءة جزئية',
  amSet:'إعدادات الإشعارات',amSetD:'الجدول، ساعات الهدوء، أنواع الإشعارات',close:'إغلاق'
 };
 
 // ===== Hourly accountability manager =====
 function HRC(){const A=AS();if(!A.hr)A.hr={on:1,from:'06:00',to:'22:00',every:60,work:0};return A.hr}
-const ACTT=['start','act','done','sess','partial','nresp','avoid','snz','rev'];
+const ACTT=['qr','start','act','done','sess','partial','nresp','avoid','snz','rev'];
 function hrActs(k){const L=AX().log.filter(x=>x.d===k&&ACTT.includes(x.type)).map(x=>x.tm);const r=EX().att[k]||{};['wake','left','arr','back'].forEach(f=>{if(r[f]!=null)L.push(r[f])});return L.sort((a,b)=>a-b)}
 function hrProg(k){return AX().log.filter(x=>x.d===k&&['start','act','done','sess','partial'].includes(x.type))}
 function hrTimes(k){const H=HRC(),A=AS(),E=EX(),c=E.cfg;if(!H.on)return [];const P=asPlan(k).filter(x=>!x.fu),out=[],work=isWork(k)&&!AX().rest[k],bed=tmn(c.bed);
@@ -1490,7 +1541,7 @@ function hrReport(k){const A=AX(),L=A.log.filter(x=>x.d===k),pl=exTodayPlanned()
  <p class="note" style="text-align:start;margin:8px 0 2px">أسباب التأخير كما سجّلتِها:</p><p style="margin:0 0 6px">${Object.entries(rs).map(([r,n])=>esc(RL[r]||r)+' ('+n+')').join('، ')||'لا أسباب مسجلة.'}</p>
  ${row('أولوية الغد',tm?esc(tm):'غير محددة')}</div>`}
 // ===== Adaptive Assistant (phase A: in-app) =====
-const ASCAT=[['wake','الاستيقاظ'],['prep','التجهيز الصباحي'],['depart','الخروج إلى العمل'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','الاستعداد للغد'],['bed','وقت النوم']];
+const ASCAT=[['quran','ورد القرآن'],['wake','الاستيقاظ'],['prep','التجهيز الصباحي'],['depart','الخروج إلى العمل'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','الاستعداد للغد'],['bed','وقت النوم']];
 const ASCRIT=['wake','depart'];
 function AS(){if(!S.as)S.as={on:{wake:1,prep:1,depart:1,energy:1,task:1,eprep:1,bed:1},study:[['18:00','20:00']],meals:{b:'06:30',l:'17:15',d:'20:30'},rest:['17:00','18:00'],quiet:['23:00','05:30'],critQuiet:1,follow:1,snzMin:10,hideTitles:1,learn:1,st:{},snz:{},seen:{},sugg:{}};return S.as}
 const inRange=(m,a,b)=>{a=tmn(a);b=tmn(b);if(a==null||b==null)return false;return a<=b?m>=a&&m<b:m>=a||m<b};
@@ -1503,6 +1554,7 @@ function asPlan(k){const A=AS(),E=EX(),c=E.cfg,out=[],work=isWork(k)&&!AX().rest
  if(stM!=null&&!AX().rest[k]){if(!en&&!recOn)add2('energy','energy',stM,'كيف مستوى طاقتك الآن؟','يتحدد حجم عمل الليلة حسب إجابتك.');
   if(en!=='low'||true){const x=axNext();if(x&&!AX().log.some(l=>l.d===k&&l.type==='start')){const nm=A.hideTitles?'مهمة '+AXP[x.pk].n:x.t.t;add2('task','task',stM+10,en==='low'?'خطوة من 10 دقائق':'وقت العمل الأكاديمي',nm,{tid:x.t.id});if(A.follow>0&&!recOn)add2('task2','task',stM+30,'لم تبدئي بعد','اجعليها 10 دقائق فقط، أو اختاري سبباً.',{tid:x.t.id,fu:1})}}}
  if(isWork(add(k,1))&&exPrepState(k).done<exPrepState(k).n)add2('eprep','eprep',bed-90,'استعدّي للغد','الملابس، الحقيبة، الطعام، المفاتيح، المنبّه.');
+ {const Q=QR();if(A.on.quran==null)A.on.quran=1;if(Q.on&&!qrDone(k))add2('quran','quran',tmn(Q.at),TX.qrT,Q.min+' دقيقة: '+Math.max(5,Q.min-5)+' للقراءة والباقي للتأمل.')}
  add2('bed','bed',bed-30,'موعد النوم بعد نصف ساعة','ضعي الهاتف للشحن بعيداً عن السرير.');
  return out.sort((a,b)=>a.at-b.at)}
 function asStatus(k,id){return ((AS().st[k]||{})[id])||{}}
@@ -1518,6 +1570,7 @@ function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff)return '';const k=tod
  else if(d.cat==='task')btns=b('start','ابدئي','acb')+b('done','أنجزتها')+b('small','مهمة أصغر: 10 دقائق')+b('tired','أشعر بالتعب')+b('snz','تأجيل '+AS().snzMin+' دقائق')+b('resch','تغيير الموعد')+b('skip','تخطٍّ مع ذكر السبب');
  else if(d.cat==='hr')btns=(d.ref?b('cf-ok','تم','acb')+b('cf-no','لم يتم'):'')+(d.tid?b('done','أنجزت خطوة','acb')+b('start','بدأت')+b('part','أنجزت جزءاً')+b('skip','لم أبدأ (السبب)')+b('small','مهمة أصغر'):'')+b('resch','تغيير الموعد');
  else if(d.cat==='eprep')btns=b('open','فتح قائمة الاستعداد','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
+ else if(d.cat==='quran')btns=b('qr-full',TX.qrFull,'acb')+b('qr-part',TX.qrPart)+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='bed')btns=b('open','روتين النوم','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
  return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
 let asSkip=null,asRes=null,asSheetOff=false;
@@ -1540,8 +1593,9 @@ function homeProg(){const A=AX(),k=todayK(),L=A.log.filter(x=>x.d===k),pl=exToda
  const done=new Set(L.filter(x=>x.type==='done').map(x=>x.tid)).size,acts=L.filter(x=>x.type==='act').length,part=L.filter(x=>x.type==='partial').length;
  const started=new Set(L.filter(x=>x.type==='start').map(x=>x.tid)),ns=pl.filter(f=>f.t.st!=='done'&&!started.has(f.t.id)).length;
  const wait=Object.values(A.p).reduce((a,P)=>a+P.tasks.filter(t=>t.st==='wait').length,0),min=L.filter(x=>x.type==='sess').reduce((a,x)=>a+(+x.min||0),0);
- if(!pl.length&&!done&&!acts&&!min)return '';
- return `<div class="card hc"><div class="hct"><h3>${TX.prog}</h3>${min?`<small>${min} ${TX.focusMin}</small>`:''}</div><div class="hpg">${[[done,TX.pDone],[acts,TX.pActs],[part,TX.pPart],[ns,TX.pNot],[wait,TX.pWait]].map(([n,l])=>`<div class="${n?'':'z'}"><b>${n}</b><small>${l}</small></div>`).join('')}</div><p class="hcn">${TX.progNote}</p></div>`}
+ 
+ const dd=D(k),prn=(dd.p||[]).filter(v=>OK(v)).length,gd=GL().items.filter(x=>x.f==='d'),gn=gd.filter(x=>gOn(x,k)).length,qs=qrDone(k);
+ return `<div class="card hc"><div class="hct"><h3>${TX.prog}</h3>${min?`<small>${min} ${TX.focusMin}</small>`:''}</div><div class="hpg">${[[done,TX.pDone],[acts,TX.pActs],[part,TX.pPart],[ns,TX.pNot],[wait,TX.pWait]].map(([n,l])=>`<div class="${n?'':'z'}"><b>${n}</b><small>${l}</small></div>`).join('')}</div><div class="rtn"><span>${TX.prayers} ${prn}/5</span><span>${TX.qrT}: ${qs==='full'?'✓':qs==='part'?TX.partial:'—'}</span><span>Goals ✨ ${gn}/${gd.length}</span><button data-v="me">${TX.routines}</button></div><p class="hcn">${TX.progNote}</p></div>`}
 let asMenu=false;
 function asMenuHTML(){if(!asMenu)return '';const x=axNext(),en=exEnergy(),k=todayK();
  const it=(a,l,d)=>`<button class="asm" ${a}><b>${l}</b><small>${d}</small></button>`;
@@ -1579,6 +1633,7 @@ function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?No
  <label class="slsel">الدراسة المسائية من ${tm('study.0.0',(A.study[0]||[])[0]||'')} إلى ${tm('study.0.1',(A.study[0]||[])[1]||'')}</label>
  <label class="slsel">الراحة بعد الدوام من ${tm('rest.0',A.rest[0])} إلى ${tm('rest.1',A.rest[1])}</label>
  <label class="slsel">الفطور ${tm('meals.b',A.meals.b)}</label><label class="slsel">الغداء ${tm('meals.l',A.meals.l)}</label><label class="slsel">العشاء ${tm('meals.d',A.meals.d)}</label></div>
+ <div class="card"><h2>ورد القرآن</h2><label class="slsel"><input type="checkbox" data-asqr="on" ${QR().on?'checked':''}> تذكير يومي واحد</label><label class="slsel">الموعد ${tm('qr.at',QR().at)}</label><label class="slsel">المدة <select data-asqrn="min">${[10,15,20,30].map(v=>`<option value="${v}" ${QR().min===v?'selected':''}>${v} دقيقة</option>`).join('')}</select></label><p class="note" style="text-align:start;margin:4px 0 0">الموعد المقترح بعد الدراسة وقبل التحضير للنوم. يمكنك اختيار الفجر إن لم يؤثر على النوم أو الخروج.</p></div>
  <div class="card"><h2>المتابعة كل ساعة</h2>
  <label class="slsel"><input type="checkbox" data-ashr="on" ${HRC().on?'checked':''}> تفعيل المراجعة الدورية</label>
  <label class="slsel">من ${tm('hr.from',HRC().from)} إلى ${tm('hr.to',HRC().to)}</label>
@@ -1614,7 +1669,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
   else if(r==='cf-ok'||r==='cf-no'){const v=r==='cf-ok'?'late':'no';if(d.ref){asSet(k,d.ref,{r:v});asSet(k,d.ref+'2',{r:'auto'})}done()}
   else if(r==='resch'){asRes=id;return void(render())}
   else if(r==='skip'){asSkip=id;return void(render())}
-  else if(r==='open'){done();view='day'}}
+  else if(r==='open'){done();view='day'}
+  else if(r==='qr-full'||r==='qr-part'){qrSet(r==='qr-full'?'full':'part');done()}}
  else if(a.asskip){const[id,w]=a.asskip.split(':');asSet(k,id,{r:'skip'});asSet(k,'task2',{r:'auto'});axLog('avoid',{r:w,nid:id});asSkip=null;flash('سُجّل السبب')}
  else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asAll(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('أُعيدت جدولته')}
  else if(a.asperm!==undefined){e.stopPropagation();asConnect();return}
@@ -1646,9 +1702,11 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AS();let h=true;
- if(ds.ast){const v=t.value;if(v&&tmn(v)==null)return;const p=ds.ast.split('.');if(p[0]==='hr'){if(!v)return;HRC()[p[1]]=v}else if(p[0]==='cfg'){if(!v)return;EX().cfg[p[1]]=v}else if(p[0]==='study'){A.study[0]=A.study[0]||['',''];A.study[0][+p[2]]=v}else if(p[0]==='meals'){A.meals[p[1]]=v}else{A[p[0]][+p[1]]=v}}
+ if(ds.ast){const v=t.value;if(v&&tmn(v)==null)return;const p=ds.ast.split('.');if(p[0]==='hr'){if(!v)return;HRC()[p[1]]=v}else if(p[0]==='qr'){if(!v)return;const o=QR().at;QR().at=v;(QR().hist||(QR().hist=[])).push({d:todayK(),from:o,to:v})}else if(p[0]==='cfg'){if(!v)return;EX().cfg[p[1]]=v}else if(p[0]==='study'){A.study[0]=A.study[0]||['',''];A.study[0][+p[2]]=v}else if(p[0]==='meals'){A.meals[p[1]]=v}else{A[p[0]][+p[1]]=v}}
  else if(ds.ason){A.on[ds.ason]=t.checked?1:0}
  else if(ds.ashr){HRC()[ds.ashr]=t.checked?1:0}
+ else if(ds.asqr){QR()[ds.asqr]=t.checked?1:0}
+ else if(ds.asqrn){QR()[ds.asqrn]=+t.value}
  else if(ds.ashrn){HRC()[ds.ashrn]=+t.value}
  else if(ds.asb){A[ds.asb]=t.checked?1:0}
  else if(ds.asn){A[ds.asn]=+t.value}
@@ -1697,7 +1755,7 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+exToday()+asCommit()+homeProg(),pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev'].includes(view))view='day';app.innerHTML=head()+({dv:dvView,hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+nowWrap(exToday())+todayPlan()+homeProg(),rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);
@@ -1854,7 +1912,7 @@ let lastT=todayK(),lastH=new Date().getHours();
 function tick(){if(overdue()&&!document.querySelector('.pfo')&&!greet)render();const t=todayK(),h=new Date().getHours();const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
  if(t!==lastT){if(cur===lastT)cur=t;lastT=t;sheet=null;if(document.activeElement)document.activeElement.blur();render();flash('بدأ يوم جديد')}
  else if(view==='day'&&h>=23&&!busy&&!sheet)render();lastH=h}
-setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>5*60000){greet=true;view='day';cur=todayK();render()}tick()}});
+setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>5*60000){view='day';cur=todayK();render()}tick()}});
 document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('pointerdown',unlockDua,{once:true});
 render();
 }</script>
