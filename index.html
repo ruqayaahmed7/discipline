@@ -1464,12 +1464,17 @@ async function asApi(path,body){const p=PS();if(!p.url)throw new Error('لا ي�
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error({key:'الرمز غير صحيح',nodev:'الجهاز غير مسجل',full:'بلغ عدد الأجهزة الحد الأقصى',nosub:'انتهى الاشتراك، فعّلي من جديد'}[j.error]||j.error||('HTTP '+r.status));return j}
 async function asJwk(){const V=await vkeys(),raw=b64u(V.pub);return JSON.stringify({x:b64e(raw.slice(1,33)),y:b64e(raw.slice(33,65)),d:V.priv})}
 async function asCheck(){try{const j=await asApi('',null);if(!j.ready){asChk='half'}else{await asApi('/ping',{});asChk='ok'}}catch(e){asChk='bad:'+e.message}render()}
-async function asConnect(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){flash('افتحي التطبيق من أيقونة الشاشة الرئيسية أولاً');return}
- try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const pm=await Notification.requestPermission();if(pm!=='granted'){flash('لم يُسمح');render();return}
-  const V=await vkeys();let sub=await reg.pushManager.getSubscription();
-  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&b64e(k)!==V.pub){await sub.unsubscribe();sub=null}}
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V.pub)});
-  await asApi('/sub',{sub:sub.toJSON()});PSset({ok:1});asChk=null;localStorage.removeItem('dpush_last');await asSync();flash('تم الربط. جرّبي الإشعار الآن');render()}catch(e){asChk='bad:'+(e&&e.message||e);render()}}
+async function asConnect(){const step=t=>{asChk='step:'+t;render()};
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){asChk='bad:افتحي التطبيق من أيقونة الشاشة الرئيسية أولاً';render();return}
+ const to=(p,ms,w)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('توقف عند: '+w)),ms))]);
+ try{step('١/٥ تجهيز التطبيق');const reg=await to((async()=>{await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready})(),15000,'تجهيز التطبيق');
+  step('٢/٥ إذن الإشعارات');const pm=await Notification.requestPermission();if(pm!=='granted'){asChk='bad:الإذن غير مسموح ('+pm+')';render();return}
+  step('٣/٥ إنشاء الاشتراك');const V=await vkeys();let sub=await to(reg.pushManager.getSubscription(),15000,'قراءة الاشتراك');
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(!k||b64e(k)!==V.pub){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await to(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V.pub)}),20000,'إنشاء الاشتراك');
+  step('٤/٥ تسجيل الجهاز');await to(asApi('/sub',{sub:sub.toJSON()}),20000,'تسجيل الجهاز');PSset({ok:1});
+  step('٥/٥ إرسال جدول اليوم');localStorage.removeItem('dpush_last');await to(asSync(),20000,'إرسال الجدول');asChk=null;flash('تم الربط. جرّبي الإشعار الآن');render()}
+ catch(e){asChk='bad:'+(e&&e.message||e);render()}}
 function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asPlan(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
 async function asSync(){if(!asPushOk())return;const it=asItems(),sig=JSON.stringify(it);if(localStorage.getItem('dpush_last')===sig)return;try{await asApi('/plan',{items:it});localStorage.setItem('dpush_last',sig);PSset({at:Date.now()})}catch(e){}}
 function asSyncSoon(){clearTimeout(asSyncSoon.t);asSyncSoon.t=setTimeout(asSync,3000)}
@@ -1480,8 +1485,8 @@ function asLinkCard(perm,sa){const p=PS();if(p.ok)return `<button class="acgh" d
  <p class="note" style="text-align:start;margin:10px 0 6px">٢. رابط الـ Worker والرمز المحفوظ في APP_KEY:</p>
  <input id="aslu" class="ei" dir="ltr" placeholder="https://....workers.dev" value="${esc(p.url||'')}" style="width:100%;margin-bottom:6px"><input id="aslk" class="ei" dir="ltr" type="password" placeholder="APP_KEY" value="${esc(p.key||'')}" style="width:100%;margin-bottom:6px">
  <button class="acb2" data-aslinksave>حفظ وتحقق</button>
- ${asChk?`<p class="note" style="text-align:start">${asChk==='ok'?'الـ Worker جاهز.':asChk==='half'?'الـ Worker يستجيب، لكن ينقصه KV أو Secret.':'لا يستجيب: '+esc(asChk.slice(4))}</p>`:''}
- ${p.url&&asChk==='ok'?(sa?`<p class="note" style="text-align:start;margin:10px 0 6px">٣. تذكّرك الإشعارات بالاستيقاظ والخروج والمهمة في وقتها، حتى والتطبيق مغلق. يمكنك إيقاف أي نوع من الأسفل.</p><button class="acb" data-asperm>تفعيل الإشعارات</button>`:'<p class="note" style="text-align:start">٣. افتحي التطبيق من أيقونة الشاشة الرئيسية لتتمكني من التفعيل.</p>'):''}</div>`}
+ ${asChk?`<p class="note" style="text-align:start;${asChk.startsWith('bad')?'color:var(--alert);font-weight:700':''}">${asChk==='ok'?'الـ Worker جاهز.':asChk==='half'?'الـ Worker يستجيب، لكن ينقصه KV أو Secret.':asChk.startsWith('step:')?'جارٍ الربط: '+esc(asChk.slice(5)):'تعذّر: '+esc(asChk.slice(4))}</p>`:''}
+ ${p.url&&(asChk==='ok'||(asChk||'').startsWith('bad:')||(asChk||'').startsWith('step:'))?(sa?`<p class="note" style="text-align:start;margin:10px 0 6px">٣. تذكّرك الإشعارات بالاستيقاظ والخروج والمهمة في وقتها، حتى والتطبيق مغلق. يمكنك إيقاف أي نوع من الأسفل.</p><button class="acb" data-asperm>تفعيل الإشعارات</button>`:'<p class="note" style="text-align:start">٣. افتحي التطبيق من أيقونة الشاشة الرئيسية لتتمكني من التفعيل.</p>'):''}</div>`}
 try{const q=new URLSearchParams(location.search).get('r');if(q){history.replaceState(null,'',location.pathname);asSheetOff=false}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{asSyncSoon()}catch(e){}}});
 setTimeout(()=>{try{asSync()}catch(e){}},2000);
