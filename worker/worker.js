@@ -85,6 +85,7 @@ export default {
     }
     if (req.method !== 'POST') return J(req, { error: 'method' }, 405);
     if (!same(req.headers.get('X-Key'), env.APP_KEY)) return J(req, { error: 'key' }, 401);
+    if (u.pathname === '/ping') return J(req, { ok: true });
     let b; try { b = await req.json() } catch (e) { return J(req, { error: 'json' }, 400) }
     const id = String(b.id || ''); if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) return J(req, { error: 'id' }, 400);
     if (u.pathname === '/sub') {
