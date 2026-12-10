@@ -219,6 +219,7 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .axres{margin:8px 0}.axres small{display:block;font-size:12px;color:var(--mute)}.axres b{font-size:14px}.axmeta .due{color:var(--alert);font-weight:700}
 .acb3{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:8px 0}.acb3 .acb2{min-height:42px;font-size:13px;padding:0 6px}
 .hlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:4px 0 12px}.hlinks button{background:none;border:0;color:var(--mute);font:600 13px Cairo;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.hrl li span{display:block}.hrl em{font-style:normal;font-weight:700;font-size:12px;color:var(--acc)}
 .asm{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px;margin:6px 0;font-family:Cairo}.asm b{display:block;font-size:15px}.asm small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
 .asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
 .asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px;white-space:nowrap}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
@@ -1072,7 +1073,7 @@ function exNight(){const E=EX(),k=todayK(),R0=(E.rev||(E.rev={}))[k]||{},pl=exTo
  if(open.length){const f=open[0];return `<div class="card acm"><small class="acl">مراجعة اليوم · ${done.length} أُنجزت من ${pl.length}</small><h2 class="act">${esc(f.t.t)}</h2><p class="axwhy">كانت مخططة اليوم ولم تُنجز. ما الذي حدث؟</p>
   <div class="chips">${[['late','لم يكفِ الوقت'],['big','كبيرة جداً'],['tired','كنت متعبة'],['wait','أنتظر شيئاً'],['nostart','لم تبدأ']].map(([r,l])=>`<button data-exrev="${f.t.id}:${r}">${l}</button>`).join('')}</div></div>`}
  const B=(E.bed||(E.bed={}))[k];const it=[['ph','الهاتف يُشحن بعيداً عن السرير'],['wd','الوضوء والأذكار'],['wash','الاستحمام']];const D0=D(k).bt||{};
- return `<div class="card acm"><small class="acl">قبل النوم · الموعد المحدد ${fmn(tmn(E.cfg.bed))}</small><h2 class="act">${B!=null?'تصبحين على خير':'روتين النوم'}</h2>${pl.length?`<p class="axwhy">أنجزتِ اليوم ${done.length} من ${pl.length} مهام مخططة.</p>`:''}
+ return hrReport(k)+`<div class="card acm"><small class="acl">قبل النوم · الموعد المحدد ${fmn(tmn(E.cfg.bed))}</small><h2 class="act">${B!=null?'تصبحين على خير':'روتين النوم'}</h2>${pl.length?`<p class="axwhy">أنجزتِ اليوم ${done.length} من ${pl.length} مهام مخططة.</p>`:''}
  ${it.map(([i,l])=>`<button class="exck ${D0[i]?'on':''}" data-exbt="${i}"><i>${D0[i]?'✓':''}</i>${l}</button>`).join('')}
  ${B==null?`<button class="axstart" data-exsleep>سأنام الآن</button>`:`<p class="note" style="text-align:start">سُجّل النوم الساعة ${fmn(B)}.</p>`}</div>`}
 const CHORES0=['ترتيب السرير','غسل الصحون','ترتيب المكتب','تشغيل الغسالة','ترتيب الغرفة 10 دقائق','تنظيف المغسلة','ترتيب الخزانة 10 دقائق'];
@@ -1303,6 +1304,59 @@ const TX={
  amPri:'راجعي أولوياتي',amPriD:'ترتيب المهام وسبب كل ترتيب',amRec:'الخطة غير واقعية اليوم',amRecD:'وضع الاستعادة: تحديث المواعيد وخطوة واحدة وإيقاف التذكيرات غير الضرورية',amRecF:'وضع الاستعادة مفعّل لليوم',
  amSet:'إعدادات الإشعارات',amSetD:'الجدول، ساعات الهدوء، أنواع الإشعارات',close:'إغلاق'
 };
+
+// ===== Hourly accountability manager =====
+function HRC(){const A=AS();if(!A.hr)A.hr={on:1,from:'06:00',to:'22:00',every:60,work:0};return A.hr}
+const ACTT=['start','act','done','sess','partial','nresp','avoid','snz','rev'];
+function hrActs(k){const L=AX().log.filter(x=>x.d===k&&ACTT.includes(x.type)).map(x=>x.tm);const r=EX().att[k]||{};['wake','left','arr','back'].forEach(f=>{if(r[f]!=null)L.push(r[f])});return L.sort((a,b)=>a-b)}
+function hrProg(k){return AX().log.filter(x=>x.d===k&&['start','act','done','sess','partial'].includes(x.type))}
+function hrTimes(k){const H=HRC(),A=AS(),E=EX(),c=E.cfg;if(!H.on)return [];const P=asPlan(k).filter(x=>!x.fu),out=[],work=isWork(k)&&!AX().rest[k],bed=tmn(c.bed);
+ const ws=exDep(),we=tmn(A.rest[0])||17*60,rs=tmn(A.rest[0]),re=tmn(A.rest[1]);
+ for(let t=tmn(H.from);t<=tmn(H.to);t+=Math.max(30,+H.every||60)){
+  if(asQuiet(t)||t>bed-20)continue;
+  if(work&&!H.work&&t>ws&&t<we)continue;
+  if(rs!=null&&re!=null&&t>=rs&&t<re)continue;
+  if(P.some(x=>Math.abs(x.at-t)<=20))continue;
+  out.push(t)}
+ return out}
+function hrMissed(k,t){const acts=hrActs(k),last=acts.filter(a=>a<=t).slice(-1)[0];return hrTimes(k).filter(c=>c<=t&&(last==null||c>last)).length}
+function hrStep(x){if(!x)return '';const a=axAct(x.t),A=AS();return A.hideTitles?'خطوة في '+AXP[x.pk].n:(a?a.t:x.t.t)}
+function asHourly(k){const H=HRC();if(!H.on)return [];const A=AS(),E=EX(),x=axNext(),en=(E.en||{})[k],P=asPlan(k).filter(x=>!x.fu),ev=+H.every||60,ts=hrTimes(k),done=new Set(hrProg(k).filter(l=>l.type==='done').map(l=>l.tid)).size;
+ const work=isWork(k)&&!AX().rest[k],r=E.att[k]||{};
+ return ts.map(t0=>{const id='hr'+t0,t=A.snz[k+'|'+id]!=null?A.snz[k+'|'+id]:t0,hh=fmn(t0),miss=hrMissed(k,t),prog=hrProg(k).some(l=>l.tm>t-ev&&l.tm<=t);
+  const over=P.filter(p=>p.at<t&&!asStatus(k,p.id).r).sort((a,b)=>(b.crit-a.crit)||(b.at-a.at))[0],nxt=P.find(p=>p.at>t),step=hrStep(x);
+  let title='مراجعة الساعة '+hh,body,sc;
+  if(work&&r.arr==null&&r.left!=null&&t>tmn(E.cfg.start)&&t<tmn(E.cfg.start)+120){sc='W';body='لم يُسجَّل الوصول إلى العمل. هل وصلتِ؟ حدّثي الحالة.'}
+  else if(prog||miss===0){sc='A';body=(done?'أُنجز اليوم '+done+(done>2?' مهام':' مهمة')+'. ':'تم تسجيل تقدم. ')+'استمري حسب الخطة.'+(nxt?' الالتزام التالي '+fmn(nxt.at)+'.':step?' التالي: '+step+'.':'')}
+  else if(en==='low'){sc='E';body='طاقتك منخفضة اليوم. يبقى الالتزام الأساسي'+(step?': '+step+' لمدة 10 دقائق.':'.')}
+  else if(over){sc='C';body='"'+over.title+'" المحدد للساعة '+fmn(over.at)+' لم يُؤكَّد بعد. هل تم؟ حدّثي حالته.'}
+  else if(!x)return null;
+  else if(miss===1){sc='B';body='لم يُسجَّل أي تقدم منذ المراجعة السابقة. حددي ما ستبدئين به الآن: '+step+'.'}
+  else if(miss===2){sc='D';title='متابعة ثانية · '+hh;body='مراجعتان دون تقدم مسجّل. ما الذي يمنعك من التنفيذ؟ إن لم يوجد مانع فابدئي الآن: '+step+' لمدة 10 دقائق.'}
+  else if(miss===3){sc='R';title='إعادة تقييم الخطة · '+hh;body='مرّت 3 مراجعات دون تقدم. الخطة بشكلها الحالي غير قابلة للتنفيذ: ستُؤجَّل المهام الثانوية ويبقى الالتزام الأساسي. افتحي التطبيق واختاري خطوة واحدة.'}
+  else{sc='R';const last=hrActs(k).filter(a=>a<=t).slice(-1)[0],left=Math.max(0,Math.round((tmn(E.cfg.bed)-t)/60));title='مراجعة الساعة '+hh;body=(last!=null?'لا تقدم مسجّل منذ '+fmn(last)+'. ':'لا تقدم مسجّل اليوم. ')+'تبقّى من اليوم '+(left<=1?'ساعة واحدة':left===2?'ساعتان':left<=10?left+' ساعات':left+' ساعة')+'. المطلوب خطوة واحدة فقط: '+step+' لمدة 10 دقائق.'}
+  return {id,cat:'hr',at:t,title,body,sc,tid:x&&x.t.id,ref:sc==='C'&&over?over.id:null,crit:false}}).filter(Boolean)}
+function asAll(k){return asPlan(k).concat(asHourly(k)).sort((a,b)=>a.at-b.at)}
+const HRSN={A:'حسب الخطة',B:'دون تقدم',C:'التزام متأخر',D:'متابعة ثانية',E:'طاقة منخفضة',R:'إعادة تقييم',W:'الدوام'};
+const RESN={ok:'تم',late:'تم (تأكيد لاحق)',no:'لم يتم',start:'بدأت',done:'أنجزت',part:'إنجاز جزئي',small:'مهمة أصغر',tired:'متعبة',skip:'لم أبدأ',snz:'تأجيل',tmr:'غداً',auto:'—',open:'فُتح'};
+function hrView(){const k=todayK(),m=nowMin(),A=AX(),ev=+HRC().every||60,items=asHourly(k);
+ const past=items.filter(x=>x.at<=m),L=A.log.filter(x=>x.d===k);
+ const row=x=>{const st=asStatus(k,x.id),pr=L.filter(l=>l.tm>x.at-ev&&l.tm<=x.at&&['start','act','done','sess','partial'].includes(l.type)),why=L.find(l=>l.type==='avoid'&&l.nid===x.id),f=x.tid&&axFind(x.tid);
+  return `<li><b>${fmn(x.at)}</b><span><em>${HRSN[x.sc]||''}</em>${f?' · '+esc(f.t.t):''}<br><small>${pr.length?pr.length+' تسجيل تقدم':'لا تقدم مسجّل'} · الرد: ${st.r?(RESN[st.r]||st.r):'لا رد'}${why?' · السبب: '+esc((AXWHY.find(w=>w[0]===why.r)||['',why.r])[1]):''}</small></span></li>`};
+ return `<div class="card"><h2>سجل المتابعة اليوم</h2><p class="note" style="text-align:start;margin:0 0 6px">كل مراجعة تقارن الخطة بما سُجّل فعلاً. ما لم يُسجَّل لا يُحسب.</p>
+ ${past.length?`<ul class="asl hrl">${past.map(row).join('')}</ul>`:'<p class="note">لم تحن أي مراجعة بعد.</p>'}
+ ${items.filter(x=>x.at>m).length?`<details class="exmini"><summary>المراجعات القادمة (${items.filter(x=>x.at>m).length})</summary><ul class="asl">${items.filter(x=>x.at>m).map(x=>`<li><b>${fmn(x.at)}</b><span>${esc(x.body)}</span></li>`).join('')}</ul></details>`:''}</div>
+ ${hrReport(k)}<button class="acgh" data-v="day">رجوع</button>`}
+function hrReport(k){const A=AX(),L=A.log.filter(x=>x.d===k),pl=exTodayPlanned(),P=asPlan(k).filter(x=>!x.fu),m=k===todayK()?nowMin():24*60;
+ const done=pl.filter(f=>f.t.st==='done'||L.some(l=>l.type==='done'&&l.tid===f.t.id)).length,part=new Set(L.filter(l=>l.type==='partial'||l.type==='act').map(l=>l.tid)).size,unf=pl.length-done;
+ const missed=P.filter(p=>p.at<m&&(asStatus(k,p.id).r==='no'||!asStatus(k,p.id).r)).length,S=L.filter(l=>l.type==='sess'),full=S.filter(l=>+l.min>=25).length,mins=S.reduce((a,l)=>a+(+l.min||0),0);
+ const rs={};L.filter(l=>l.type==='avoid'&&l.r).forEach(l=>rs[l.r]=(rs[l.r]=0)+1);Object.values((EX().rev||{})[k]||{}).forEach(r=>rs[r]=(rs[r]||0)+1);
+ const RL=Object.fromEntries(AXWHY.concat([['late','لم يكفِ الوقت'],['big','كبيرة جداً'],['wait','أنتظر شيئاً'],['nostart','لم تبدأ']]));
+ const tm=(exPrepState(k).first)||(axNext()?axNext().t.t:'');
+ const row=(l,v)=>`<div class="acst"><span>${l}</span><b>${v}</b></div>`;
+ return `<div class="card"><h2>تقرير اليوم</h2>${row('مهام مخططة',pl.length)}${row('أُنجزت',done)}${row('إنجاز جزئي',part)}${row('لم تُنجز',unf)}${row('التزامات فاتت أو لم تُؤكَّد',missed)}${row('جلسات فعلية (25 دقيقة أو أكثر)',full+(mins?' · '+mins+' دقيقة':''))}
+ <p class="note" style="text-align:start;margin:8px 0 2px">أسباب التأخير كما سجّلتِها:</p><p style="margin:0 0 6px">${Object.entries(rs).map(([r,n])=>esc(RL[r]||r)+' ('+n+')').join('، ')||'لا أسباب مسجلة.'}</p>
+ ${row('أولوية الغد',tm?esc(tm):'غير محددة')}</div>`}
 // ===== Adaptive Assistant (phase A: in-app) =====
 const ASCAT=[['wake','الاستيقاظ'],['prep','التجهيز الصباحي'],['depart','الخروج إلى العمل'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','الاستعداد للغد'],['bed','وقت النوم']];
 const ASCRIT=['wake','depart'];
@@ -1321,8 +1375,8 @@ function asPlan(k){const A=AS(),E=EX(),c=E.cfg,out=[],work=isWork(k)&&!AX().rest
  return out.sort((a,b)=>a.at-b.at)}
 function asStatus(k,id){return ((AS().st[k]||{})[id])||{}}
 function asSet(k,id,o){const A=AS();(A.st[k]||(A.st[k]={}))[id]=Object.assign(asStatus(k,id),o)}
-function asDue(){const k=todayK(),m=nowMin();return asPlan(k).filter(x=>x.at<=m&&m-x.at<=90&&!asStatus(k,x.id).r&&!asStatus(k,x.id).dis)}
-function asNextRem(){const k=todayK(),m=nowMin();return asPlan(k).find(x=>x.at>m&&!asStatus(k,x.id).r)||null}
+function asDue(){const k=todayK(),m=nowMin(),all=asAll(k),lastHr=all.filter(x=>x.cat==='hr'&&x.at<=m).slice(-1)[0];return all.filter(x=>x.at<=m&&m-x.at<=90&&!asStatus(k,x.id).r&&!asStatus(k,x.id).dis&&(x.cat!=='hr'||x===lastHr)).sort((a,b)=>(a.cat==='hr')-(b.cat==='hr')||a.at-b.at)}
+function asNextRem(){const k=todayK(),m=nowMin();return asAll(k).find(x=>x.at>m&&!asStatus(k,x.id).r)||null}
 function asUnconfirmed(){const k=todayK(),m=nowMin();let ch=0;asPlan(k).forEach(x=>{const s=asStatus(k,x.id);if(!s.r&&m-x.at>90&&!s.u&&!x.fu){asSet(k,x.id,{u:1});axLog('nomiss',{nid:x.id,cat:x.cat,tid:x.tid});ch=1}});if(ch)save()}
 function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff)return '';const k=todayK(),s=asStatus(k,d.id),f=d.tid&&axFind(d.tid);const b=(r,l,c)=>`<button class="${c||'acb2'}" data-asr="${d.id}:${r}">${l}</button>`;
  let btns='';if(d.cat==='wake')btns=b('ok','استيقظت','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
@@ -1330,6 +1384,7 @@ function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff)return '';const k=tod
  else if(d.cat==='depart')btns=b('ok','خرجت','acb')+b('miss','فاتني خط النقل');
  else if(d.cat==='energy')btns=ENL.map(([e,l])=>b('en-'+e,l,e==='mid'?'acb':'acb2')).join('');
  else if(d.cat==='task')btns=b('start','ابدئي','acb')+b('done','أنجزتها')+b('small','مهمة أصغر: 10 دقائق')+b('tired','أشعر بالتعب')+b('snz','تأجيل '+AS().snzMin+' دقائق')+b('resch','تغيير الموعد')+b('skip','تخطٍّ مع ذكر السبب');
+ else if(d.cat==='hr')btns=(d.ref?b('cf-ok','تم','acb')+b('cf-no','لم يتم'):'')+(d.tid?b('done','أنجزت خطوة','acb')+b('start','بدأت')+b('part','أنجزت جزءاً')+b('skip','لم أبدأ (السبب)')+b('small','مهمة أصغر'):'')+b('resch','تغيير الموعد');
  else if(d.cat==='eprep')btns=b('open','فتح قائمة الاستعداد','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='bed')btns=b('open','روتين النوم','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
  return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
@@ -1364,6 +1419,7 @@ function asMenuHTML(){if(!asMenu)return '';const x=axNext(),en=exEnergy(),k=toda
  ${en!=='low'?it('data-asm="tired"',TX.amTired,TX.amTiredD):''}
  ${it('data-asm="pri"',TX.amPri,TX.amPriD)}
  ${it('data-asm="rec"',TX.amRec,TX.amRecD)}
+ ${it('data-asm="hr"','سجل المتابعة وتقرير اليوم','مراجعات كل ساعة، ما سُجّل فعلاً، والأسباب')}
  ${it('data-asm="set"',TX.amSet,TX.amSetD)}
  <div class="shf"><button data-asmclose>${TX.close}</button></div></div></div>`}
 function asLearn(){const A=AX(),E=EX(),out=[];
@@ -1391,6 +1447,12 @@ function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?No
  <label class="slsel">الدراسة المسائية من ${tm('study.0.0',(A.study[0]||[])[0]||'')} إلى ${tm('study.0.1',(A.study[0]||[])[1]||'')}</label>
  <label class="slsel">الراحة بعد الدوام من ${tm('rest.0',A.rest[0])} إلى ${tm('rest.1',A.rest[1])}</label>
  <label class="slsel">الفطور ${tm('meals.b',A.meals.b)}</label><label class="slsel">الغداء ${tm('meals.l',A.meals.l)}</label><label class="slsel">العشاء ${tm('meals.d',A.meals.d)}</label></div>
+ <div class="card"><h2>المتابعة كل ساعة</h2>
+ <label class="slsel"><input type="checkbox" data-ashr="on" ${HRC().on?'checked':''}> تفعيل المراجعة الدورية</label>
+ <label class="slsel">من ${tm('hr.from',HRC().from)} إلى ${tm('hr.to',HRC().to)}</label>
+ <label class="slsel">كل <select data-ashrn="every">${[60,90,120].map(v=>`<option value="${v}" ${(+HRC().every||60)===v?'selected':''}>${v===60?'ساعة':v===90?'ساعة ونصف':'ساعتين'}</option>`).join('')}</select></label>
+ <label class="slsel"><input type="checkbox" data-ashr="work" ${HRC().work?'checked':''}> المراجعة أثناء ساعات الدوام</label>
+ <p class="note" style="text-align:start;margin:4px 0 0">تُتخطى المراجعة إذا كان هناك تذكير آخر خلال 20 دقيقة، وفي ساعات الهدوء ووقت الراحة. عدد المراجعات لا يزيد عند التأخير.</p></div>
  <div class="card"><h2>ساعات الهدوء</h2><label class="slsel">من ${tm('quiet.0',A.quiet[0])} إلى ${tm('quiet.1',A.quiet[1])}</label>
  <label class="slsel"><input type="checkbox" data-asb="critQuiet" ${A.critQuiet?'checked':''}> إشعارات الاستيقاظ والخروج تصل حتى في ساعات الهدوء</label></div>
  <div class="card"><h2>أنواع الإشعارات</h2>${ASCAT.map(([k,l])=>`<label class="slsel"><input type="checkbox" data-ason="${k}" ${A.on[k]?'checked':''}> ${l}${ASCRIT.includes(k)?' <small>(أولوية عالية)</small>':''}</label>`).join('')}</div>
@@ -1408,7 +1470,7 @@ function asData(){const A=AX(),E=EX(),L=A.log.slice(-120).reverse(),ks=Object.ke
  <button class="acgh" data-v="as">رجوع للمساعد</button>`}
 app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.dataset&&e.target.dataset.asclose!==undefined?e.target:null);if(!b)return;const a=b.dataset;let h=true;const A=AS(),k=todayK();
  if(a.asclose!==undefined){const d=asDue()[0];if(d)asSet(k,d.id,{later:1});asSheetOff=true;setTimeout(()=>{asSheetOff=false},15*60000);asSkip=asRes=null}
- else if(a.asr){const[id,r]=a.asr.split(':'),d=asPlan(k).find(x=>x.id===id);if(!d)return;axLog('nresp',{nid:id,r});const base=id.replace(/2$/,''),done=()=>{asSet(k,base,{r});asSet(k,base+'2',{r:'auto'})};
+ else if(a.asr){const[id,r]=a.asr.split(':'),d=asAll(k).find(x=>x.id===id);if(!d)return;axLog('nresp',{nid:id,r});const base=id.replace(/2$/,''),done=()=>{asSet(k,base,{r});asSet(k,base+'2',{r:'auto'})};
   if(r==='snz'){if(asSnooze(id))flash('أُجّل '+A.snzMin+' دقائق')}
   else if(r==='ok'){if(d.cat==='wake'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.wake==null)R.wake=nowMin();asSet(k,'wake2',{r:'auto'})}if(d.cat==='depart'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.left==null)R.left=nowMin()}done()}
   else if(r==='miss'){const E=EX(),R=E.att[k]||(E.att[k]={});R.missed=1;done()}
@@ -1416,11 +1478,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
   else if(r==='start'){axStart(d.tid,exEnergy()==='low');done();asSet(k,'task2',{r:'auto'});view='day'}
   else if(r==='done'){const f=axFind(d.tid);if(f){const x=axAct(f.t);if(x){x.done=1;axLog('act',{tid:d.tid})}else{f.t.st='done';axLog('done',{tid:d.tid,pk:f.pk})}}done();asSet(k,'task2',{r:'auto'})}
   else if(r==='small'||r==='tired'){if(r==='tired'){const E=EX();(E.en||(E.en={}))[k]='low'}axStart(d.tid,true);done();asSet(k,'task2',{r:'auto'});flash('10 دقائق فقط. المهمة الأصلية وموعدها كما هما')}
+  else if(r==='part'){if(d.tid)axLog('partial',{tid:d.tid,nid:id});done();flash('سُجّل إنجاز جزئي')}
+  else if(r==='cf-ok'||r==='cf-no'){const v=r==='cf-ok'?'late':'no';if(d.ref){asSet(k,d.ref,{r:v});asSet(k,d.ref+'2',{r:'auto'})}done()}
   else if(r==='resch'){asRes=id;return void(render())}
   else if(r==='skip'){asSkip=id;return void(render())}
   else if(r==='open'){done();view='day'}}
  else if(a.asskip){const[id,w]=a.asskip.split(':');asSet(k,id,{r:'skip'});asSet(k,'task2',{r:'auto'});axLog('avoid',{r:w,nid:id});asSkip=null;flash('سُجّل السبب')}
- else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asPlan(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('أُعيدت جدولته')}
+ else if(a.asres){const[id,v]=a.asres.split(':');if(v==='tmr'){const f=asAll(k).find(x=>x.id===id);const t=f&&f.tid&&axFind(f.tid);if(t){t.t.snz=add(k,1)}asSet(k,id,{r:'tmr'});asSet(k,'task2',{r:'auto'})}else{A.snz[k+'|'+id]=+v;asSet(k,id,{sn:(asStatus(k,id).sn||0)+1})}asRes=null;flash('أُعيدت جدولته')}
  else if(a.asperm!==undefined){e.stopPropagation();asConnect();return}
  else if(a.asmenu!==undefined){asMenu=true}
  else if(a.asmclose!==undefined){if(e.target.closest('.sh>div')&&!e.target.closest('button'))return;asMenu=false}
@@ -1430,7 +1494,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
   else if(a.asm==='tired'){const E=EX();(E.en||(E.en={}))[k]='low';flash(TX.amTiredF)}
   else if(a.asm==='pri'){axSheet={m:'swap'}}
   else if(a.asm==='rec'){EX().recOn=k;EX().rec=null;flash(TX.amRecF)}
-  else if(a.asm==='set'){view='as'}}
+  else if(a.asm==='set'){view='as'}
+  else if(a.asm==='hr'){view='hr'}}
  else if(a.ascf){const[id,v]=a.ascf.split(':');asSet(k,id,{r:v==='ok'?'late':'no'});asSet(k,id+'2',{r:'auto'});axLog('nresp',{nid:id,r:v==='ok'?'late':'no'})}
  else if(a.axres){const[pk,id]=a.axres.split('|'),t=axP(pk).tasks.find(y=>y.id===id),el=document.getElementById('axres-'+id),v=clip((el&&el.value||'').trim(),140);if(!t||!v){flash(TX.resNeed);return}t.res=v}
  else if(a.aslinksave!==undefined){e.stopPropagation();const u=(document.getElementById('aslu').value||'').trim(),y=(document.getElementById('aslk').value||'').trim();if(!/^(https:\/\/|http:\/\/localhost)[^\s]+$/.test(u)||y.length<8){flash('يجب أن يبدأ الرابط بـ https وأن يكون الرمز 8 أحرف أو أكثر');return}PSset({url:u.replace(/\/+$/,''),key:y});asCheck();return}
@@ -1445,14 +1510,16 @@ app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.d
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AS();let h=true;
- if(ds.ast){const v=t.value;if(v&&tmn(v)==null)return;const p=ds.ast.split('.');if(p[0]==='cfg'){if(!v)return;EX().cfg[p[1]]=v}else if(p[0]==='study'){A.study[0]=A.study[0]||['',''];A.study[0][+p[2]]=v}else if(p[0]==='meals'){A.meals[p[1]]=v}else{A[p[0]][+p[1]]=v}}
+ if(ds.ast){const v=t.value;if(v&&tmn(v)==null)return;const p=ds.ast.split('.');if(p[0]==='hr'){if(!v)return;HRC()[p[1]]=v}else if(p[0]==='cfg'){if(!v)return;EX().cfg[p[1]]=v}else if(p[0]==='study'){A.study[0]=A.study[0]||['',''];A.study[0][+p[2]]=v}else if(p[0]==='meals'){A.meals[p[1]]=v}else{A[p[0]][+p[1]]=v}}
  else if(ds.ason){A.on[ds.ason]=t.checked?1:0}
+ else if(ds.ashr){HRC()[ds.ashr]=t.checked?1:0}
+ else if(ds.ashrn){HRC()[ds.ashrn]=+t.value}
  else if(ds.asb){A[ds.asb]=t.checked?1:0}
  else if(ds.asn){A[ds.asn]=+t.value}
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 async function asTest(){if(asPushOk()){try{const j=await asApi('/test',{});flash(j.ok?'أُرسل من Cloudflare. أغلقي التطبيق وانتظري':'لم يصل: '+j.status)}catch(err){flash('تعذّر التنفيذ: '+err.message)}return}try{if(!('Notification' in window)){flash('الإشعارات غير مدعومة هنا');return}if(Notification.permission!=='granted'){flash('فعّلي الإشعارات أولاً');return}const reg=await navigator.serviceWorker.ready;await reg.showNotification('تجربة من الانضباط',{body:'إذا ظهر هذا فالإذن يعمل. الإرسال والتطبيق مغلق يحتاج ربط Cloudflare.',tag:'test',data:{url:'./?r=test'}});flash('أُرسل')}catch(err){flash('تعذّر التنفيذ: '+(err&&err.message||''))}}
-function asTick(){asUnconfirmed();if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))render()}
+function asTick(){asUnconfirmed();try{const k=todayK(),E=EX();if(HRC().on&&E.recAuto!==k&&E.rec!==k&&hrMissed(k,nowMin())>=3&&axNext()){E.recOn=k;E.recAuto=k;save()}}catch(e){}if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))render()}
 setInterval(asTick,30000);
 // ===== Push link (phase B client) =====
 const PS=()=>{try{return JSON.parse(localStorage.getItem('dpush')||'{}')||{}}catch(e){return {}}};
@@ -1475,7 +1542,7 @@ async function asConnect(){const step=t=>{asChk='step:'+t;render()};
   step('٤/٥ تسجيل الجهاز');await to(asApi('/sub',{sub:sub.toJSON()}),20000,'تسجيل الجهاز');PSset({ok:1});
   step('٥/٥ إرسال جدول اليوم');localStorage.removeItem('dpush_last');await to(asSync(),20000,'إرسال الجدول');asChk=null;flash('تم الربط. جرّبي الإشعار الآن');render()}
  catch(e){asChk='bad:'+(e&&e.message||e);render()}}
-function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asPlan(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
+function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asAll(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
 async function asSync(){if(!asPushOk())return;const it=asItems(),sig=JSON.stringify(it);if(localStorage.getItem('dpush_last')===sig)return;try{await asApi('/plan',{items:it});localStorage.setItem('dpush_last',sig);PSset({at:Date.now()})}catch(e){}}
 function asSyncSoon(){clearTimeout(asSyncSoon.t);asSyncSoon.t=setTimeout(asSync,3000)}
 function asLinkCard(perm,sa){const p=PS();if(p.ok)return `<button class="acgh" data-asunlink>فصل الربط على هذا الجهاز</button>`;
@@ -1494,7 +1561,7 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data'].includes(view))view='day';app.innerHTML=head()+({as:asSettings,data:asData,day:()=>homeHead()+exToday()+asCommit()+homeProg(),pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReports,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr'].includes(view))view='day';app.innerHTML=head()+({hr:hrView,as:asSettings,data:asData,day:()=>homeHead()+exToday()+asCommit()+homeProg(),pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReports,jr:journalView,stats:statsView,set:exSettings,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hd){(S.cfg.hard||(S.cfg.hard={}))[t.dataset.hd]=t.value.trim();save();flash('حُفظت')}},true);
 app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{};if(ds.rpe){const[k,i,f]=ds.rpe.split('.'),x=RP(k).steps[+i];if(x){x[f]=f==='est'?Math.max(1,parseInt(t.value)||1):t.value.trim()}save();render()}else if(ds.rpw){RP(ds.rpw).wait=Math.max(0,parseInt(t.value)||0);save();render()}},true);

@@ -3,7 +3,7 @@
 // Cron trigger: * * * * *
 const ORIGINS = ['https://ruqayaahmed7.github.io', 'http://localhost:8911'];
 const SUBJECT = 'https://ruqayaahmed7.github.io/discipline/';
-const MAX_PER_DAY = 14, LATE_MS = 10 * 60000;
+const MAX_PER_DAY = 40, LATE_MS = 10 * 60000;
 const te = new TextEncoder();
 const b64d = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 const b64e = u => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -98,7 +98,7 @@ export default {
     const d = await getDev(env, id); if (!d) return J(req, { error: 'nodev' }, 404);
     if (u.pathname === '/plan') {
       const now = Date.now();
-      d.items = (Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => ({ id: String(x.id).slice(0, 60), at: +x.at, title: String(x.title || '').slice(0, 80), body: String(x.body || '').slice(0, 160), tag: String(x.tag || '').slice(0, 40), url: String(x.url || './').slice(0, 80), crit: !!x.crit })).filter(x => x.at > now - LATE_MS && x.at < now + 2 * 86400000);
+      d.items = (Array.isArray(b.items) ? b.items : []).slice(0, 90).map(x => ({ id: String(x.id).slice(0, 60), at: +x.at, title: String(x.title || '').slice(0, 80), body: String(x.body || '').slice(0, 160), tag: String(x.tag || '').slice(0, 40), url: String(x.url || './').slice(0, 80), crit: !!x.crit })).filter(x => x.at > now - LATE_MS && x.at < now + 2 * 86400000);
       d.synced = now; await putDev(env, id, d); return J(req, { ok: true, n: d.items.length });
     }
     if (u.pathname === '/test') {
