@@ -701,6 +701,22 @@ html,body{overflow-x:hidden!important}
 .stamp{display:inline-flex;flex-direction:column;align-items:center;gap:2px;border:3px double #1F1B18;padding:8px 22px;transform:rotate(-9deg);color:#1F1B18;opacity:.88;animation:stampin .5s steps(4) both}
 .stamp b{font-size:30px;letter-spacing:6px}.stamp span{font-size:16px}
 @keyframes stampin{0%{transform:rotate(-9deg) scale(1.8);opacity:0}100%{transform:rotate(-9deg) scale(1);opacity:.88}}
+
+/* v14 order */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px 4px 9px;background:var(--card);font:inherit;color:var(--ink);text-align:center;min-width:0}
+.tile .ti{width:40px;height:30px}.tile .ti svg{width:100%;height:100%}.tile b{font-size:13px;font-weight:700}.tile small{font-size:11px;color:var(--mute)}
+.tile.hot{border:1.5px solid var(--ink)}.tile.hot small{color:var(--ink);font-weight:700}
+.tline{margin:0 2px 12px;font-size:14px;line-height:1.7}.ltl{font-family:"Noto Naskh Arabic",serif;font-size:15px;text-align:center}
+.tq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tq span{flex:1;font-weight:700}.tq button{border:1px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ftile{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);font:inherit;color:var(--ink);text-align:start;min-height:66px;min-width:0}
+.ftile.wide{grid-column:1/-1}.ftile .fi{width:34px;height:30px;flex:none;display:flex}.ftile .fi svg{width:100%;height:100%}
+.ftile .ft{flex:1;display:flex;flex-direction:column;min-width:0}.ftile b{font-size:13.5px}.ftile small{font-size:11.5px;color:var(--mute)}.ftile i{font-style:normal;color:var(--mute)}
+.ftile:not(.wide) i{display:none}
+.rsec h3,.roadh h3,.lsec h3,.wpc h3{font-size:16px!important;font-weight:700!important;color:var(--ink)!important;margin:0 2px 8px!important}
+.roadh{margin-top:16px!important}.rsec{margin-top:22px!important}
+.mom{margin-bottom:12px!important}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -2964,17 +2980,16 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  const st=(x,i)=>`<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small>${x.pri||x.ret?`<span class="bdg">${x.pri?'<em class="pri">أولوية</em>':''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i></div>`;
  const top=!op.length?'done':R.cur&&R.cur.key==='net'?'net':'papers';
  return `${qtHTML()}
- <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div><div class="hside"><button class="plb" data-v="fu" aria-label="نبتتي">${plantSVG(plantState())}</button><button class="papb" data-v="paper">ورقة اليوم</button></div></header>
+ <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div><div class="hside"><button class="plb" data-v="fu" aria-label="نبتتي">${plantSVG(plantState())}</button></div></header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
+ ${dayShut()?'':todayTiles()}
  ${nudgeHTML(R.N)}
- ${dayShut()?'':ltrCard()}
- ${woopCard()}
  ${roadHead()}
  ${dayShut()?sdTaskHTML():op.length?`<div class="road">${op.map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}${frzHTML(R)}
  ${dn.length?`<section class="rsec"><h3>مكتملة اليوم</h3>${dn.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>✓</i></button>`).join('')}</section>`:''}
  ${subHTML(sent,R)}
  ${SPR().on?ill2('papers','send'):ill2('net','en')}
- <section class="rsec"><h3>Follow up</h3><button class="rrow" data-v="fu">${stk('badge','sm')}<b>النقاط والتقرير المفصّل</b><small>اليوم ${AR(ptsDay(k).total)} نقطة</small><i>‹</i></button><button class="rrow" data-v="ach">${stk('rosette','sm')}<b>سجل إنجازاتي</b><small>${(()=>{const n=achList().filter(a=>a.d.slice(0,7)===k.slice(0,7)).length;return n?'هذا الشهر '+AR(n):''})()}</small><i>‹</i></button><button class="rrow" data-v="cons">${stk('star','sm')}<b>خريطة الأثر</b><small>${AR(consPts().length)} نجمة</small><i>‹</i></button><button class="rrow" data-v="gal">${stk('rosette','sm')}<b>متحف المحاولات</b><small>${GAL().length?AR(GAL().length):''}</small><i>‹</i></button><button class="rrow" data-v="ltr">${stk('local','sm')}<b>رسائلي</b><i>‹</i></button></section>
+ ${fuGrid()}
  ${pf?actHTML(pf.key==='net'?'net':pf.key==='en'?'en':'papers',pf.t):''}`}
 function lifePage(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k)),dp=d.p||[],G=GL(),daily=G.items.filter(x=>x.f==='d'),weekly=G.items.filter(x=>x.f!=='d');
  const row=(attr,done,t,sub,tail,cls)=>`<button class="lr ${done?'done':''} ${cls||''}" ${attr}><i class="cb">${done?'✓':cls==='lock'?LOCKI:''}</i><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${tail?`<em>${tail}</em>`:''}</button>`;
@@ -3247,6 +3262,24 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  else if(a.pprundo!==undefined){D(k).ppr.done=0}
  else if(a.pprclr!==undefined){delete D(k).ppr}
  save();render()},true);
+
+// ===== v14: order — one row of today's tools, Follow up as a grid =====
+const ICPLAN='<svg viewBox="0 0 48 36" aria-hidden="true"><rect x="6" y="4" width="36" height="30" rx="3" fill="#fff" stroke="#37352F" stroke-width="2"/><path d="M6 12h36" stroke="#37352F" stroke-width="2"/><path d="M15 1v6M33 1v6" stroke="#37352F" stroke-width="2" stroke-linecap="round"/><path d="M14 22l4 4 7-8" fill="none" stroke="#37352F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 24h8" stroke="#37352F" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICPAPER='<svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 2h17l8 8v24H13z" fill="#fff" stroke="#37352F" stroke-width="2" stroke-linejoin="round"/><path d="M30 2v8h8" fill="none" stroke="#37352F" stroke-width="2" stroke-linejoin="round"/><path d="M18 16h15M18 21h15M18 26h9" stroke="#37352F" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICFRAME='<svg viewBox="0 0 48 36" aria-hidden="true"><rect x="6" y="2" width="36" height="32" fill="#fff" stroke="#37352F" stroke-width="2"/><rect x="11" y="7" width="26" height="22" fill="none" stroke="#37352F" stroke-width="1.4"/><path d="M13 26l7-8 5 5 4-4 6 7" fill="none" stroke="#37352F" stroke-width="1.6" stroke-linejoin="round"/><circle cx="31" cy="12" r="2.2" fill="#37352F"/></svg>';
+function todayTiles(){const k=todayK(),lt=ltrToday(),un=ltrUnlocked(),cw=wkStart(k),fri=parse(k).getDay()===5,W=WP(),P=W[cw],nw=add(cw,7),N=W[nw],m=nowMin(),at=P?tmn(P.at):null,now=!fri&&at!=null&&m>=at-15&&m<=at+120,pp=(S.days[k]||{}).ppr;
+ const tL=`<button class="tile${un&&!lt?' hot':''}" ${lt?'data-v="ltr"':un?'data-ltropen':'data-ltrinfo'}><span class="ti">${ENV}</span><b>رسالة اليوم</b><small>${lt?'انفتحت':un?'انكسر الختم':'مختومة'}</small></button>`;
+ const tP=`<button class="tile${now?' hot':''}" data-wpgo="${fri?nw:cw}"><span class="ti">${ICPLAN}</span><b>خطة الأسبوع</b><small>${fri?(N?'الجاي جاهزة':'خططي للجاي'):P?(now?'هسه وقت العقبة':'مكتوبة'):'ما مكتوبة'}</small></button>`;
+ const tR=`<button class="tile" data-v="paper"><span class="ti">${ICPAPER}</span><b>ورقة اليوم</b><small>${pp?(pp.done?'مختومة':'هدف واحد'):'فاضية'}</small></button>`;
+ let L='';
+ if(lt)L+=`<p class="tline ltl">«${esc(lt.t)}»</p>`;
+ if(P&&now)L+=`<p class="tline"><b>خطتج هسه:</b> ${wpIf(P)}</p>`;
+ if(fri&&P&&P.res==null)L+=`<div class="tline tq"><span>نفعت خطة هذا الأسبوع؟</span><button data-wpres="yes">نفعت</button><button data-wpres="no">ما نفعت</button></div>`;
+ return `<div class="tiles">${tL}${tP}${tR}</div>${L}`}
+function fuGrid(){const k=todayK(),n=achList().filter(a=>a.d.slice(0,7)===k.slice(0,7)).length,cp=consPts().length,gl=GAL().length,lo=(S.ltrA||[]).length;
+ const t=(v,ic,b,s,w)=>`<button class="ftile${w?' wide':''}" data-v="${v}"><span class="fi">${ic}</span><span class="ft"><b>${b}</b><small>${s}</small></span><i>‹</i></button>`;
+ return `<section class="rsec"><h3>Follow up</h3><div class="fgrid">${t('fu',STK.badge,'النقاط والتقرير المفصّل','اليوم '+AR(ptsDay(k).total)+' نقطة · نبتتي '+plantMsg(plantState()),1)}${t('ach',STK.rosette,'سجل إنجازاتي',n?'هذا الشهر '+AR(n):'—')}${t('cons',STK.star,'خريطة الأثر',AR(cp)+' نجمة')}${t('gal',ICFRAME,'متحف المحاولات',gl?AR(gl)+' لوحة':'—')}${t('ltr',ENV,'رسائلي',lo?AR(lo)+' انفتحت':'—')}</div></section>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-ltrinfo]');if(!b)return;e.stopImmediatePropagation();flash('تنفتح لمن تكمّلين خطوة بالرسالة أو البحوث')},true);
 
 render();
 }</script>
