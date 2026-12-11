@@ -870,6 +870,32 @@ html,body{overflow-x:hidden!important}
 .ordb button:disabled{opacity:.3}
 .road.ordm .st{cursor:default}
 .fsum p{margin:0 0 8px;font-size:14.5px;line-height:1.8;color:var(--ink)}.fsum p:last-child{margin:0}
+
+/* v21 */
+.spin{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--card);margin:6px 0}
+.spl{display:block;font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.reel{height:46px;overflow:hidden;border-radius:10px;background:var(--cg0);margin:0 auto 12px;max-width:280px;position:relative}
+.reelin{display:flex;flex-direction:column}
+.reelin span{height:46px;line-height:46px;font-size:17px;font-weight:700;color:var(--ink);flex:none}
+.reelin span.mut{color:var(--mute)}
+.reelin.go{animation:reel 1.3s cubic-bezier(.15,.7,.25,1) forwards}
+@keyframes reel{from{transform:translateY(0)}to{transform:translateY(var(--to))}}
+@media (prefers-reduced-motion:reduce){.reelin.go{animation:none;transform:translateY(var(--to))}}
+.spgo{display:block;width:100%;max-width:280px;margin:0 auto;min-height:46px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);font:inherit;font-size:15px;font-weight:700}
+.spn{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.spall{margin:4px 0;font-size:15px;font-weight:700;color:var(--ink)}
+.spdone{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0}
+.spdone .pchip{font-size:12.5px}
+.jrb{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:12px 14px;border:1.5px dashed var(--cg2);border-radius:14px;background:var(--card);font:inherit;color:var(--ink);text-align:start}
+.jrb.ok{border-style:solid;border-color:var(--line)}
+.jri{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:16px;flex:none}
+.jrt{flex:1;min-width:0}.jrt b{display:block;font-size:15px}.jrt small{display:block;font-size:12.5px;color:var(--mute)}
+.jrb>i{font-style:normal;color:var(--mute)}
+.sub2{display:flex;align-items:center;gap:12px}
+.sub2 .subt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sub2 .subs{align-self:flex-start;margin-top:4px}
+.subst{width:108px;flex:none}
+.subst .stmp{width:100%;margin:0;animation:none;transform:rotate(-7deg)}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -1627,7 +1653,7 @@ function exMorning(){const E=EX(),k=todayK(),r=E.att[k]||{},m=nowMin(),dep=exDep
 function exAtWork(){const E=EX(),r=E.att[todayK()]||{},late=exLate(r);
  return `<div class="card acm"><small class="acl">في العمل</small><h2 class="act">لا عمل أكاديمي الآن</h2><p class="axwhy">${late?'وصلتِ متأخرة '+late+' دقيقة اليوم.':'وصلتِ في الموعد اليوم.'}${r.missed?' فاتك خط النقل.':''}</p>
  <div class="exsteps">${exAttBtn('back','عدت إلى البيت',r.back)}</div></div>`}
-function exPrepCard(k){const E=EX(),st=exPrepState(k),wk=fmn(tmn(E.cfg.wake));const nx=axNext();
+function exPrepCard0(k){const E=EX(),st=exPrepState(k),wk=fmn(tmn(E.cfg.wake));const nx=axNext();
  return `<div class="card hc hprep"><div class="hct"><h3>${TX.prepT}</h3><small>${st.done}/${st.n}</small></div><div class="meter"><i style="width:${Math.round(st.done/st.n*100)}%"></i></div><p class="hcn">${TX.prepWhy}</p>
  <div class="pchips">${PREP.map(([i,l])=>{const on=st.P[i]||(i==='f'&&st.P.ff);return `<button class="pchip ${on?'on':''}" data-exprep="${i}">${on?'✓ ':''}${esc(l.replace('${W}',wk))}${i==='f'&&st.P.ff?' ('+esc(st.P.ff)+')':''}</button>`}).join('')}</div>
  ${!st.P.f&&!st.P.ff?`<details class="exmini"><summary>${TX.noCook}</summary><div class="acrow"><input id="exff" maxlength="80" placeholder="${TX.noCookPh}"><button class="acb2" style="width:auto" data-exff>${TX.save}</button></div></details>`:''}
@@ -2831,7 +2857,7 @@ function rtSteps(kk){const X=dayCtx();
  return []}
 function rtUI(ui){const k=todayK();
  if(ui==='first'){const st=exPrepState(k),nx=axNext();return `<div class="plin"><input id="exfirst" maxlength="140" value="${esc(st.first||(nx?nx.t.t:''))}" placeholder="${TX.firstPh}"><button data-exfirst>${st.first?'✓':'حفظ'}</button></div>`}
- if(ui==='prep'){const st=exPrepState(k),wk=fmn(tmn(EX().cfg.wake));return `<div class="pchips">${PREP.filter(([i])=>i!=='a').map(([i,l])=>{const on=st.P[i]||(i==='f'&&st.P.ff);return `<button class="pchip ${on?'on':''}" data-exprep="${i}">${on?'✓ ':''}${esc(l.replace('${W}',wk))}</button>`}).join('')}</div>`}
+ if(ui==='prep'){return prepSpin(k,PREP.filter(([i])=>i!=='a'))}
  if(ui==='review'){const pl=exTodayPlanned(),R0=(EX().rev||{})[k]||{},WL={late:'الوقت',big:'كبيرة',tired:'تعب',wait:'انتظار',nostart:'ما بديت'};if(!pl.length)return '<p class="nwn">ما كانت عندج مهام مخططة اليوم.</p>';
   return `<ul class="rvm">${pl.map(f=>{const dn=f.t.st==='done',w=R0[f.t.id];return `<li class="${dn?'d':''}"><b>${esc(f.t.t)}</b>${dn?'<small>✓ أُنجزت</small>':w?`<small>${WL[w]||w}</small>`:`<span>${Object.entries(WL).map(([r,l])=>`<button data-exrev="${f.t.id}:${r}">${l}</button>`).join('')}</span>`}</li>`}).join('')}</ul>`}
  return ''}
@@ -3137,6 +3163,7 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
  ${dayShut()?'':todayTiles()}
+ ${jrRow()}
  ${nudgeHTML(R.N.filter(n=>LIFEK.includes(n.key)))}
  ${roadHead()}
  ${dayShut()?sdTaskHTML():op.length?`<div class="road${ordMode?' ordm':''}">${ordered(op).map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}${frzHTML(R)}
@@ -3317,7 +3344,7 @@ function frzHTML(R){return R.F&&R.F.length?`<details class="lmini frz" data-sec=
 const SST=[['sent','تم الإرسال'],['ed','مع المحرر'],['ur','تحت التقييم'],['rev','تعديلات مطلوبة'],['acc','مقبول']];
 function SUBM(pk){if(!S.subm)S.subm={};let R=S.subm[pk];if(!R){const P=axP(pk),lg=AX().log.filter(l=>l.type==='sent'&&l.pk===pk).map(l=>l.d).sort().pop();R=S.subm[pk]={st:P.status==='ur'?'ur':P.status==='acc'?'acc':'sent',d:P.sentD||lg||todayK(),hist:[]}}return R}
 const dDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
-function subHTML(sent,R){if(!sent.length)return '';const rows=sent.map(pk=>{const X=SUBM(pk),n=Math.max(0,dDiff(X.d,todayK()));return `<div class="subr">${stk(pk,'sm')}<div class="subt"><b>${AXP[pk].n}</b><small>${X.st==='acc'?'مقبول':'مرّ على الإرسال '+(n?AR(n)+(n>10?' يوم':' أيام'):'أقل من يوم')}</small></div><select class="subs" data-subst="${pk}" aria-label="حالة ${AXP[pk].n}">${SST.map(([v,l])=>`<option value="${v}"${X.st===v?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('');
+function subHTML(sent,R){if(!sent.length)return '';const rows=sent.map(pk=>{const X=SUBM(pk),n=Math.max(0,dDiff(X.d,todayK()));return `<div class="subr sub2"><div class="subt"><b>${AXP[pk].n}</b><small>${X.st==='acc'?'مقبول':'مرّ على الإرسال '+(n?AR(n)+(n>10?' يوم':' أيام'):'أقل من يوم')}</small><select class="subs" data-subst="${pk}" aria-label="حالة ${AXP[pk].n}">${SST.map(([v,l])=>`<option value="${v}"${X.st===v?' selected':''}>${l}</option>`).join('')}</select></div><div class="subst">${stampSVG('',X.d||todayK(),'stx_'+pk,X.st==='acc'?['ACCEPTED','انقبل']:['SENT','أُرسل'])}</div></div>`}).join('');
  const w=sent.find(pk=>['sent','ed','ur'].includes(SUBM(pk).st)),c=R&&R.cur;
  return `<section class="rsec"><h3>المرسلة</h3>${rows}${w&&c?`<p class="subtip">${AXP[w].n} ${SST.find(s=>s[0]===SUBM(w).st)[1]} هسه، ركّزي طاقتج على «${esc(c.t)}».</p>`:''}<p class="lnote">إذا رجعلج بتعديلات، اختاري «تعديلات مطلوبة» ويرجع لمهام اليوم.</p></section>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.subst)return;const pk=t.dataset.subst,v=t.value,X=SUBM(pk),P=axP(pk),k=todayK();
@@ -3525,13 +3552,13 @@ function exCal(){const t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new
  <p class="idxs">آخر ٣٠ يوم</p>
  <div class="kpis">${kpiH('وصلتي بالوقت',AR(ot(S30)),'من '+AR(S30.rec.length),'هذا الأسبوع '+AR(ot(S7))+' من '+AR(S7.rec.length))}${kpiH('دقائق التأخير',AR(S30.tot),'','هذا الأسبوع '+AR(S7.tot))}${kpiH('فاتك خط النقل',AR(S30.missed),'','هذا الأسبوع '+AR(S7.missed))}${kpiH('الاستيقاظ بالوقت',AR(S30.wakeOk),'من '+AR(S30.wkN),'المعدل '+fmn(S30.wakeAvg))}</div>${fnd}`}
 // paper page with a rubber stamp
-function stampSVG(t,k){const [en,ar]=stampTxt(t),d=parse(k),MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],dt=d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(),sd=d.getDate()%9+1;
- return `<svg class="stmp" viewBox="0 0 240 136" role="img" aria-label="${ar}"><defs><filter id="stx" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+function stampSVG(t,k,fid,ov){fid=fid||'stx';const [en,ar]=ov||stampTxt(t),d=parse(k),MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],dt=d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(),sd=d.getDate()%9+1;
+ return `<svg class="stmp" viewBox="0 0 240 136" role="img" aria-label="${ar}"><defs><filter id="${fid}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
  <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="${sd}" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="r"/>
  <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="${sd+3}" result="f"/><feColorMatrix in="f" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 0 0 0 6.2" result="fm"/>
  <feTurbulence type="fractalNoise" baseFrequency=".018 .035" numOctaves="3" seed="${sd+7}" result="c"/><feColorMatrix in="c" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 0 2.6" result="cm"/>
  <feComposite in="fm" in2="cm" operator="arithmetic" k1="1" result="m"/><feComposite in="r" in2="m" operator="in"/></filter></defs>
- <g filter="url(#stx)"><g fill="none" stroke="currentColor"><rect x="5" y="5" width="230" height="126" rx="13" stroke-width="7"/><rect x="17" y="17" width="206" height="102" rx="5" stroke-width="2"/><path d="M38 52h164M38 101h164" stroke-width="1.6"/></g>
+ <g filter="url(#${fid})"><g fill="none" stroke="currentColor"><rect x="5" y="5" width="230" height="126" rx="13" stroke-width="7"/><rect x="17" y="17" width="206" height="102" rx="5" stroke-width="2"/><path d="M38 52h164M38 101h164" stroke-width="1.6"/></g>
  <g fill="currentColor"><text x="120" y="42" text-anchor="middle" font-size="18" font-weight="700" font-family="'Noto Naskh Arabic','Geeza Pro',serif">${ar}</text>
  <text x="120" y="93" text-anchor="middle" font-size="44" font-weight="900" font-family="'HelveticaNeue-CondensedBlack','Arial Black','Helvetica Neue',Impact,sans-serif" textLength="168" lengthAdjust="spacingAndGlyphs">${en}</text>
  <text x="120" y="115" text-anchor="middle" font-size="11.5" font-weight="700" font-family="'Courier New',Courier,monospace" textLength="104" lengthAdjust="spacing">${dt}</text></g></g></svg>`}
@@ -3663,6 +3690,21 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  if(a.ordm!==undefined){ordMode=!ordMode;render();return}
  const R0=rdTasks(),cur=ordered(R0.L.filter(x=>x.state!=='done')).map(x=>x.key),key=a.ordup||a.orddn,i=cur.indexOf(key),j=a.ordup?i-1:i+1;if(i<0||j<0||j>=cur.length)return;
  [cur[i],cur[j]]=[cur[j],cur[i]];const rest=(S.tord||[]).filter(x=>!cur.includes(x));S.tord=cur.concat(rest);save();render()},true);
+// ===== v21: prep as a spin, journal in view, sent papers stamped =====
+let prepAnim=null;
+function prepSpin(k,items){const E=EX(),P=E.prep[k]||{},wk=fmn(tmn(E.cfg.wake)),lab=l=>esc(l.replace('${W}',wk)),isOn=i=>P[i]||(i==='f'&&P.ff);
+ const left=items.filter(([i])=>!isOn(i)),done=items.filter(([i])=>isOn(i)),cur=P.spin&&!isOn(P.spin)?items.find(([i])=>i===P.spin):null;
+ const chips=done.length?`<div class="spdone">${done.map(([i,l])=>`<button class="pchip on" data-exprep="${i}" aria-label="رجّعي ${lab(l)}">✓ ${lab(l)}</button>`).join('')}</div>`:'';
+ if(!left.length)return `<div class="spin"><p class="spall">كل التحضير خلص ✓</p></div>${chips}`;
+ if(cur){const anim=prepAnim===cur[0];let seq=[];if(anim){for(let r=0;r<3;r++)items.forEach(([,l])=>seq.push(l));seq.push(cur[1])}
+  return `<div class="spin"><small class="spl">هسه سوّي هاي وبعدين لفّي مرة ثانية</small><div class="reel">${anim?`<div class="reelin go" style="--to:${-(seq.length-1)*46}px">${seq.map(l=>`<span>${lab(l)}</span>`).join('')}</div>`:`<div class="reelin"><span>${lab(cur[1])}</span></div>`}</div>
+  <button class="spgo" data-exprep="${cur[0]}">خلصتها ✓</button><p class="spn">باقي ${AR(left.length)} من ${AR(items.length)}</p></div>${chips}`}
+ return `<div class="spin"><small class="spl">لفّي وسوّي اللي يطلعلج، وحدة وحدة</small><div class="reel"><div class="reelin"><span class="mut">؟</span></div></div><button class="spgo" data-prepspin="${left.map(([i])=>i).join(',')}">لفّي</button><p class="spn">باقي ${AR(left.length)} من ${AR(items.length)}</p></div>${chips}`}
+function exPrepCard(k){return exPrepCard0(k).replace(/<div class="pchips">[\s\S]*?<\/div>/,prepSpin(k,PREP))}
+function jrRow(){const k=todayK(),w=(S.jr||[]).some(x=>x.ts&&iso(new Date(x.ts))===k);return `<button class="jrb${w?' ok':''}" data-v="jr"><span class="jri">✎</span><span class="jrt"><b>خواطري</b><small>${w?'كتبتي اليوم ✓':'شنو ببالج اليوم؟ سطر واحد يكفي'}</small></span><i>‹</i></button>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-prepspin]');if(!b)return;e.stopImmediatePropagation();const ids=b.dataset.prepspin.split(',').filter(Boolean);if(!ids.length)return;
+ const E=EX(),k=todayK(),P=E.prep[k]||(E.prep[k]={}),id=ids[Math.floor(Math.random()*ids.length)];P.spin=id;prepAnim=matchMedia('(prefers-reduced-motion: reduce)').matches?null:id;save();render();setTimeout(()=>{prepAnim=null},1500)},true);
+
 render();
 }</script>
 </body></html>
