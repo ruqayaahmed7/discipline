@@ -637,6 +637,13 @@ html,body{overflow-x:hidden!important}
 .wpdots{display:flex;gap:6px;margin:4px 2px 16px}.wpdots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.wpdots i.on{background:var(--ink)}
 .wpl{display:block;font-weight:700;font-size:18px;margin:8px 2px 8px}.wpl small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .fud .wpfu{display:flex;flex-direction:column;flex:1;min-width:0;color:var(--ink);text-align:start}.wpfu small{color:var(--mute);font-size:12px}
+
+/* v10 achievements */
+.wcat{display:flex;gap:6px;margin-bottom:8px}.wcat button{flex:1;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;color:var(--mute)}.wcat button.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+.achs{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--accs)}.achs p{margin:0;line-height:1.9;font-size:15px}
+.achd{margin:14px 2px 2px;color:var(--mute);font-size:12px;font-weight:700}
+.achr{padding:10px 2px}.achr b{font-size:15px!important;font-weight:600}.achr .x{background:none;border:0;color:var(--mute);font-size:20px;padding:0 6px}
+.ndw{color:var(--ink)!important;font-weight:600}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -882,7 +889,7 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
 
 const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6\"/></svg>","rev":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
 const CHAP=[['plan','الخطة'],['day','اليوم'],['mon','المراجعة']];
-function parentOf(v){return {woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
+function parentOf(v){return {ach:'day',woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
 function backOf(v){if(['day','life','set'].includes(v))return null;const p=navFrom[v]&&navFrom[v]!==v?navFrom[v]:parentOf(v);return p?[p,'رجوع']:null}
 function chapOf(v){const p=parentOf(v)||v;return CHAP.findIndex(c=>c[0]===p)}
 const ICO={plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
@@ -2278,8 +2285,8 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
-const PGO={idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
+const PGO={idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,ach:2.6,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
 function flipClone(html,y,cls){const w=document.createElement('div');w.className='flipw '+cls;w.setAttribute('aria-hidden','true');w.innerHTML='<div class="flipp"><div class="flipi"></div></div>';const i=w.querySelector('.flipi');i.innerHTML=html;i.querySelectorAll('nav.tabs,.sh').forEach(e=>e.remove());i.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(t=>{if(t.name==='id'||t.name.startsWith('data-'))e.removeAttribute(t.name)})});w.inert=true;i.style.transform='translateY('+(-y)+'px)';document.body.appendChild(w);return w}
 function flipRun(f){document.querySelectorAll('.flipw').forEach(x=>x.remove());const ws=[];if(f.dir>0)ws.push(flipClone(f.old,f.y,'nx'));else{ws.push(flipClone(f.old,f.y,'st'));ws.push(flipClone(app.innerHTML,0,'pv'))}let done=0;const end=()=>{if(done)return;done=1;ws.forEach(w=>w.remove())};ws[ws.length-1].querySelector('.flipp').addEventListener('animationend',e=>{if(e.target.classList.contains('flipp')&&!e.pseudoElement)end()});setTimeout(end,1100)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
@@ -2881,7 +2888,7 @@ function tabOf(v){return v==='life'||v==='cal'||v==='rcp'?'life':['set','as','da
 function head5(){const t=tabOf(view),b=(v,l,ic)=>`<button data-v="${v}" class="${t===v?'on':''}" aria-label="${l}">${ic}<span>${l}</span></button>`;return `<nav class="tabs nt3">${b('day','Task',ICT)}${b('life','Lifestyle',ICL)}${b('set','الإعدادات',GEARI)}</nav>`}
 function nudgeList(keys){const k=todayK(),M=tid2pk();return keys.map(key=>({key,art:key,ok:domDone(key,k,M),g:gapOf(key,M)})).filter(n=>n.g>=NUDGE_N).sort((a,b)=>b.g-a.g).slice(0,3)}
 function taskKeys(){return ['thesis','local','sa','sb'].filter(pk=>pk==='thesis'||!isSent(pk)).concat('net')}
-function nudgeHTML(N,life){return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key);return `<button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b><small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>`}).join('')}</section>`:''}
+function nudgeHTML(N,life){return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key);return `<button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${!L&&!n.ok&&lastWin(n.key)?`<small class="ndw">آخر إنجاز: ${esc(lastWin(n.key).t)} · ${fd(lastWin(n.key).d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>`}).join('')}</section>`:''}
 function rdTasks(){const k=todayK(),T0=TD(),L=[];
  taskKeys().forEach(pk=>{if(pk==='net')return;const P=axP(pk),op=P.tasks.filter(t=>t.st!=='done'),today=P.tasks.some(t=>t.st==='done'&&t.dd===k),act=op.filter(t=>t.st!=='wait'),nt=act.find(t=>t.st==='doing')||act[0];
   L.push({key:pk,t:pk==='thesis'?'الرسالة':AXP[pk].n,art:pk,state:today?'done':op.length&&!act.length?'pass':'open',doing:act.some(t=>t.st==='doing'),sub:today?'خلّصتِ خطوة اليوم':nt?'التالية: '+nt.t:op.length?'بانتظار رد':'شنو سويتي عليه؟ أضيفي خطوة'})});
@@ -2906,7 +2913,7 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  ${dn.length?`<section class="rsec"><h3>مكتملة اليوم</h3>${dn.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>✓</i></button>`).join('')}</section>`:''}
  ${sent.length?`<section class="rsec"><h3>المرسلة</h3>${sent.map(pk=>`<div class="rrow">${stk(pk,'sm')}<b>${AXP[pk].n}</b><button class="rbk" data-unsent="${pk}">رجعت</button></div>`).join('')}</section>`:''}
  ${ill2('net','en')}
- <section class="rsec"><h3>Follow up</h3><button class="rrow" data-v="fu">${stk('badge','sm')}<b>النقاط والتقرير المفصّل</b><small>اليوم ${AR(ptsDay(k).total)} نقطة</small><i>‹</i></button></section>
+ <section class="rsec"><h3>Follow up</h3><button class="rrow" data-v="fu">${stk('badge','sm')}<b>النقاط والتقرير المفصّل</b><small>اليوم ${AR(ptsDay(k).total)} نقطة</small><i>‹</i></button><button class="rrow" data-v="ach">${stk('rosette','sm')}<b>سجل إنجازاتي</b><small>${(()=>{const n=achList().filter(a=>a.d.slice(0,7)===k.slice(0,7)).length;return n?'هذا الشهر '+AR(n):''})()}</small><i>‹</i></button></section>
  ${pf?actHTML(pf.key==='net'?'net':pf.key==='en'?'en':'papers',pf.t):''}`}
 function lifePage(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k)),dp=d.p||[],G=GL(),daily=G.items.filter(x=>x.f==='d'),weekly=G.items.filter(x=>x.f!=='d');
  const row=(attr,done,t,sub,tail,cls)=>`<button class="lr ${done?'done':''} ${cls||''}" ${attr}><i class="cb">${done?'✓':cls==='lock'?LOCKI:''}</i><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span>${tail?`<em>${tail}</em>`:''}</button>`;
@@ -2929,7 +2936,7 @@ function lifePage(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k))
  <details class="lmini" data-sec="lgoal" ${OPEN.lgoal?'open':''}><summary>تعديل القائمة</summary>${G.items.map(x=>`<div class="asdl"><span>${esc(x.t)} · ${GF[x.f]||''}</span><button class="x" data-goalf="${x.id}" aria-label="تغيير التكرار">⇄</button><button class="x" data-goaldel="${x.id}" aria-label="حذف">×</button></div>`).join('')}<div class="acrow" style="margin-top:8px"><input id="goaln" maxlength="60" placeholder="هدف جديد"><button class="acb2" style="width:auto" data-goaladd>إضافة</button></div></details></section>
  ${rcpSection()}
  ${pf?actHTML(pf.sc,pf.t,1):''}`}
-function setPage(){return `<div class="setl"><button class="rrow" data-v="fu">${stk('badge','sm')}<b>Follow up</b><small>النقاط والتقرير</small><i>‹</i></button><button class="rrow" data-v="jr">${stk('thesis','sm')}<b>خواطري</b><i>‹</i></button><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`+exSettings()}
+function setPage(){return `<div class="setl"><button class="rrow" data-v="fu">${stk('badge','sm')}<b>Follow up</b><small>النقاط والتقرير</small><i>‹</i></button><button class="rrow" data-v="ach">${stk('rosette','sm')}<b>سجل إنجازاتي</b><i>‹</i></button><button class="rrow" data-v="jr">${stk('thesis','sm')}<b>خواطري</b><i>‹</i></button><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`+exSettings()}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-lpr],#app [data-lpl],#app [data-lpw],#app [data-lq],#app [data-lsq],#app [data-latt],#app [data-goal]');if(!b)return;const a=b.dataset,k=todayK(),d=D(k);
  if(a.goal){const x=GL().items.find(y=>y.id===a.goal);if(x&&!gOn(x,k))pendingAct={sc:goalScene(x.t),t:x.t};return}
  e.stopImmediatePropagation();const pt=ptimes(parse(k));
@@ -3020,6 +3027,46 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  if(a.wpres){const P=W[wkStart(todayK())];if(P){P.res=a.wpres;flash(a.wpres==='yes'?'✓ غلبتيها':'خططي للأسبوع الجاي وعدّليها')}save();render()}
 },true);
 WHYS.push(['خطة الأسبوع: الهدف ثم العقبة ثم «إذا… راح…»','تتخيلين النتيجة، بعدين العقبة اللي بداخلج، بعدين تكتبين خطة لحظة العقبة. الطلاب اللي استعملوا هالطريقة حلّوا أسئلة تدريب أكثر بوضوح.','Duckworth, A. L., Grant, H., Loew, B., Oettingen, G., & Gollwitzer, P. M. (2011). Educational Psychology, 31(1), 17–26.']);
+
+// ===== v10: achievements log =====
+let winCat='noc',achMore=false;
+const WC={noc:'الدوام',study:'الدراسة',life:'شخصي'};
+const PNM=k=>k==='thesis'?'الرسالة':(AXP[k]||{}).n||'';
+function cnt(n,one,two,many){return n===1?one+' واحدة':n===2?two:AR(n)+' '+(n<=10?many:one)}
+function achList(){const A=[];
+ AX().log.forEach(l=>{if(l.type==='done'){const f=l.tid?axFind(l.tid):null;if(f&&f.t.st!=='done')return;const pk=l.pk||(f&&f.pk)||'';A.push({d:l.d,dom:pk,t:'خلّصتِ «'+(f?f.t.t:'خطوة')+'»',sub:PNM(pk)})}
+  else if(l.type==='sent'&&l.pk)A.push({d:l.d,dom:l.pk,big:1,t:'أرسلتِ '+PNM(l.pk),sub:'إرسال للنشر'})});
+ DV().log.forEach(l=>{if(l.t!=='done')return;const s=dvS(l.sid);if(!s)return;const g=DV().goals.find(x=>x.id===s.g);A.push({d:l.d,dom:g&&g.key==='en'?'en':'net',t:'خلّصتِ جلسة «'+s.n+'»',sub:g?g.n:''})});
+ TD().nt.forEach(x=>{if(x.done&&x.dd)A.push({d:x.dd,dom:'net',t:'خلّصتِ «'+x.t+'»',sub:'الشبكات'})});
+ const W=WP();Object.keys(W).forEach(k=>{const P=W[k];if(P.res==='yes')A.push({d:add(k,6),dom:'woop',t:'غلبتي عقبة: '+(P.ob||P.i),sub:'خطة الأسبوع'})});
+ (S.wins||[]).forEach(w=>A.push({d:w.d,dom:w.c,t:w.t,sub:WC[w.c]||'',id:w.id}));
+ return A.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+function achSum(ym,en){const L=achList().filter(a=>a.d.slice(0,7)===ym),c=f=>L.filter(f).length;
+ const steps=c(a=>['thesis','local','sa','sb'].includes(a.dom)&&!a.big),sent=c(a=>a.big),net=c(a=>a.dom==='net'),eng=c(a=>a.dom==='en'),wo=c(a=>a.dom==='woop'),noc=L.filter(a=>a.dom==='noc').slice(0,3).map(a=>a.t);
+ const o=[];
+ if(en){if(steps)o.push(`Completed ${steps} step${steps>1?'s':''} on my MSc thesis and research papers.`);if(sent)o.push(`Submitted ${sent>1?sent+' research papers':'a research paper'} for publication.`);if(net)o.push(`Completed ${net} networking study session${net>1?'s':''}.`);if(eng)o.push(`Completed ${eng} English study session${eng>1?'s':''}.`);if(noc.length)o.push('At work (NOC): '+noc.join('; ')+'.');if(wo)o.push(`Overcame ${wo} recurring obstacle${wo>1?'s':''} through weekly planning.`)}
+ else{if(steps)o.push('أنجزتُ '+cnt(steps,'خطوة','خطوتين','خطوات')+' في الرسالة والأبحاث.');if(sent)o.push(sent>1?'أرسلتُ '+AR(sent)+' أبحاث للنشر.':'أرسلتُ بحثاً للنشر.');if(net)o.push('أكملتُ '+cnt(net,'جلسة','جلستين','جلسات')+' لتعلّم الشبكات.');if(eng)o.push('أكملتُ '+cnt(eng,'جلسة','جلستين','جلسات')+' لتعلّم اللغة الإنجليزية.');if(noc.length)o.push('في العمل: '+noc.join('، ')+'.');if(wo)o.push('تغلّبتُ على '+cnt(wo,'عقبة','عقبتين','عقبات')+' بالتخطيط الأسبوعي.')}
+ return o.join(' ')}
+const MNA=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+function achPage(){const k=todayK(),ym=k.slice(0,7),L=achList(),mo=L.filter(a=>a.d.slice(0,7)===ym).length,pv=add(ym+'-01',-1).slice(0,7),sa=achSum(ym),sp=achSum(pv);
+ const show=achMore?L:L.slice(0,40);let last='';
+ return `<div class="pageh"><div class="pht"><h2>سجل إنجازاتي</h2></div><p class="phs">${mo?'هذا الشهر: '+AR(mo)+' إنجاز':'كل شي تكمّلينه يتجمع هنا'}</p></div>
+ <section class="lsec"><h3>ضيفي إنجاز</h3><div class="wcat">${Object.entries(WC).map(([c,l])=>`<button class="${winCat===c?'on':''}" data-wincat="${c}">${l}</button>`).join('')}</div><div class="sadd"><input id="winin" maxlength="160" placeholder="مثلاً: تابعت مشكلة بالشبكة وعرفت سببها من PRTG"><button data-winadd aria-label="إضافة">+</button></div></section>
+ <section class="lsec"><h3>ملخص ${MNA[+ym.slice(5)-1]}</h3>${sa?`<div class="achs"><p>${esc(sa)}</p><div class="wpb"><button data-achcp="ar:${ym}">نسخ بالعربي</button><button data-achcp="en:${ym}">Copy in English</button></div></div>`:'<p class="lnote">بعد ما أكو إنجازات هذا الشهر.</p>'}
+ ${sp?`<details class="lmini" data-sec="achpv" ${OPEN.achpv?'open':''}><summary>ملخص ${MNA[+pv.slice(5)-1]}</summary><div class="achs"><p>${esc(sp)}</p><div class="wpb"><button data-achcp="ar:${pv}">نسخ بالعربي</button><button data-achcp="en:${pv}">Copy in English</button></div></div></details>`:''}</section>
+ <section class="lsec"><h3>كل الإنجازات</h3>${show.map(a=>{const h=a.d!==last?`<p class="achd">${fd(a.d)}</p>`:'';last=a.d;return h+`<div class="lr achr"><span><b>${esc(a.t)}</b>${a.sub?`<small>${esc(a.sub)}</small>`:''}</span>${a.id?`<button class="x" data-windel="${a.id}" aria-label="حذف">×</button>`:''}</div>`}).join('')||'<p class="lnote">ما أكو إنجازات بعد. أول خطوة تكمّليها تطلع هنا.</p>'}
+ ${!achMore&&L.length>40?'<button class="lmore" data-achmore>عرض الكل ‹</button>':''}</section>`}
+function lastWin(dom){return achList().find(a=>a.dom===dom)}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-wincat],#app [data-winadd],#app [data-windel],#app [data-achcp],#app [data-achmore]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset;
+ if(a.wincat){winCat=a.wincat;render();return}
+ if(a.achmore!==undefined){achMore=true;render();return}
+ if(a.achcp){const [lg,ym]=a.achcp.split(':'),t=achSum(ym,lg==='en'),ok=()=>flash(lg==='en'?'✓ Copied':'✓ انتسخ');try{navigator.clipboard.writeText(t).then(ok,()=>{fb()})}catch(x){fb()}
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(y){flash('ما انتسخ')}ta.remove()}return}
+ if(a.winadd!==undefined){const v=clip(document.getElementById('winin').value,160);if(!v){flash('اكتبي الإنجاز');return}(S.wins||(S.wins=[])).push({id:uid(),d:todayK(),t:v,c:winCat});flash('✓ انضاف')}
+ else if(a.windel){if(!confirm('تحذفين هذا الإنجاز؟'))return;S.wins=(S.wins||[]).filter(w=>w.id!==a.windel)}
+ save();render();if(a.winadd!==undefined)setTimeout(()=>{const i=document.getElementById('winin');if(i)i.focus()},60)},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target||e.target.id!=='winin')return;e.preventDefault();const b=document.querySelector('#app [data-winadd]');if(b)b.click()},true);
+WHYS.push(['سجل إنجازاتي','أقوى مصدر لثقة الإنسان بقدرته هو تجاربه الناجحة هو نفسه. لذلك يتجمع كل ما تكمّلينه بمكان واحد، ويطلع إنجاز قديم جنب التنبيه.','Bandura, A. (1977). Psychological Review, 84(2), 191–215.']);
 
 render();
 }</script>
