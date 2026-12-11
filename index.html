@@ -862,6 +862,14 @@ html,body{overflow-x:hidden!important}
 .fseg button{min-height:38px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--mute)}
 .fseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .momf{height:150px}
+
+/* v20 */
+.roadh .rhb{display:flex;gap:6px}
+.ordb{display:flex;flex-direction:column;gap:4px;flex:none}
+.ordb button{width:36px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:12px;padding:0}
+.ordb button:disabled{opacity:.3}
+.road.ordm .st{cursor:default}
+.fsum p{margin:0 0 8px;font-size:14.5px;line-height:1.8;color:var(--ink)}.fsum p:last-child{margin:0}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -3122,15 +3130,16 @@ function rdTasks(){const k=todayK(),T0=TD(),L=[];
 function puffHTML(art){const P8=[[90,0],[64,64],[0,90],[-64,64],[-90,0],[-64,-64],[0,-90],[64,-64]];return `<div class="puff" aria-hidden="true">${STK[art]||''}${P8.map(([x,y])=>`<i style="--x:${x}px;--y:${y}px"></i>`).join('')}</div>`}
 function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=>x.state!=='done'),dn=L.filter(x=>x.state==='done'),sent=PKS.filter(isSent);
  const now={};L.forEach(x=>now[x.key]=x.state);const pf=tkPrev&&tkPrev.k===k?L.find(x=>tkPrev.s[x.key]!=='done'&&x.state==='done'):null;tkPrev={k,s:now};
- const GP={};R.N.forEach(n=>GP[n.key]=n.g);const hp=x=>x.pri&&PK5.includes(x.key)&&!dayShut();
- const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b>${nxOf(x.key)?`<small class="nxl">تكملين من: ${esc(nxOf(x.key))}</small>`:`<small>${esc(subOf(x))}</small>`}${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i>${hp(x)?pushHTML(x.key):''}</div>`};
+ const GP={};R.N.forEach(n=>GP[n.key]=n.g);const hp=x=>!ordMode&&x.pri&&PK5.includes(x.key)&&!dayShut();const man=(S.tord||[]).length>0;
+ const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${(man?i===0:x.cur)?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${ordMode?'':x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b>${nxOf(x.key)?`<small class="nxl">تكملين من: ${esc(nxOf(x.key))}</small>`:`<small>${esc(subOf(x))}</small>`}${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span>${ordMode?`<span class="ordb"><button data-ordup="${x.key}" aria-label="لفوق"${i===0?' disabled':''}>▲</button><button data-orddn="${x.key}" aria-label="لجوّا"${i===op.length-1?' disabled':''}>▼</button></span>`:'<i class="chev">‹</i>'}${hp(x)?pushHTML(x.key):''}</div>`};
  const top=!op.length?'done':R.cur&&R.cur.key==='net'?'net':'papers';
- return `<header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
+ return `${qtHTML()}
+ <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
- ${roadHead()}
- ${dayShut()?sdTaskHTML():op.length?`<div class="road">${op.map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}${frzHTML(R)}
  ${dayShut()?'':todayTiles()}
  ${nudgeHTML(R.N.filter(n=>LIFEK.includes(n.key)))}
+ ${roadHead()}
+ ${dayShut()?sdTaskHTML():op.length?`<div class="road${ordMode?' ordm':''}">${ordered(op).map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}${frzHTML(R)}
  ${dn.length?`<section class="rsec"><h3>مكتملة اليوم</h3>${dn.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>✓</i></button>`).join('')}</section>`:''}
  ${subHTML(sent,R)}
  ${pf?actHTML(pf.key==='net'?'net':pf.key==='en'?'en':'papers',pf.t):''}`}
@@ -3143,7 +3152,7 @@ function lifePage0(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k)
  const N=nudgeList(LIFEK.filter(x=>x!=='work'||X.work)),PRI=new Set(N.filter(n=>!n.ok).map(n=>n.key)),pb=key=>PRI.has(key)?' <em class="pri">أولوية</em>':'';
  const EVD=`<section class="lsec"><h3>كل يوم</h3>${row('data-lq',qd,'قراءة القرآن'+pb('quran'),qd?'قرأتِ ورد اليوم':qp?'قرأتِ جزءاً':'ربع ساعة','')}${qd?'':`<button class="lmore" data-rtgo="quran">ابدئي الربع ساعة ‹</button>`}${row('data-lsq',sq>0,'الصدقة'+pb('sadaqa'),sq?'تصدّقتِ اليوم':'ولو بشي قليل','')}</section>`;
  const pf=pendingAct;pendingAct=null;
- return `${qtHTML()}<header class="rh lh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)}</small><h1>حياتي</h1></div>${gearB()}</header>
+ return `<header class="rh lh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)}</small><h1>حياتي</h1></div>${gearB()}</header>
  ${nudgeHTML(N,1)}${sdCard()}${ill('pray')}
  <section class="lsec"><h3 class="prh"><span>الصلوات${EXC().on?'':pb('pray')}</span><button class="excb${EXC().on?' on':''}" data-exc>${EXC().on?'✓ معذورة':'معذورة'}</button></h3>${EXC().on?'<p class="lnote">الصلوات ما تنحسب عليج لحد ما تطفين «معذورة».</p>':''}${pr}</section>
  ${PRI.has('quran')||PRI.has('sadaqa')?EVD:''}
@@ -3499,9 +3508,8 @@ function exReports(){const A=AX(),k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-
  return `<div class="pageh"><small>${fd(ds[0])} – ${fd(ds[6])}</small><div class="pht"><h2>تقرير الأسبوع</h2></div><p class="phs">اللي صار فعلاً. فتح الملف أو البدء ما ينحسب نتيجة.</p></div>
  <div class="kpis">${kpiH('مهام خلصت',AR(done),'',dlt(done,doneP))}${kpiH('خطوات صغيرة',AR(acts),'',dlt(acts,actsP))}${kpiH('دقائق التركيز',AR(mins),'',dlt(mins,minsP,'دقيقة'))}${kpiH('مرات التأجيل',AR(snz),'',dlt(snz,snzP))}</div>
  <div class="card chc"><div class="chh"><h3>التركيز يومياً</h3><small>بالدقائق</small></div>${colCh(fc)}<p class="chn">جلسات كاملة (٢٥ دقيقة أو أكثر): ${AR(full)}${startedNot?' · بديتِ '+AR(startedNot)+' مهام وما خلصت':''}</p></div>
- <div class="card chc"><div class="chh"><h3>تقدّم المشاريع</h3><small>من ١٠٠</small></div>${hBar(pj,{max:100,track:1})}</div>
- <div class="card chc"><div class="chh"><h3>ليش تأجّلت المهام</h3><small>عدد المرات</small></div>${wy.length?hBar(wy):'<p class="chn" style="margin:0">ما تأجّلت ولا مهمة بسبب مسجّل هذا الأسبوع.</p>'}</div>
- <div class="card chc"><div class="chh"><h3>الدوام هذا الأسبوع</h3><small>${S7.rec.length?'بالوقت '+AR(ot)+' من '+AR(S7.rec.length):'ما مسجّل'}</small></div><div class="cal7 att">${at}</div><p class="chl"><span><i class="lk k4"></i>بالوقت</span><span><i class="lk k1"></i>متأخرة (الرقم دقائق)</span><span><i class="lk k3"></i>ما مسجّل</span></p><button class="chgo" data-v="cal">تقويم الشهر وتعديل الأوقات ‹</button></div>
+ <div class="card chc"><div class="chh"><h3>تقدّم المشاريع</h3><small>من ١٠٠</small></div>${hBar(pj,{max:100,track:1})}<p class="chn">النسبة من الشغل اللي خلص بكل مشروع. المشروع اللي ما يتحرك من أسبوع لأسبوع هو اللي يحتاج خطوة.</p></div>
+ <div class="card chc"><div class="chh"><h3>ليش تأجّلت المهام</h3><small>عدد المرات</small></div>${wy.length?hBar(wy)+'<p class="chn">السبب الأطول هو اللي تحليه أول. إذا المهمة كبيرة قسّميها، وإذا ما عندج طاقة حطيها بوقت تركيزج العالي.</p>':'<p class="chn" style="margin:0">ما تأجّلت ولا مهمة بسبب مسجّل هذا الأسبوع.</p>'}</div>
  <div class="card chc"><div class="chh"><h3>بانتظار شخص آخر</h3><small>${waits.length?AR(waits.length):''}</small></div>${waits.map(w=>`<p class="wtl">${esc(w)}</p>`).join('')||'<p class="chn" style="margin:0">ولا شي.</p>'}</div>`}
 // attendance calendar
 function attCell(k){const E=EX(),r=E.att[k],late=exLate(r),t=todayK(),f0=Object.keys(E.att).sort()[0]||t;
@@ -3602,7 +3610,7 @@ function estCard(){const R=estDone(),m=estMult();
 function axLog(type,o){axLog0(type,o);if(type==='sess'&&o&&o.tid&&+o.min>0){const f=axFind(o.tid);S.sEnd={tid:o.tid,pk:f?f.pk:'',min:+o.min}}}
 function playerHTML(){const e=sEndHTML();if(e)return e;const h=playerHTML0();return h&&AX().sess&&h.includes('<div class="plnx">')?h.replace('<div class="plnx">',sessExtra()+'<div class="plnx">'):h}
 function axSessHTML(t){const h=axSessHTML0(t);return h?h.replace(/<\/div>$/,sessExtra()+'</div>'):h}
-function roadHead(){return roadHead0()+ghNow()}
+
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-ue],#app [data-parkadd],#app [data-parkto],#app [data-parkdel],#app [data-sendsave],#app [data-sendskip]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const a=b.dataset;
  if(a.ue){const[tid,m]=a.ue.split(':'),f=axFind(tid);if(f){f.t.ue=+m;flash('انحفظ التقدير')}}
  else if(a.parkadd){const el=document.getElementById('parkin'),v=clip(el?el.value:'',140);if(!v){if(el)el.focus();return}const f=axFind(a.parkadd);PARK().push({id:uid(),t:v,d:todayK(),pk:f?f.pk:'',done:0});flash('انحفظت، ارجعي لشغلج')}
@@ -3622,13 +3630,39 @@ function nextOf(pk){const P=AX().p[pk];if(!P)return '';const op=P.tasks.filter(t
 function subOf(x){if(!/شنو سويتي/.test(x.sub||''))return x.sub;const n=nextOf(x.key);return n?'الجاية: '+n:'ماكو خطوة جاية · ضيفي وحدة'}
 function fuPage(){const k=todayK(),ds=wkDays(k),strip=h=>h.replace(/^\s*<div class="pageh">[\s\S]*?<\/p><\/div>/,'');
  const seg=`<div class="fseg" role="tablist">${[['all','الأسبوع'],['proj','المشاريع'],['att','الدوام']].map(([v,l])=>`<button role="tab" data-fut="${v}" class="${fuTab===v?'on':''}" aria-selected="${fuTab===v}">${l}</button>`).join('')}</div>`;
- const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():strip(fuPage1());
+ const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():fuWeek();
  return `<header class="rh"><div class="rht"><small>الأسبوع ${fd(ds[0])} – ${fd(ds[6])}</small><h1>التقرير</h1></div>${gearB()}</header>${seg}${body}
  <div class="idxl" style="margin-top:6px"><button class="idxr arcr" data-v="arc"><span class="fi">${ICARC}</span><span class="it"><b>أرشيفي</b><small>إنجازاتي، النجوم، المحاولات، الرسائل</small></span><span class="ia">‹</span></button></div>`}
 function lifePage(){return lifePage0()+`<div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button></div>`}
 function setPage(){return exSettings()+`<div class="setl" style="margin-top:14px"><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-fut]');if(!b)return;e.stopImmediatePropagation();fuTab=b.dataset.fut;render();scrollTo(0,0)},true);
 
+// ===== v20: reorder tasks by hand; a shorter report that says what each number means =====
+let ordMode=false;
+function ordered(op){const O=S.tord||[];return op.map((x,i)=>[x,i]).sort((a,b)=>{const ia=O.indexOf(a[0].key),ib=O.indexOf(b[0].key);return (ia<0?1000+a[1]:ia)-(ib<0?1000+b[1]:ib)}).map(p=>p[0])}
+function roadHead(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><span class="rhb"><button class="excb${ordMode?' on':''}" data-ordm>${ordMode?'✓ خلصت الترتيب':'ترتيب'}</button><button class="excb${on?' on':''}" data-spr>${on?'✓ وضع التسليم':'وضع التسليم'}</button></span></div>${on?'<p class="lnote">وضع التسليم شغّال: الشبكات والإنجليزية مجمّدة، وعدّاد الترك واكف إلهن.</p>':''}${ordMode?'<p class="lnote">حرّكي المهام بالأسهم. الترتيب ينحفظ ويبقى لحد ما تغيّريه.</p>':ghNow()}`}
+function fuWeek(){const k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-1)),sofar=ds.filter(d=>d<=k),st=cStart();
+ const real=sofar.filter(d=>d>=st&&cDay(d)).length,realN=sofar.filter(d=>d>=st).length,realP=pds.slice(0,sofar.length).filter(d=>d>=st&&cDay(d)).length,dN=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?AR(n)+' أيام':AR(n)+' يوم';
+ const W=rwAt(k),WP=rwAt(pds[0]),rp=W.n?Math.round(W.o/W.n*100):null,rpp=WP.n?Math.round(WP.o/WP.n*100):null;
+ let pn=0,pd=0,qd=0;sofar.forEach(d=>{const w=worshipDay(d);pn+=w.n;pd+=prDen(d);if(w.q)qd++});
+ const fW=sofar.reduce((a,d)=>a+fMin(d),0),fP=pds.reduce((a,d)=>a+fMin(d),0);
+ const weak=W.rows.filter(r=>r.n&&r.o<r.n).sort((a,b)=>a.o/a.n-b.o/b.n)[0];
+ const L=[];
+ if(realN)L.push((real?'اشتغلتي خطوة حقيقية على الرسالة أو البحوث '+(real===realN?'كل يوم لحد هسه':dN(real)+' من '+AR(realN)):'ما سجلتي خطوة حقيقية على الرسالة أو البحوث هذا الأسبوع')+(realP||real?(real>realP?'، أكثر من نفس الأيام بالأسبوع اللي قبله.':real<realP?'، أقل من نفس الأيام بالأسبوع اللي قبله.':'، مثل الأسبوع اللي قبله.'):'.'));
+ if(weak)L.push('أضعف قاعدة هي «'+weak.x.sh+'»، فهي اللي تستاهل تركيزج الأسبوع الجاي.');else if(W.n)L.push('التزمتي بكل القواعد اللي سجلتيها.');
+ if(pd)L.push(pn>=pd?'الصلوات كاملة.':'فاتتج '+AR(pd-pn)+' صلوات من '+AR(pd)+'.');
+ const G=ghData(),E=estDone();
+ return `<div class="card chc fsum"><div class="chh"><h3>خلاصة الأسبوع</h3></div>${L.length?L.map(x=>`<p>${x}</p>`).join(''):'<p>بعد ماكو تسجيل كافي هذا الأسبوع.</p>'}</div>
+ <div class="kpis">${kpiH('أيام بيها خطوة حقيقية',AR(real),'من '+AR(realN),'الهدف: خطوة وحدة على الأقل كل يوم')}${kpiH('الالتزام بالقواعد',rp==null?'—':AR(rp),rp==null?'':'٪',rp==null?'تبدأ المتابعة من اليوم':(rpp!=null?'الأسبوع اللي قبله '+AR(rpp)+'٪':AR(W.o)+' من '+AR(W.n)))}${kpiH('الصلوات',AR(pn),'من '+AR(pd),'القرآن '+AR(qd)+' من '+AR(sofar.length)+' أيام')}${kpiH('دقائق التركيز',AR(fW),'',dlt(fW,fP,'دقيقة'))}</div>
+ <div class="card chc"><div class="chh"><h3>القواعد والعبادات</h3><small>يوم بيوم</small></div>${wkGrid(W,k)}${wkLeg()}<p class="chn">كل عمود يوم. الصف اللي بيه مربعات فاضية أو ✗ هو العادة اللي دا تفلت.</p></div>
+ ${consCal()}
+ ${G.n>=5?ghCard():''}${E.length?estCard():''}
+ ${woopFU()}`}
+
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-ordm],#app [data-ordup],#app [data-orddn]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset;
+ if(a.ordm!==undefined){ordMode=!ordMode;render();return}
+ const R0=rdTasks(),cur=ordered(R0.L.filter(x=>x.state!=='done')).map(x=>x.key),key=a.ordup||a.orddn,i=cur.indexOf(key),j=a.ordup?i-1:i+1;if(i<0||j<0||j>=cur.length)return;
+ [cur[i],cur[j]]=[cur[j],cur[i]];const rest=(S.tord||[]).filter(x=>!cur.includes(x));S.tord=cur.concat(rest);save();render()},true);
 render();
 }</script>
 </body></html>
