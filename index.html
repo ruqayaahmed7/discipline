@@ -803,6 +803,20 @@ html,body{overflow-x:hidden!important}
 .pw.q-set i{border-color:var(--ink)}
 .pw.q-fut{cursor:default}.pw.q-fut i{border-style:dashed;opacity:.6}
 .pw.tsel i{outline:2px solid var(--cg3);outline-offset:1px}
+
+/* v16 push track */
+.push{display:block;width:100%;margin:0;padding:0 56px 10px 12px;border:0;border-radius:0;background:var(--card);font:inherit;color:var(--ink);cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
+.psv{display:block;width:100%;height:auto;overflow:visible}
+.pst{stroke:var(--cg1);stroke-width:2;stroke-linecap:round;fill:none}
+.psp{stroke:var(--cg3);stroke-width:2;stroke-linecap:round;fill:none}
+.psg{stroke:var(--cg2);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:2 3;fill:none}
+.psb{fill:var(--cg0);stroke:var(--ink);stroke-width:1.6}
+.psf path{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.psf circle{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.pss{stroke:var(--cg2);stroke-width:1.5;stroke-linecap:round}
+.pcap{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;font-size:12px;color:var(--mute)}
+.pcap b{font-weight:700;color:var(--ink)}
+.push:active .psb{fill:var(--cg1)}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -3244,7 +3258,7 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 function SPR(){if(!S.spr)S.spr={on:false};return S.spr}
 function inSpr(d){const P=S.spr;if(P&&P.on&&P.f&&d>=P.f)return true;return (S.sprR||[]).some(r=>d>=r.f&&d<=r.t)}
 function nudgeHTML(N,life){if(!life&&dayShut())return '';return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key),lv=n.ok?'':n.g>=14?' lv3':n.g>=7?' lv2':'',w=!L&&!n.ok?lastWin(n.key):null,ten=!L&&!n.ok&&!life;
- return `<div class="ndw2${lv}"><button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>${ten?`<button class="tenb" data-ten="${n.key}">خطوة ١٠ دقائق الآن</button>`:''}</div>`}).join('')}</section>`:''}
+ return `<div class="ndw2${lv}"><button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>${ten?pushHTML(n.key):''}</div>`}).join('')}</section>`:''}
 function roadHead(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><button class="excb${on?' on':''}" data-spr>${on?'✓ وضع التسليم':'وضع التسليم'}</button></div>${on?'<p class="lnote">وضع التسليم شغّال: الشبكات والإنجليزية مجمّدة، وعدّاد الترك واكف إلهن.</p>':''}`}
 function frzHTML(R){return R.F&&R.F.length?`<details class="lmini frz" data-sec="frz" ${OPEN.frz?'open':''}><summary>مجمّدة مؤقتاً (${AR(R.F.length)})</summary>${R.F.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>‹</i></button>`).join('')}</details>`:''}
 // submissions
@@ -3483,6 +3497,19 @@ window.addEventListener('click',e=>{document.querySelectorAll('.ctip').forEach(x
  const w=d.offsetWidth,h=d.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=r.top-h-8;if(y<8)y=r.bottom+8;d.style.left=x+'px';d.style.top=(y+scrollY)+'px';
  clearTimeout(tipT);tipT=setTimeout(()=>{d.remove();t.classList.remove('tsel')},2800)},true);
 addEventListener('scroll',()=>{document.querySelectorAll('.ctip').forEach(x=>x.remove())},{passive:true});
+
+// ===== v16: the 10-minute start becomes a push track; each project shows its own progress =====
+function pushPct(key){if(key==='net'){const g=DV().goals.find(x=>x.key==='net');if(!g)return 0;const p=dvProg(g);return p.n?Math.round(p.comp/p.n*100):0}return Math.max(0,Math.min(100,axProg(key)||0))}
+function pushSVG(p){const f=p/100,G=50,x0=56,x1=292,cx=x0+f*(x1-x0),h=12.5,th=(1-f)*24,rad=th*Math.PI/180,cy=G-h*(Math.cos(rad)+Math.sin(rad)),rx=(f*h).toFixed(1),done=p>=100;
+ const a=(done?6:38-f*28)*Math.PI/180,fx=done?cx-50:cx-h-6-14*Math.sin(a)-5,hy=G-16,sx=fx+14*Math.sin(a),sy=hy-14*Math.cos(a),hx=sx+5.6*Math.sin(a),hd=sy-5.6*Math.cos(a),n=v=>v.toFixed(1);
+ const arms=done?`M${n(sx)} ${n(sy+2)}l6 5M${n(sx)} ${n(sy+2)}l-5 6`:`M${n(sx)} ${n(sy+2)}L${n(cx-h-1)} ${n(cy+1)}M${n(sx)} ${n(sy+4)}L${n(cx-h-1)} ${n(cy+5)}`;
+ const legs=done?`M${n(fx)} ${hy}l8 16M${n(fx)} ${hy}l-7 9l-2 7`:`M${n(fx)} ${hy}L${n(fx-10)} ${G}M${n(fx)} ${hy}l5 8l-1 8`;
+ const spd=done?`<path d="M${n(cx-34)} ${G-17}h11M${n(cx-32)} ${G-11}h9M${n(cx-34)} ${G-5}h11" class="pss"/>`:'';
+ return `<svg class="psv" viewBox="0 8 320 48" aria-hidden="true"><g transform="translate(320 0) scale(-1 1)">
+ <path d="M10 ${G}H310" class="pst"/><path d="M10 ${G}H${n(done?310:cx)}" class="psp"/><path d="M310 ${G-16}v16" class="psg"/>
+ <rect x="${n(cx-h)}" y="${n(cy-h)}" width="${2*h}" height="${2*h}" rx="${rx}" transform="rotate(${n(th)} ${n(cx)} ${n(cy)})" class="psb"/>
+ <g class="psf"><path d="M${n(fx)} ${hy}L${n(sx)} ${n(sy)}${arms}${legs}"/><circle cx="${n(hx)}" cy="${n(hd)}" r="4"/></g>${spd}</g></svg>`}
+function pushHTML(key){const p=pushPct(key);return `<button class="push" data-ten="${key}" aria-label="${esc('خطوة ١٠ دقائق الآن · '+DNAME[key]+' '+p+'٪')}">${pushSVG(p)}<span class="pcap"><span>ادفعي ١٠ دقايق</span><b>${AR(p)}٪</b></span></button>`}
 
 render();
 }</script>
