@@ -817,6 +817,14 @@ html,body{overflow-x:hidden!important}
 .pcap{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;font-size:12px;color:var(--mute)}
 .pcap b{font-weight:700;color:var(--ink)}
 .push:active .psb{fill:var(--cg1)}
+
+/* v17 order */
+.st.hasp{flex-wrap:wrap}
+.st.hasp .push{flex-basis:100%;order:9;padding:6px 4px 0;background:transparent;margin:0}
+.st .stt .ndw{font-size:11.5px}
+.arcr{align-items:center}
+.arcr .fi{width:34px;height:30px;flex:none;display:flex;margin-inline-end:10px}.arcr .fi svg{width:100%;height:100%}
+.arcr em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink);margin-inline-start:8px}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -1062,7 +1070,7 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
 
 const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6\"/></svg>","rev":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
 const CHAP=[['plan','الخطة'],['day','اليوم'],['mon','المراجعة']];
-function parentOf(v){return {cons:'day',gal:'day',ltr:'day',paper:'day',ach:'day',woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
+function parentOf(v){return {arc:'day',cons:'day',gal:'day',ltr:'day',paper:'day',ach:'day',woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
 function backOf(v){if(['day','life','set'].includes(v))return null;const p=navFrom[v]&&navFrom[v]!==v?navFrom[v]:parentOf(v);return p?[p,'رجوع']:null}
 function chapOf(v){const p=parentOf(v)||v;return CHAP.findIndex(c=>c[0]===p)}
 const ICO={plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
@@ -2458,8 +2466,8 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach','cons','gal','ltr','paper'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,cons:consPage,gal:galPage,ltr:ltrPage,paper:paperPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
-const PGO={idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,ach:2.6,cons:2.6,gal:2.6,ltr:2.6,paper:2.6,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach','arc','cons','gal','ltr','paper'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,arc:arcPage,cons:consPage,gal:galPage,ltr:ltrPage,paper:paperPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
+const PGO={arc:2.55,idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,ach:2.6,cons:2.6,gal:2.6,ltr:2.6,paper:2.6,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
 function flipClone(html,y,cls){const w=document.createElement('div');w.className='flipw '+cls;w.setAttribute('aria-hidden','true');w.innerHTML='<div class="flipp"><div class="flipi"></div></div>';const i=w.querySelector('.flipi');i.innerHTML=html;i.querySelectorAll('nav.tabs,.sh').forEach(e=>e.remove());i.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(t=>{if(t.name==='id'||t.name.startsWith('data-'))e.removeAttribute(t.name)})});w.inert=true;i.style.transform='translateY('+(-y)+'px)';document.body.appendChild(w);return w}
 function flipRun(f){document.querySelectorAll('.flipw').forEach(x=>x.remove());const ws=[];if(f.dir>0)ws.push(flipClone(f.old,f.y,'nx'));else{ws.push(flipClone(f.old,f.y,'st'));ws.push(flipClone(app.innerHTML,0,'pv'))}let done=0;const end=()=>{if(done)return;done=1;ws.forEach(w=>w.remove())};ws[ws.length-1].querySelector('.flipp').addEventListener('animationend',e=>{if(e.target.classList.contains('flipp')&&!e.pseudoElement)end()});setTimeout(end,1100)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
@@ -3077,13 +3085,14 @@ function rdTasks(){const k=todayK(),T0=TD(),L=[];
 function puffHTML(art){const P8=[[90,0],[64,64],[0,90],[-64,64],[-90,0],[-64,-64],[0,-90],[64,-64]];return `<div class="puff" aria-hidden="true">${STK[art]||''}${P8.map(([x,y])=>`<i style="--x:${x}px;--y:${y}px"></i>`).join('')}</div>`}
 function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=>x.state!=='done'),dn=L.filter(x=>x.state==='done'),sent=PKS.filter(isSent);
  const now={};L.forEach(x=>now[x.key]=x.state);const pf=tkPrev&&tkPrev.k===k?L.find(x=>tkPrev.s[x.key]!=='done'&&x.state==='done'):null;tkPrev={k,s:now};
- const st=(x,i)=>`<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small>${x.pri||x.ret?`<span class="bdg">${x.pri?'<em class="pri">أولوية</em>':''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i></div>`;
+ const GP={};R.N.forEach(n=>GP[n.key]=n.g);const hp=x=>x.pri&&PK5.includes(x.key)&&!dayShut();
+ const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i>${hp(x)?pushHTML(x.key):''}</div>`};
  const top=!op.length?'done':R.cur&&R.cur.key==='net'?'net':'papers';
  return `${qtHTML()}
- <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div><div class="hside"><button class="plb" data-v="fu" aria-label="نبتتي">${plantSVG(plantState())}</button></div></header>
+ <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div></header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
  ${dayShut()?'':todayTiles()}
- ${nudgeHTML(R.N)}
+ ${nudgeHTML(R.N.filter(n=>LIFEK.includes(n.key)))}
  ${roadHead()}
  ${dayShut()?sdTaskHTML():op.length?`<div class="road">${op.map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}${frzHTML(R)}
  ${dn.length?`<section class="rsec"><h3>مكتملة اليوم</h3>${dn.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>✓</i></button>`).join('')}</section>`:''}
@@ -3376,7 +3385,7 @@ function todayTiles(){const k=todayK(),lt=ltrToday(),un=ltrUnlocked(),cw=wkStart
  if(P&&now)L+=`<p class="tline"><b>خطتج هسه:</b> ${wpIf(P)}</p>`;
  if(fri&&P&&P.res==null)L+=`<div class="tline tq"><span>نفعت خطة هذا الأسبوع؟</span><button data-wpres="yes">نفعت</button><button data-wpres="no">ما نفعت</button></div>`;
  return `<div class="tiles">${tL}${tP}${tR}</div>${L}`}
-function fuGrid(){const k=todayK(),n=achList().filter(a=>a.d.slice(0,7)===k.slice(0,7)).length,cp=consPts().length,gl=GAL().length,lo=(S.ltrA||[]).length;
+function fuGrid0(){const k=todayK(),n=achList().filter(a=>a.d.slice(0,7)===k.slice(0,7)).length,cp=consPts().length,gl=GAL().length,lo=(S.ltrA||[]).length;
  const t=(v,ic,b,s,w)=>`<button class="ftile${w?' wide':''}" data-v="${v}"><span class="fi">${ic}</span><span class="ft"><b>${b}</b><small>${s}</small></span><i>‹</i></button>`;
  return `<section class="rsec"><h3>Follow up</h3><div class="fgrid">${t('fu',STK.badge,'النقاط والتقرير المفصّل','اليوم '+AR(ptsDay(k).total)+' نقطة · نبتتي '+plantMsg(plantState()),1)}${t('ach',STK.rosette,'سجل إنجازاتي',n?'هذا الشهر '+AR(n):'—')}${t('cons',STK.star,'خريطة الأثر',AR(cp)+' نجمة')}${t('gal',ICFRAME,'متحف المحاولات',gl?AR(gl)+' لوحة':'—')}${t('ltr',ENV,'رسائلي',lo?AR(lo)+' انفتحت':'—')}</div></section>`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-ltrinfo]');if(!b)return;e.stopImmediatePropagation();flash('تنفتح لمن تكمّلين خطوة بالرسالة أو البحوث')},true);
@@ -3510,6 +3519,17 @@ function pushSVG(p){const f=p/100,G=50,x0=56,x1=292,cx=x0+f*(x1-x0),h=12.5,th=(1
  <rect x="${n(cx-h)}" y="${n(cy-h)}" width="${2*h}" height="${2*h}" rx="${rx}" transform="rotate(${n(th)} ${n(cx)} ${n(cy)})" class="psb"/>
  <g class="psf"><path d="M${n(fx)} ${hy}L${n(sx)} ${n(sy)}${arms}${legs}"/><circle cx="${n(hx)}" cy="${n(hd)}" r="4"/></g>${spd}</g></svg>`}
 function pushHTML(key){const p=pushPct(key);return `<button class="push" data-ten="${key}" aria-label="${esc('خطوة ١٠ دقائق الآن · '+DNAME[key]+' '+p+'٪')}">${pushSVG(p)}<span class="pcap"><span>ادفعي ١٠ دقايق</span><b>${AR(p)}٪</b></span></button>`}
+
+// ===== v17: order and clarity: project nudges live inside their task, archive gathers keepsakes =====
+const ICARC='<svg viewBox="0 0 48 36" aria-hidden="true"><rect x="7" y="4" width="34" height="8" rx="1.5" fill="#fff" stroke="#37352F" stroke-width="2"/><path d="M10 12v19h28V12" fill="#fff" stroke="#37352F" stroke-width="2" stroke-linejoin="round"/><path d="M19 18h10" stroke="#37352F" stroke-width="2" stroke-linecap="round"/></svg>';
+const PK5=['thesis','local','sa','sb','net'];
+function fuGrid(){const k=todayK();
+ const t=(v,ic,b,s)=>`<button class="ftile wide" data-v="${v}"><span class="fi">${ic}</span><span class="ft"><b>${b}</b><small>${s}</small></span><i>‹</i></button>`;
+ return `<section class="rsec"><h3>Follow up</h3><div class="fgrid">${t('fu',STK.badge,'التقرير','اليوم '+AR(ptsDay(k).total)+' نقطة · نبتتي '+plantMsg(plantState()))}${t('arc',ICARC,'أرشيفي','إنجازاتي، النجوم، المحاولات، الرسائل')}</div></section>`}
+function arcPage(){const k=todayK(),A=achList(),mo=A.filter(a=>a.d.slice(0,7)===k.slice(0,7)).length,cp=consPts().length,gl=GAL().length,lo=(S.ltrA||[]).length;
+ const r=(v,ic,b,s,c)=>`<button class="idxr arcr" data-v="${v}"><span class="fi">${ic}</span><span class="it"><b>${b}</b><small>${s}</small></span><em>${c}</em><span class="ia">‹</span></button>`;
+ return `<div class="pageh"><div class="pht"><h2>أرشيفي</h2></div><p class="phs">اللي سويتيه محفوظ هنا. شغل اليوم بصفحة Task، والأرقام بالتقرير.</p></div>
+ <div class="idxl">${r('ach',STK.rosette,'سجل إنجازاتي',mo?'هذا الشهر '+AR(mo):'كل شي تكمّلينه يتجمع هنا',AR(A.length))}${r('cons',STK.star,'خريطة الأثر','كل خطوة بالرسالة والبحوث نجمة',AR(cp))}${r('gal',ICFRAME,'متحف المحاولات','اللي رجع أو ما نفع، محفوظ بدون حكم',AR(gl))}${r('ltr',ENV,'رسائلي','الرسائل اللي انفتحت',AR(lo))}</div>`}
 
 render();
 }</script>
