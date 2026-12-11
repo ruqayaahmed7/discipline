@@ -625,6 +625,18 @@ html,body{overflow-x:hidden!important}
 .dk.an svg{animation:boil .8s steps(1) infinite}.dk.tr svg{transform-origin:50% 0;animation:swing 2.6s steps(6) infinite}
 .actc{animation-timing-function:steps(16)!important}
 @media (prefers-reduced-motion:reduce){.dk svg{animation:none!important}}
+
+/* v9 weekly plan */
+.wpc{margin:6px 0 14px}.wpc h3{font-size:14px!important;color:var(--mute)!important;margin:0 2px 6px!important}
+.wpn{width:100%;text-align:start;background:var(--accs);border:1px dashed var(--ink);border-radius:10px;padding:14px;font:inherit;font-weight:700;font-size:15px;color:var(--ink)}
+.wps{width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:4px}.wps b{font-size:16px}
+.wpif{color:var(--mute);font-size:13px}.wpc.now .wps{border:1.5px solid var(--ink)}
+.wpnow{font-style:normal;font-size:11px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:2px 9px;align-self:flex-start}
+.wpq{border:1.5px solid var(--ink);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}.wpq small{color:var(--mute)}
+.wpb{display:flex;gap:8px;margin-top:10px}.wpb button{flex:1;height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink)}.wpb button.go{background:var(--ink)!important;color:var(--bg)!important;border:0!important}
+.wpdots{display:flex;gap:6px;margin:4px 2px 16px}.wpdots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.wpdots i.on{background:var(--ink)}
+.wpl{display:block;font-weight:700;font-size:18px;margin:8px 2px 8px}.wpl small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
+.fud .wpfu{display:flex;flex-direction:column;flex:1;min-width:0;color:var(--ink);text-align:start}.wpfu small{color:var(--mute);font-size:12px}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -870,7 +882,7 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
 
 const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6\"/></svg>","rev":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
 const CHAP=[['plan','الخطة'],['day','اليوم'],['mon','المراجعة']];
-function parentOf(v){return {rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
+function parentOf(v){return {woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
 function backOf(v){if(['day','life','set'].includes(v))return null;const p=navFrom[v]&&navFrom[v]!==v?navFrom[v]:parentOf(v);return p?[p,'رجوع']:null}
 function chapOf(v){const p=parentOf(v)||v;return CHAP.findIndex(c=>c[0]===p)}
 const ICO={plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
@@ -2266,8 +2278,8 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
-const PGO={idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','set'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
+const PGO={idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:6,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
 function flipClone(html,y,cls){const w=document.createElement('div');w.className='flipw '+cls;w.setAttribute('aria-hidden','true');w.innerHTML='<div class="flipp"><div class="flipi"></div></div>';const i=w.querySelector('.flipi');i.innerHTML=html;i.querySelectorAll('nav.tabs,.sh').forEach(e=>e.remove());i.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(t=>{if(t.name==='id'||t.name.startsWith('data-'))e.removeAttribute(t.name)})});w.inert=true;i.style.transform='translateY('+(-y)+'px)';document.body.appendChild(w);return w}
 function flipRun(f){document.querySelectorAll('.flipw').forEach(x=>x.remove());const ws=[];if(f.dir>0)ws.push(flipClone(f.old,f.y,'nx'));else{ws.push(flipClone(f.old,f.y,'st'));ws.push(flipClone(app.innerHTML,0,'pv'))}let done=0;const end=()=>{if(done)return;done=1;ws.forEach(w=>w.remove())};ws[ws.length-1].querySelector('.flipp').addEventListener('animationend',e=>{if(e.target.classList.contains('flipp')&&!e.pseudoElement)end()});setTimeout(end,1100)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
@@ -2834,7 +2846,7 @@ function fuPage(){const k=todayK(),SD=['ح','ن','ث','ر','خ','ج','س'],days=
  <p class="idxs">نقاط آخر ٧ أيام حسب الشي</p><div class="card"><ul class="fud">${PTN.map(([key,n])=>`<li><b>${n}</b><span>${AR(wk.reduce((s,[,o])=>s+o[key],0))}</span></li>`).join('')}</ul></div>
  <p class="idxs">آخر مرة</p><div class="card"><ul class="fud">${doms.map(x=>{const j=lastOf(x,M);return `<li class="${j==null||j>=NUDGE_N?'old':''}"><b>${DNAME[x]}${x==='work'?' بالوقت':''}</b><span>${ago(j)}</span></li>`}).join('')}</ul></div>
  <details class="card fuh" data-sec="fuh" ${OPEN.fuh?'open':''}><summary>شلون تنحسب النقاط</summary><ul class="fud">${PTN.map(([,n,r])=>`<li><b>${n}</b><span>${r}</span></li>`).join('')}</ul><p class="note" style="text-align:start">النقاط تنحسب بس من اللي سجّلتيه. اليوم اللي ما بيه تسجيل يطلع صفر.</p></details>
- ${monPage().replace('<h2>المراجعة</h2>','<h2>التقرير المفصّل</h2>')}`}
+ ${woopFU()}${monPage().replace('<h2>المراجعة</h2>','<h2>التقرير المفصّل</h2>')}`}
 window.addEventListener('click',e=>{const bk=e.target.closest&&e.target.closest('#app .bk');if(bk)goingBack=true;
  const b=e.target.closest&&e.target.closest('#app [data-rq],#app [data-lock],#app [data-qtm],#app [data-qtx],#app [data-qtsave],#app [data-qtdel],#app [data-squndo]');if(!b)return;const a=b.dataset,k=todayK();
  if(a.qtx!==undefined){if(b.tagName!=='BUTTON'&&e.target!==b)return;e.stopImmediatePropagation();qtOpen=false;render();return}
@@ -2889,6 +2901,7 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div></header>
  ${nudgeHTML(R.N)}
  ${(()=>{const mo=moment();return mo?`<div class="mom">${ill(mo.sc)}<p class="momt">${esc(mo.t)}</p></div>`:ill(top)})()}
+ ${woopCard()}
  ${op.length?`<div class="road">${op.map(st).join('')}</div>`:`<div class="rall"><h2>خلّصتِ مهام اليوم</h2></div>`}
  ${dn.length?`<section class="rsec"><h3>مكتملة اليوم</h3>${dn.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>✓</i></button>`).join('')}</section>`:''}
  ${sent.length?`<section class="rsec"><h3>المرسلة</h3>${sent.map(pk=>`<div class="rrow">${stk(pk,'sm')}<b>${AXP[pk].n}</b><button class="rbk" data-unsent="${pk}">رجعت</button></div>`).join('')}</section>`:''}
@@ -2971,6 +2984,42 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  else if(a.rcpdel!==undefined){if(!confirm('تحذفين هاي الوصفة؟'))return;S.rcp=RCP().filter(x=>x.id!==rcpId);rcpId=null;view='life'}
  save();render();if(a.ingadd!==undefined)setTimeout(()=>{const i=document.getElementById('ingin');if(i)i.focus()},60)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target||e.target.id!=='ingin')return;e.preventDefault();const b=document.querySelector('#app [data-ingadd]');if(b)b.click()},true);
+
+// ===== v9: weekly plan (wish, outcome, obstacle, if-then) =====
+let woopK=null,woopStep=0,woopD=null;
+function WP(){if(!S.woop)S.woop={};return S.woop}
+function wkStart(k){return add(k,-((parse(k).getDay()+1)%7))}
+const WQ=[['w','شنو تريدين هذا الأسبوع؟','هدف واحد بس. مثلاً: أخلص تصحيحات الفصل الرابع'],['o','شلون راح تحسين لمن يخلص؟','جملة وحدة'],['ob','شنو الشي اللي بداخلج يوكّفج عادةً؟','مثلاً: أرجع من الدوام تعبانة وأمسك الموبايل'],['plan','','']];
+const wpIf=P=>`إذا ${esc(P.i)}، راح ${esc(P.t)}`;
+function woopCard(){const k=todayK(),cw=wkStart(k),W=WP(),P=W[cw],m=nowMin();
+ if(parse(k).getDay()===5){const nw=add(cw,7),N=W[nw];
+  const rev=P&&P.res==null?`<div class="wpq"><b>نفعت خطة هذا الأسبوع؟</b><small>${esc(P.w)}</small><small>${wpIf(P)}</small><div class="wpb"><button data-wpres="yes">نفعت</button><button data-wpres="no">ما نفعت</button></div></div>`:'';
+  return `<section class="wpc"><h3>خطة الأسبوع</h3>${rev}${N?`<button class="wps" data-wpgo="${nw}"><b>الأسبوع الجاي: ${esc(N.w)}</b><small class="wpif">${wpIf(N)}</small></button>`:`<button class="wpn" data-wpgo="${nw}">خططي للأسبوع الجاي · ٤ أسئلة ‹</button>`}</section>`}
+ if(!P)return `<section class="wpc"><h3>خطة الأسبوع</h3><button class="wpn" data-wpgo="${cw}">ما عندج خطة لهذا الأسبوع · ٤ أسئلة ‹</button></section>`;
+ const at=tmn(P.at),now=at!=null&&m>=at-15&&m<=at+120;
+ return `<section class="wpc${now?' now':''}"><h3>خطة الأسبوع</h3><button class="wps" data-wpgo="${cw}">${now?'<em class="wpnow">هسه وقت العقبة</em>':''}<b>${esc(P.w)}</b><small class="wpif">${wpIf(P)}</small></button></section>`}
+function woopPage(){const W=WP(),k=woopK||wkStart(todayK()),pv=W[add(k,-7)];
+ if(!woopD){woopD=Object.assign({w:'',o:'',ob:'',i:'',t:'',at:''},W[k]||(pv&&pv.res==='no'?{ob:pv.ob,i:pv.i,t:pv.t,at:pv.at}:{}))}
+ const D=woopD,st=woopStep,q=WQ[st],cur=k===wkStart(todayK());
+ const body=st<3?`<label class="wpl" for="wpin">${q[1]}</label><textarea id="wpin" class="rci" maxlength="200" placeholder="${q[2]}">${esc(D[q[0]]||'')}</textarea>`
+  :`<label class="wpl" for="wpi">إذا صار…</label><input id="wpi" class="rci" maxlength="140" value="${esc(D.i||D.ob||'')}"><label class="wpl" for="wpt">راح أسوي…</label><input id="wpt" class="rci" maxlength="140" placeholder="خطوة صغيرة واضحة، مثلاً: أفتح الملف عشر دقايق بس" value="${esc(D.t||'')}"><label class="wpl" for="wpat">بأي ساعة يصير عادةً؟ <small>اختياري، حتى تطلعلج الخطة بوقتها</small></label><input id="wpat" class="rci" type="time" value="${esc(D.at||'')}">${pv&&pv.res==='no'&&!W[k]?'<p class="lnote">هاي خطة الأسبوع اللي فات. عدّليها حتى تنفع هالمرة.</p>':''}`;
+ return `<div class="pageh"><small>${cur?'هذا الأسبوع':'الأسبوع الجاي'} · من ${fd(k)}</small><div class="pht"><h2>خطة الأسبوع</h2></div></div><div class="wpdots">${WQ.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>
+ <div class="wpf">${body}<div class="wpb">${st?'<button data-wpstep="-1">السابق</button>':''}<button class="go" data-wpstep="1">${st<3?'التالي':'احفظي الخطة'}</button></div></div>`}
+function woopFU(){const W=WP(),ks=Object.keys(W).sort().reverse();if(!ks.length)return '';const dn=ks.filter(k=>W[k].res!=null),won=dn.filter(k=>W[k].res==='yes').length;
+ return `<p class="idxs">عقباتي${dn.length?' · غلبتي '+AR(won)+' من '+AR(dn.length):''}</p><div class="card"><ul class="fud">${ks.map(k=>{const P=W[k];return `<li><span class="wpfu"><b>${esc(P.ob||P.i)}</b><small>${wpIf(P)} · ${fd(k)}</small></span><span>${P.res==='yes'?'✓ نفعت':P.res==='no'?'ما نفعت':'—'}</span></li>`}).join('')}</ul></div>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-wpgo],#app [data-wpstep],#app [data-wpres]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset,W=WP();
+ if(a.wpgo){woopK=a.wpgo;woopStep=0;woopD=null;view='woop';scrollTo(0,0);render();return}
+ if(a.wpstep){const D=woopD||{},st=woopStep,dir=+a.wpstep;
+  if(st<3){const v=clip(((document.getElementById('wpin')||{}).value)||'',200);D[WQ[st][0]]=v;if(dir>0&&!v){flash('اكتبي جوابج');return}}
+  else{D.i=clip(document.getElementById('wpi').value,140);D.t=clip(document.getElementById('wpt').value,140);D.at=(document.getElementById('wpat').value||'').slice(0,5)}
+  woopD=D;
+  if(dir<0){woopStep=Math.max(0,st-1);render();return}
+  if(st<3){woopStep=st+1;render();setTimeout(()=>{const i=document.getElementById(woopStep<3?'wpin':'wpt');if(i)i.focus()},60);return}
+  if(!D.i||!D.t){flash('كمّلي الخطة');return}
+  const old=W[woopK];W[woopK]={w:D.w,o:D.o,ob:D.ob,i:D.i,t:D.t,at:D.at||'',res:old&&old.res!=null?old.res:null,ts:Date.now()};woopD=null;woopStep=0;view='day';flash('✓ انحفظت الخطة');save();scrollTo(0,0);render();return}
+ if(a.wpres){const P=W[wkStart(todayK())];if(P){P.res=a.wpres;flash(a.wpres==='yes'?'✓ غلبتيها':'خططي للأسبوع الجاي وعدّليها')}save();render()}
+},true);
+WHYS.push(['خطة الأسبوع: الهدف ثم العقبة ثم «إذا… راح…»','تتخيلين النتيجة، بعدين العقبة اللي بداخلج، بعدين تكتبين خطة لحظة العقبة. الطلاب اللي استعملوا هالطريقة حلّوا أسئلة تدريب أكثر بوضوح.','Duckworth, A. L., Grant, H., Loew, B., Oettingen, G., & Gollwitzer, P. M. (2011). Educational Psychology, 31(1), 17–26.']);
 
 render();
 }</script>
