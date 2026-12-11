@@ -3660,7 +3660,7 @@ function fuPage(){const k=todayK(),ds=wkDays(k),strip=h=>h.replace(/^\s*<div cla
  const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():fuWeek();
  return `<header class="rh"><div class="rht"><small>الأسبوع ${fd(ds[0])} – ${fd(ds[6])}</small><h1>التقرير</h1></div>${gearB()}</header>${seg}${body}
  <div class="idxl" style="margin-top:6px"><button class="idxr arcr" data-v="arc"><span class="fi">${ICARC}</span><span class="it"><b>أرشيفي</b><small>إنجازاتي، النجوم، المحاولات، الرسائل</small></span><span class="ia">‹</span></button></div>`}
-function lifePage(){return lifePage0()+`<div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button></div>`}
+function lifePage(){return lifePage0()+`<section class="lsec"><h3>تحضير باجر</h3>${prepSpin(todayK(),PREP)}</section><div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button></div>`}
 function setPage(){return exSettings()+`<div class="setl" style="margin-top:14px"><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-fut]');if(!b)return;e.stopImmediatePropagation();fuTab=b.dataset.fut;render();scrollTo(0,0)},true);
 
