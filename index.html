@@ -825,6 +825,35 @@ html,body{overflow-x:hidden!important}
 .arcr{align-items:center}
 .arcr .fi{width:34px;height:30px;flex:none;display:flex;margin-inline-end:10px}.arcr .fi svg{width:100%;height:100%}
 .arcr em{font-style:normal;font-size:13px;font-weight:700;color:var(--ink);margin-inline-start:8px}
+
+/* v18 sessions */
+.sxx{width:100%;max-width:460px;margin:12px auto 0;text-align:start}
+.ue small{display:block;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.ue div{display:flex;gap:6px}
+.ue button{flex:1;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
+.ue div+small{margin:6px 0 0}
+.uel{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.pk{display:flex;gap:6px;margin-top:10px}
+.pk input{flex:1;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:var(--card);color:var(--ink)}
+.pk button{min-height:42px;padding:0 14px;border:1px solid var(--ink);border-radius:10px;background:transparent;font:inherit;font-weight:700;color:var(--ink)}
+.pkn{display:block;font-size:11.5px;color:var(--mute);margin-top:5px}
+.ssh{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ssh>div{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;text-align:start;box-sizing:border-box}
+.ssh h3{margin:2px 0 8px;font-size:19px;color:var(--ink)}
+.ssl{display:block;font-size:12.5px;color:var(--mute);margin:0 0 6px}
+.ssh input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.pki{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.pki span{flex:1;font-size:14px;line-height:1.5}
+.pki button{min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sshb{display:flex;align-items:center;gap:14px;margin-top:16px}
+.ssbtn{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);font:inherit;font-size:15px;font-weight:700}
+.ghn{margin:-2px 0 10px;font-size:13px;color:var(--ink);padding:8px 12px;border:1px dashed var(--cg2);border-radius:10px}
+.st .stt .nxl{color:var(--ink)}
+.estk{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--ink)}
+.eb{display:grid;grid-template-columns:minmax(84px,36%) 1fr auto;align-items:center;gap:10px}
+.eb>span{font-size:13px;line-height:1.35;color:var(--ink)}
+.eb>div{display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.eb i{display:block;height:6px;border-radius:3px}.eb .e1{background:var(--cg2)}.eb .e2{background:var(--ink)}
+.eb>b{font-size:12.5px;min-width:28px;text-align:end;color:var(--ink)}
 </style></head><body>
 <div id="app"></div><div class="save" id="sv"></div>
 <script type="application/json" id="state">{"days":{},"ideas":[],"papers":{},"side":"","weeks":{},"ts":0}</script>
@@ -1503,7 +1532,7 @@ function AX(){if(!S.ax){const P={thesis:{tasks:[]},local:{stage:0,tasks:[]},sa:{
  return S.ax}
 const axP=pk=>AX().p[pk];
 function axFind(id){for(const pk in AX().p){const t=axP(pk).tasks.find(x=>x.id===id);if(t)return {pk,t}}return null}
-function axLog(type,o){const n=new Date();AX().log.push(Object.assign({d:todayK(),type,tm:n.getHours()*60+n.getMinutes()},o||{}));if(AX().log.length>3000)AX().log.splice(0,1000)}
+function axLog0(type,o){const n=new Date();AX().log.push(Object.assign({d:todayK(),type,tm:n.getHours()*60+n.getMinutes()},o||{}));if(AX().log.length>3000)AX().log.splice(0,1000)}
 function axClosed(pk){const P=axP(pk);if(pk==='local')return P.stage>=4;if(pk==='sa'||pk==='sb')return ['sub','ur','acc'].includes(P.status);return false}
 function axProg(pk){const P=axP(pk),T=P.tasks;if(pk==='local')return Math.round(Math.min(P.stage,5)/5*100);
  if(pk==='sa'||pk==='sb'){const base={nr:0,rd:60,sub:80,ur:85,rev:70,acc:100,rej:0}[P.status]||0;if(P.status!=='nr')return base;const c=ckState(pk);return Math.round(c.done/c.n*55)}
@@ -1553,7 +1582,7 @@ function axLastWork(){const A=AX(),ds=A.log.filter(x=>['start','act','done','sho
 function axGap(){const l=axLastWork();if(!l)return 0;let g=0;for(let k=add(l,1);k<todayK();k=add(k,1))if(!AX().rest[k])g++;return g}
 function axDaily(){const d=D(todayK()),n=d.sq||0,A=AX();return `<div class="axdaily"><div class="pr">${PR.map((p,i)=>`<button data-pick="pr:${i}" class="${CL(d.p[i])}"><i>${MK(d.p[i])||'○'}</i>${p}</button>`).join('')}</div>
  <div class="acrow"><button class="acbox ${n?'on':''}" data-axsq>${n?'✓ صدقة'+(n>1?' ×'+n:''):'صدقة'}</button><button class="acbox ${CL(d.h.sleep)}" data-pick="h:sleep">${MK(d.h.sleep)||'○'} نوم قبل ${esc(A.sleepT)}</button></div></div>`}
-function axSessHTML(t){const ph=axPhase();if(!ph||ph.done)return '';const a=axAct(t);
+function axSessHTML0(t){const ph=axPhase();if(!ph||ph.done)return '';const a=axAct(t);
  return `<div class="axsess"><small>${esc(ph.name)} · ${ph.i+1}/${ph.P.length}</small><b id="axclk" data-i="${ph.i}">${Math.floor(ph.left/60)}:${String(ph.left%60).padStart(2,'0')}</b>
  <div class="acsteps">${ph.P.map((p,i)=>`<i class="${i<ph.i?'d':i===ph.i?'n':''}" style="flex:${p[1]}"></i>`).join('')}</div>
  ${a?`<div class="axnow"><small>تعملين الآن على</small><b>${esc(a.t)}</b><button class="acb" data-axact="${t.id}:${a.id}">أنجزت هذه الخطوة ✓</button></div>`:`<button class="acb" data-axtdone="${t.id}">أنجزت المهمة ✓</button>`}
@@ -2803,7 +2832,7 @@ function plState(){const now=Date.now(),k=todayK();
   return {lab:RTN[R.k],n:L.length,i:R.i,seg:L.map(x=>x.min),title:esc(st.t),ctx:rtUI(st.ui),art:st.art,t0:R.t0,end:R.t0+st.min*60000,next:L[R.i+1]?esc(L[R.i+1].t)+' · '+L[R.i+1].min+' د':'النهاية',
    go:`<button class="plgo" data-plnext>${st.btn||'تم ✓'}</button>`,sec:`<button data-plskip>تخطّي</button>${st.alt?`<button ${st.alt[1]} data-plnext data-plalt>${st.alt[0]}</button>`:''}`}}
  return null}
-function playerHTML(){if(!plOpen)return '';const o=plState();if(!o){plOpen=false;return ''}
+function playerHTML0(){if(!plOpen)return '';const o=plState();if(!o){plOpen=false;return ''}
  if(o.done)return `<div class="pl"><div class="plt"><button data-plend aria-label="إغلاق">⌄</button><span class="plp">${o.lab}</span><span class="pln"></span></div><div class="plc">${ART.done}</div><h1 class="plh">أحسنتِ</h1><p class="plsub">انتهى ${o.lab}.</p><button class="plgo" data-plend>رجوع</button></div>`;
  const left=Math.max(0,Math.round((o.end-Date.now())/1000));plLastI=o.i;
  return `<div class="pl"><div class="plt"><button data-plmin aria-label="تصغير">⌄</button><span class="plp">● ${o.lab}</span><span class="pln mono">${o.i+1}/${o.n}</span></div>
@@ -3086,7 +3115,7 @@ function puffHTML(art){const P8=[[90,0],[64,64],[0,90],[-64,64],[-90,0],[-64,-64
 function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=>x.state!=='done'),dn=L.filter(x=>x.state==='done'),sent=PKS.filter(isSent);
  const now={};L.forEach(x=>now[x.key]=x.state);const pf=tkPrev&&tkPrev.k===k?L.find(x=>tkPrev.s[x.key]!=='done'&&x.state==='done'):null;tkPrev={k,s:now};
  const GP={};R.N.forEach(n=>GP[n.key]=n.g);const hp=x=>x.pri&&PK5.includes(x.key)&&!dayShut();
- const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i>${hp(x)?pushHTML(x.key):''}</div>`};
+ const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${x.cur?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b>${nxOf(x.key)?`<small class="nxl">تكملين من: ${esc(nxOf(x.key))}</small>`:`<small>${esc(x.sub)}</small>`}${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span><i class="chev">‹</i>${hp(x)?pushHTML(x.key):''}</div>`};
  const top=!op.length?'done':R.cur&&R.cur.key==='net'?'net':'papers';
  return `${qtHTML()}
  <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>Task</h1><p class="ayah">${VERSE}</p></div></header>
@@ -3268,7 +3297,7 @@ function SPR(){if(!S.spr)S.spr={on:false};return S.spr}
 function inSpr(d){const P=S.spr;if(P&&P.on&&P.f&&d>=P.f)return true;return (S.sprR||[]).some(r=>d>=r.f&&d<=r.t)}
 function nudgeHTML(N,life){if(!life&&dayShut())return '';return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key),lv=n.ok?'':n.g>=14?' lv3':n.g>=7?' lv2':'',w=!L&&!n.ok?lastWin(n.key):null,ten=!L&&!n.ok&&!life;
  return `<div class="ndw2${lv}"><button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>${ten?pushHTML(n.key):''}</div>`}).join('')}</section>`:''}
-function roadHead(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><button class="excb${on?' on':''}" data-spr>${on?'✓ وضع التسليم':'وضع التسليم'}</button></div>${on?'<p class="lnote">وضع التسليم شغّال: الشبكات والإنجليزية مجمّدة، وعدّاد الترك واكف إلهن.</p>':''}`}
+function roadHead0(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><button class="excb${on?' on':''}" data-spr>${on?'✓ وضع التسليم':'وضع التسليم'}</button></div>${on?'<p class="lnote">وضع التسليم شغّال: الشبكات والإنجليزية مجمّدة، وعدّاد الترك واكف إلهن.</p>':''}`}
 function frzHTML(R){return R.F&&R.F.length?`<details class="lmini frz" data-sec="frz" ${OPEN.frz?'open':''}><summary>مجمّدة مؤقتاً (${AR(R.F.length)})</summary>${R.F.map(x=>`<button class="rrow" ${x.road?`data-road="${x.key}"`:`data-it="${x.key}"`}>${stk(x.art,'sm')}<b>${esc(x.t)}</b><i>‹</i></button>`).join('')}</details>`:''}
 // submissions
 const SST=[['sent','تم الإرسال'],['ed','مع المحرر'],['ur','تحت التقييم'],['rev','تعديلات مطلوبة'],['acc','مقبول']];
@@ -3441,6 +3470,7 @@ function fuPage(){const k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-1)),sofar=
  <div class="kpis">${kpiH('نقاط الأسبوع',AR(ptW),'',dlt(ptW,ptP))}${kpiH('الالتزام بالقواعد',rp==null?'—':AR(rp),rp==null?'':'٪',rp==null?'تبدأ المتابعة من اليوم':AR(W.o)+' من '+AR(W.n)+(rpp!=null?' · اللي قبله '+AR(rpp)+'٪':''))}${kpiH('الصلوات',AR(pn),'من '+AR(pd),'القرآن '+AR(qd)+' من '+AR(sofar.length)+' أيام')}${kpiH('دقائق التركيز',AR(fW),'',dlt(fW,fP,'دقيقة'))}</div>
  <div class="card chc"><div class="chh"><h3>النقاط يومياً</h3><small>اليوم ${AR(pts(k))}</small></div>${colCh(c14)}<p class="chl"><span><i class="lk k1"></i>هذا الأسبوع</span><span><i class="lk k5"></i>الأسبوع اللي قبله</span></p></div>
  <div class="card chc"><div class="chh"><h3>منين جت النقاط</h3><small>هذا الأسبوع</small></div>${hBar(cat)}</div>
+ ${ghCard()}${estCard()}
  <div class="card chc"><div class="chh"><h3>القواعد والعبادات</h3><small>يوم بيوم</small></div>${wkGrid(W,k)}${wkLeg()}${weak?`<p class="chn">أضعف قاعدة: ${esc(weak.x.t)}. ركّزي عليها باجر.</p>`:''}</div>
  ${consCal()}
  <div class="card chc"><div class="chh"><h3>آخر مرة اشتغلتي على كل شي</h3><small>بالأيام</small></div>${recCh()}<p class="chn">كل ما طال الشريط طال الغياب. الغامق صار له ${AR(NUDGE_N)} أيام أو أكثر.</p></div>
@@ -3530,6 +3560,53 @@ function arcPage(){const k=todayK(),A=achList(),mo=A.filter(a=>a.d.slice(0,7)===
  const r=(v,ic,b,s,c)=>`<button class="idxr arcr" data-v="${v}"><span class="fi">${ic}</span><span class="it"><b>${b}</b><small>${s}</small></span><em>${c}</em><span class="ia">‹</span></button>`;
  return `<div class="pageh"><div class="pht"><h2>أرشيفي</h2></div><p class="phs">اللي سويتيه محفوظ هنا. شغل اليوم بصفحة Task، والأرقام بالتقرير.</p></div>
  <div class="idxl">${r('ach',STK.rosette,'سجل إنجازاتي',mo?'هذا الشهر '+AR(mo):'كل شي تكمّلينه يتجمع هنا',AR(A.length))}${r('cons',STK.star,'خريطة الأثر','كل خطوة بالرسالة والبحوث نجمة',AR(cp))}${r('gal',ICFRAME,'متحف المحاولات','اللي رجع أو ما نفع، محفوظ بدون حكم',AR(gl))}${r('ltr',ENV,'رسائلي','الرسائل اللي انفتحت',AR(lo))}</div>`}
+
+// ===== v18: estimate vs actual, where I stopped, parked thoughts, golden hours =====
+function mnT(n){n=+n||0;return n===0?'ولا دقيقة':n===1?'دقيقة':n===2?'دقيقتين':n<=10?AR(n)+' دقائق':AR(n)+' دقيقة'}
+function PARK(){return S.park||(S.park=[])}
+function tidMin(tid){return AX().log.filter(l=>l.type==='sess'&&l.tid===tid).reduce((a,l)=>a+(+l.min||0),0)}
+function estDone(){const R=[];for(const pk in AX().p)axP(pk).tasks.forEach(t=>{if(t.ue&&t.st==='done'){const m=tidMin(t.id);if(m>0)R.push({t,pk,ue:+t.ue,m,r:m/(+t.ue),d:t.dd||''})}});return R.sort((a,b)=>a.d<b.d?1:-1)}
+function estMult(){const R=estDone();if(R.length<3)return null;const v=R.map(x=>x.r).sort((a,b)=>a-b),h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2}
+function multTxt(m){return m>=1.7?'مهامج عادة تاخذ تقريباً ضعف تقديرج':m>=1.3?'مهامج عادة تاخذ مرة ونص من تقديرج':m>=0.8?'تقديراتج قريبة من الحقيقة':'مهامج عادة تخلص أسرع من تقديرج'}
+function nxOf(pk){const P=AX().p[pk];if(!P||!P.nx||!P.nx.t)return '';const d=Math.round((parse(todayK())-parse(P.nx.d))/864e5);return d<=21?P.nx.t:''}
+// during the session: estimate once, and a box for stray thoughts
+function sessExtra(){const s=AX().sess;if(!s)return '';const f=axFind(s.tid);if(!f)return '';const t=f.t,run=Math.max(0,Math.round((Date.now()-s.start)/60000)),sofar=tidMin(t.id)+run,m=estMult(),open=PARK().filter(x=>!x.done).length;
+ const est=t.ue?`<p class="uel">قدّرتي ${mnT(t.ue)} · لحد هسه ${mnT(sofar)}</p>`:`<div class="ue"><small>شكد تتوقعين تاخذ هاي المهمة كلها؟</small><div>${[15,30,45,60,90,120].map(x=>`<button data-ue="${t.id}:${x}">${AR(x)}</button>`).join('')}</div>${m?`<small>${multTxt(m)}، فخلي هذا ببالج.</small>`:''}</div>`;
+ return `<div class="sxx">${est}<div class="pk"><input id="parkin" maxlength="140" placeholder="خطرت ببالج شغلة؟ اكتبيها وارجعي لشغلج"><button data-parkadd="${t.id}">حفظ</button></div>${open?`<small class="pkn">بالصندوق ${AR(open)}، تطلعلج بعد الجلسة</small>`:''}</div>`}
+// after the session: where to start next time, and the parked thoughts
+function sEndHTML(){const E=S.sEnd;if(!E||axSheet)return '';const f=axFind(E.tid);if(!f){S.sEnd=null;return ''}const P=PARK().filter(x=>!x.done),t=f.t,sofar=tidMin(t.id),prev=nxOf(f.pk);
+ return `<div class="ssh"><div><small class="ssl">خلصت الجلسة · ${mnT(E.min)}</small><h3>${esc(t.t)}</h3>
+ ${t.ue?`<p class="uel">قدّرتي ${mnT(t.ue)}، والمهمة لحد هسه أخذت ${mnT(sofar)}.</p>`:''}
+ <label class="f" for="sendnx">أول شي تسوينه المرة الجاية</label><input id="sendnx" maxlength="140" value="${esc(E.draft!=null?E.draft:prev)}" placeholder="مثلاً: أكمل فقرة النتائج من الجدول ٣">
+ ${P.length?`<p class="ssl" style="margin-top:14px">اللي خطر ببالج أثناء الشغل</p>${P.map(x=>`<div class="pki"><span>${esc(x.t)}</span><button data-parkto="${x.id}">مهمة</button><button data-parkdel="${x.id}">شطب</button></div>`).join('')}`:''}
+ <div class="sshb"><button class="ssbtn" data-sendsave>حفظ</button><button class="lmore" data-sendskip>بعدين</button></div></div></div>`}
+// golden hours from logged focus sessions, last 4 weeks
+function ghData(){const k0=add(todayK(),-27),L=AX().log.filter(l=>l.type==='sess'&&l.d>=k0&&+l.min>0&&l.tm!=null),H=Array(24).fill(0);
+ L.forEach(l=>{const e=+l.tm,s=Math.max(0,e-(+l.min));for(let h=Math.floor(s/60);h<=Math.min(23,Math.floor((e-1)/60));h++){const a=Math.max(s,h*60),b=Math.min(e,h*60+60);if(b>a)H[h]+=b-a}});
+ let best=-1,bv=0;for(let h=5;h<23;h++){const v=H[h]+H[h+1];if(v>bv){bv=v;best=h}}return {H,n:L.length,best}}
+function ghCard(){const G=ghData(),hs=[];for(let h=6;h<=23;h++)hs.push(h);const lab=h=>h%3?'':AR(h%12||12);
+ const it=hs.map(h=>({l:lab(h),v:G.H[h],td:G.n>=5&&(h===G.best||h===G.best+1),pv:G.n>=5&&h!==G.best&&h!==G.best+1,tip:fmn(h*60)+' – '+fmn(h*60+60)+': '+AR(G.H[h])+' دقيقة'}));
+ return `<div class="card chc"><div class="chh"><h3>ساعاتج الذهبية</h3><small>آخر ٤ أسابيع · دقائق</small></div>${colCh(it,{h:80})}
+ <p class="chn">${G.n>=5?'أعلى تركيز عندج بين '+fmn(G.best*60)+' و'+fmn(G.best*60+120)+'. حطي أصعب مهمة بهالوقت.':'يحتاج ٥ جلسات أو أكثر حتى يبين نمط. عندج '+AR(G.n)+' لحد هسه.'}</p></div>`}
+function ghNow(){const G=ghData();if(G.n<5)return '';const m=nowMin();if(m<G.best*60||m>=G.best*60+120)return '';return `<p class="ghn">هسه من ساعاتج الذهبية. ابدي بأصعب مهمة.</p>`}
+function estCard(){const R=estDone(),m=estMult();
+ if(!R.length)return `<div class="card chc"><div class="chh"><h3>تقديرج مقابل الحقيقي</h3></div><p class="chn" style="margin:0">من تبدين جلسة، قدّري شكد تاخذ المهمة. بعد ما تخلص ٣ مهام، يبين هنا شكد تقديراتج قريبة.</p></div>`;
+ const rows=R.slice(0,5),mx=Math.max(...rows.map(x=>Math.max(x.ue,x.m)));
+ return `<div class="card chc"><div class="chh"><h3>تقديرج مقابل الحقيقي</h3><small>آخر المهام اللي خلصت</small></div>${m?`<p class="estk">${multTxt(m)}</p>`:''}
+ <div class="eb">${rows.map(x=>`<span>${esc(x.t.t)}</span><div data-tip="${esc(x.t.t+': قدّرتي '+AR(x.ue)+'، أخذت '+AR(x.m)+' دقيقة')}"><i class="e1" style="width:${Math.round(x.ue/mx*100)}%"></i><i class="e2" style="width:${Math.round(x.m/mx*100)}%"></i></div><b>${AR(x.m)}</b>`).join('')}</div>
+ <p class="chl"><span><i class="lk k5"></i>تقديرج</span><span><i class="lk k1"></i>الحقيقي (دقائق)</span></p>${m?'':`<p class="chn">يحتاج ${3-R.length===1?'مهمة وحدة':'مهمتين'} بعد حتى يطلع المعدل.</p>`}</div>`}
+function axLog(type,o){axLog0(type,o);if(type==='sess'&&o&&o.tid&&+o.min>0){const f=axFind(o.tid);S.sEnd={tid:o.tid,pk:f?f.pk:'',min:+o.min}}}
+function playerHTML(){const e=sEndHTML();if(e)return e;const h=playerHTML0();return h&&AX().sess&&h.includes('<div class="plnx">')?h.replace('<div class="plnx">',sessExtra()+'<div class="plnx">'):h}
+function axSessHTML(t){const h=axSessHTML0(t);return h?h.replace(/<\/div>$/,sessExtra()+'</div>'):h}
+function roadHead(){return roadHead0()+ghNow()}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-ue],#app [data-parkadd],#app [data-parkto],#app [data-parkdel],#app [data-sendsave],#app [data-sendskip]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const a=b.dataset;
+ if(a.ue){const[tid,m]=a.ue.split(':'),f=axFind(tid);if(f){f.t.ue=+m;flash('انحفظ التقدير')}}
+ else if(a.parkadd){const el=document.getElementById('parkin'),v=clip(el?el.value:'',140);if(!v){if(el)el.focus();return}const f=axFind(a.parkadd);PARK().push({id:uid(),t:v,d:todayK(),pk:f?f.pk:'',done:0});flash('انحفظت، ارجعي لشغلج')}
+ else if(a.parkto||a.parkdel){const x=PARK().find(y=>y.id===(a.parkto||a.parkdel));if(x){if(a.parkto){const pk=x.pk||(S.sEnd&&S.sEnd.pk)||'thesis';if(AX().p[pk]){axP(pk).tasks.push({id:uid(),t:x.t,st:'todo',note:'',acts:[],stage:0,src:'park'});flash('صارت مهمة بـ'+AXP[pk].n)}}x.done=1}
+  const nx=document.getElementById('sendnx');if(nx&&S.sEnd)S.sEnd.draft=nx.value}
+ else if(a.sendsave!==undefined){const E=S.sEnd,v=clip((document.getElementById('sendnx')||{}).value||'',140);if(E&&v){const f=axFind(E.tid);if(f){const pk=f.pk;let T=f.t.st!=='done'?f.t:axP(pk).tasks.find(x=>x.st!=='done');if(T){const A2=T.acts||(T.acts=[]);if(!A2.some(y=>!y.done&&y.t===v)){const i=A2.findIndex(y=>!y.done);A2.splice(i<0?A2.length:i,0,{id:uid(),t:v,done:0,est:15})}}axP(pk).nx={t:v,d:todayK()}}}S.sEnd=null;flash(v?'انحفظ، تلكَينه على كارت المشروع':'تمام')}
+ else if(a.sendskip!==undefined){S.sEnd=null}
+ save();render()},true);
 
 render();
 }</script>
