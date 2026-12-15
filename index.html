@@ -236,7 +236,7 @@ details.axsd summary{display:flex;justify-content:space-between;cursor:pointer;l
 .hl2{margin:6px 0 0}.hl2 button{font-size:13px}
 .cgrid{display:grid;grid-template-columns:repeat(14,11px);justify-content:space-between;row-gap:8px;margin:10px 2px 6px;direction:ltr}.cgrid i{width:11px;height:11px;border-radius:50%;background:var(--line)}.cgrid i.ok{background:var(--acc)}.cgrid i.ms{background:var(--alert);opacity:.7}.cgrid i.na{background:transparent;border:1px solid var(--line)}.cgrid i.td{background:transparent;border:2px solid var(--acc)}
 .asm{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px;margin:6px 0;font-family:Cairo}.asm b{display:block;font-size:15px}.asm small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
-.asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
+.asart svg{display:block;width:min(62vw,240px);height:auto;margin:0 auto 6px}.asbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.asbtns .acb{grid-column:1/-1}
 .asl{list-style:none;margin:6px 0 0;padding:0}.asl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.asl li b{flex:none;width:64px;font-size:13px;white-space:nowrap}.asl li span{flex:1}.asl li small{color:var(--mute)}.asl li.dn{opacity:.55}.asl li.pa small{color:var(--alert)}
 .asdl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}.asdl span{flex:1}
 .rh3{font-size:13px;color:var(--mute);margin:16px 0 4px;font-weight:700}
@@ -484,6 +484,7 @@ html,body{background-color:var(--bg)!important;background-image:url("data:image/
 .ith{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 18px;text-align:center}.ith h1{font-family:"Aref Ruqaa",serif!important;font-size:34px;font-weight:700!important;margin:0}
 .sadd{display:flex;gap:8px;margin-bottom:12px}.sadd input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:14px;padding:12px;font-size:15px;background:var(--card);color:var(--ink)}.sadd button{border:2px solid var(--ink);border-radius:14px;background:var(--gold);font-weight:700;padding:0 16px;color:#2B2019;box-shadow:2px 3px 0 var(--ink);font-family:inherit}
 .subl{list-style:none;margin:0;padding:0}.subl li{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}.subl li>span{flex:1;min-width:0;display:flex;flex-direction:column}.subl b{font-size:15px;font-weight:600}.subl small{color:var(--mute);font-size:12px}.subl li.emp{color:var(--mute);font-size:13px;justify-content:center}
+.sdel{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:36px;height:40px;padding:0;flex:none;margin-inline-end:-6px}.undob{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14px}.undob span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undob button{border:0;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;flex:none;min-height:32px}
 .subl li.doing{border:2px solid var(--lapis)}.subl li.done b{text-decoration:line-through;color:var(--mute)}
 .ck{width:30px;height:30px;border-radius:10px;border:2px solid var(--ink);background:var(--card);flex:none}.ckd{width:30px;height:30px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 .pl1{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--gold);font-size:13px;color:#2B2019;flex:none}
@@ -661,7 +662,7 @@ html,body{overflow-x:hidden!important}
 .lr.exc{opacity:.55}.lr.exc .cb{border-style:dashed}
 
 /* v12 */
-.ill .gl,.momf .gl,.actc .gl{display:none!important}
+.ill .gl,.asart .gl,.momf .gl,.actc .gl{display:none!important}
 .nud .ndw2{border-bottom:1px solid var(--line)}.nud .ndw2:last-child{border-bottom:0}.nud .ndw2 .nd{border-bottom:0!important}
 .ndw2.lv2{border-inline-start:3px solid var(--ink)}.ndw2.lv3{border-inline-start:6px solid var(--ink)}.ndw2.lv3 .nd b{font-weight:800!important}
 .tenb{display:block;margin:0 56px 10px 12px;height:36px;padding:0 14px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-size:13px;font-weight:700}
@@ -2288,6 +2289,7 @@ function hrTimes(k){const H=HRC(),A=AS(),E=EX(),c=E.cfg;if(!H.on)return [];const
  for(let t=tmn(H.from);t<=tmn(H.to);t+=Math.max(30,+H.every||60)){
   if(asQuiet(t)||t>bed-20)continue;
   if(work&&!H.work&&t>ws&&t<we)continue;
+  if(work&&t<=ws)continue;
   if(rs!=null&&re!=null&&t>=rs&&t<re)continue;
   if(P.some(x=>Math.abs(x.at-t)<=20))continue;
   out.push(t)}
@@ -2298,18 +2300,30 @@ function asHourly(k){const H=HRC();if(!H.on)return [];const A=AS(),E=EX(),x=axNe
  const work=isWork(k)&&!AX().rest[k],r=E.att[k]||{};
  return ts.map(t0=>{const id='hr'+t0,t=A.snz[k+'|'+id]!=null?A.snz[k+'|'+id]:t0,hh=fmn(t0),miss=hrMissed(k,t),prog=hrProg(k).some(l=>l.tm>t-ev&&l.tm<=t);
   const over=P.filter(p=>p.at<t&&t-p.at<=180&&!asStatus(k,p.id).r).sort((a,b)=>(b.crit-a.crit)||(b.at-a.at))[0],nxt=P.find(p=>p.at>t),step=hrStep(x);
-  let title='مراجعة الساعة '+hh,body,sc;
-  if(work&&r.arr==null&&r.left!=null&&t>tmn(E.cfg.start)&&t<tmn(E.cfg.start)+120){sc='W';body='لم يُسجَّل الوصول إلى العمل. هل وصلتِ؟ حدّثي الحالة.'}
-  else if(prog||miss===0){sc='A';body=(done?'أُنجز اليوم '+done+(done>2?' مهام':' مهمة')+'. ':'تم تسجيل تقدم. ')+'استمري حسب الخطة.'+(nxt?' الالتزام التالي '+fmn(nxt.at)+'.':step?' التالي: '+step+'.':'')}
-  else if(en==='low'){sc='E';body='طاقتك منخفضة اليوم. يبقى الالتزام الأساسي'+(step?': '+step+' لمدة 10 دقائق.':'.')}
-  else if(over){sc='C';body='"'+over.title+'" المحدد للساعة '+fmn(over.at)+' لم يُؤكَّد بعد. هل تم؟ حدّثي حالته.'}
+  let title='شنو سويتي لحد هسه؟',body,sc;
+  if(work&&r.arr==null&&r.left!=null&&t>tmn(E.cfg.start)&&t<tmn(E.cfg.start)+120){sc='W';title='وصلتي الدوام لو لا؟';body='طلعتي وما سجّلتي الوصول. سجّليه هسه.'}
+  else if(prog||miss===0){sc='A';title='ماشية صح، لا توكفين';body=(done?'خلّصتي اليوم: '+AR(done)+'. ':'انحسب اللي سويتيه. ')+(step?'الجاية: '+step+'.':nxt?'الجاي '+fmn(nxt.at)+': '+nxt.title+'.':'')}
+  else if(en==='low'){sc='E';title='طاقتج قليلة؟ خطوة صغيرة';body=step?step+'، ١٠ دقايق بس.':'خطوة وحدة تكفي.'}
+  else if(over){sc='C';title='صار لو ما صار؟';body='«'+over.title+'» كان الساعة '+fmn(over.at)+' وما أكدتيه.'}
   else if(!x)return null;
-  else if(miss===1){sc='B';body='لم يُسجَّل أي تقدم منذ المراجعة السابقة. حددي ما ستبدئين به الآن: '+step+'.'}
-  else if(miss===2){sc='D';title='متابعة ثانية · '+hh;body='مراجعتان دون تقدم مسجّل. ما الذي يمنعك من التنفيذ؟ إن لم يوجد مانع فابدئي الآن: '+step+' لمدة 10 دقائق.'}
-  else if(miss===3){sc='R';title='إعادة تقييم الخطة · '+hh;body='مرّت 3 مراجعات دون تقدم. الخطة بشكلها الحالي غير قابلة للتنفيذ: ستُؤجَّل المهام الثانوية ويبقى الالتزام الأساسي. افتحي التطبيق واختاري خطوة واحدة.'}
-  else{sc='R';const last=hrActs(k).filter(a=>a<=t).slice(-1)[0],left=Math.max(0,Math.round((tmn(E.cfg.bed)-t)/60));title='مراجعة الساعة '+hh;body=(last!=null?'لا تقدم مسجّل منذ '+fmn(last)+'. ':'لا تقدم مسجّل اليوم. ')+'تبقّى من اليوم '+(left<=1?'ساعة واحدة':left===2?'ساعتان':left<=10?left+' ساعات':left+' ساعة')+'. المطلوب خطوة واحدة فقط: '+step+' لمدة 10 دقائق.'}
+  else if(miss===1){sc='B';body='ما مسجّل شي من آخر متابعة. ابدي هسه: '+step+'.'}
+  else if(miss===2){sc='D';title='هاي ثاني مرة أسألج';body='شنو مانعج؟ إذا ماكو مانع، ابدي ١٠ دقايق هسه: '+step+'.'}
+  else if(miss===3){sc='R';title='نوقف ونعيد الحساب';body='ثلاث متابعات وماكو شي مسجّل. اتركي كل شي وسوّي خطوة وحدة: '+step+'.'}
+  else{sc='R';const last=hrActs(k).filter(a=>a<=t).slice(-1)[0],left=Math.max(1,Math.round((tmn(E.cfg.bed)-t)/60));title='اليوم دا يخلص';body=(last!=null?'آخر شي سجّلتيه الساعة '+fmn(last)+'. ':'ما مسجّلة شي اليوم. ')+'باقي '+(left===1?'ساعة':left===2?'ساعتين':left<=10?AR(left)+' ساعات':AR(left)+' ساعة')+'. ابدي: '+step+'، ١٠ دقايق.'}
   return {id,cat:'hr',at:t,title,body,sc,tid:x&&x.t.id,ref:sc==='C'&&over?over.id:null,crit:false}}).filter(Boolean)}
-function asAll(k){return asPlan(k).concat(asHourly(k)).sort((a,b)=>a.at-b.at)}
+function asAll(k){const M=asMom(k),sd=!!((S.days||{})[k]||{}).sd,P=asPlan(k).filter(x=>!(sd&&['task','energy'].includes(x.cat))),H=sd?[]:asHourly(k).filter(h=>!M.some(x=>Math.abs(x.at-h.at)<=15));return P.concat(M,H).sort((a,b)=>a.at-b.at)}
+// the messages under the home drawing, as notifications
+const MOMC=['pray','mom','acct'],asOnC=c=>{const v=AS().on[c];return v==null?MOMC.includes(c):!!v};
+function asMom(k){const E=EX(),c=E.cfg,A=AS(),r=E.att[k]||{},d=(S.days||{})[k]||{},work=isWork(k)&&!AX().rest[k],pt=ptimes(parse(k)).map(Math.round),out=[],bed=tmn(c.bed),rs=tmn((A.rest||[])[0]),ws=tmn(c.start);
+ const ad=(id,cat,at,sc,title,body)=>{if(at==null||!asOnC(cat))return;const z=A.snz[k+'|'+id];if(z!=null)at=z;else if(cat==='mom'){const p=pt.find((q,i)=>at>=q&&at-q<20&&!pxOn(k,i)&&asOnC('pray'));if(p!=null)at=p+20}if(asQuiet(at))return;out.push({id,cat,at,sc,title,body,crit:false})};
+ pt.forEach((t,i)=>{if(!OK((d.p||[])[i])&&!pxOn(k,i))ad('pr'+i,'pray',t,'pray','يلا، وقت صلاة '+PR[i],'صلّي وارجعي سجّليها.')});
+ if(work&&r.back==null)ad('ofc','mom',ws+20,'office','بالدوام، عينج على الشبكة',r.arr!=null?'شوفي الخريطة وسجّلي متابعتج.':'وصلتي لو لا؟ سجّلي الوصول هسه.');
+ ad('lun','mom',work?(r.back!=null?r.back:15*60):13*60,'lunch','وقت الغدا، تغدّي زين','اكلي وارتاحي شوية.');
+ ad('tea','mom',rs,'tea','استراحة، اشربي شي حار وارتاحي','الشغل يبدي '+fmn(tmn((A.study[0]||[])[0]))+'.');
+ if(!d.sd&&bed!=null){const n=AX().log.filter(l=>l.d===k&&l.type==='done').length,p=(d.p||[]).filter(OK).length,ex=[0,1,2,3,4].some(i=>pxOn(k,i)),q=!!(d.ps&&d.ps.q);
+  ad('acct','acct',bed-60,'rep','حساب اليوم: شنو أنجزتي؟','خطوات البحث والرسالة: '+(n?AR(n):'ولا وحدة')+(ex?'':' · الصلوات '+AR(p)+' من ٥')+' · القرآن '+(q?'✓':'بعده')+'. سجّلي الباقي وسكّري يومج.')}
+ ad('slp','mom',bed,'night','يلا نامي، باجر يوم جديد','سدّي الموبايل هسه.');
+ return out}
 const HRSN={A:'حسب الخطة',B:'دون تقدم',C:'التزام متأخر',D:'متابعة ثانية',E:'طاقة منخفضة',R:'إعادة تقييم',W:'الدوام'};
 const RESN={ok:'تم',late:'تم (تأكيد لاحق)',no:'لم يتم',start:'بدأت',done:'أنجزت',part:'إنجاز جزئي',small:'مهمة أصغر',tired:'متعبة',skip:'لم أبدأ',snz:'تأجيل',tmr:'غداً',auto:'—',open:'فُتح'};
 function hrView(){const k=todayK(),m=nowMin(),A=AX(),ev=+HRC().every||60,items=asHourly(k);
@@ -2331,25 +2345,27 @@ function hrReport(k){const A=AX(),L=A.log.filter(x=>x.d===k),pl=exTodayPlanned()
  <p class="note" style="text-align:start;margin:8px 0 2px">أسباب التأخير كما سجّلتِها:</p><p style="margin:0 0 6px">${Object.entries(rs).map(([r,n])=>esc(RL[r]||r)+' ('+n+')').join('، ')||'لا أسباب مسجلة.'}</p>
  ${row('أولوية الغد',tm?esc(tm):'غير محددة')}</div>`}
 // ===== Adaptive Assistant (phase A: in-app) =====
-const ASCAT=[['quran','ورد القرآن'],['wake','الاستيقاظ'],['prep','التجهيز الصباحي'],['depart','الخروج إلى العمل'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','الاستعداد للغد'],['bed','وقت النوم']];
+const ASCAT=[['quran','ورد القرآن'],['wake','الاستيقاظ'],['prep','التجهيز الصباحي'],['depart','الخروج إلى العمل'],['energy','سؤال الطاقة المسائي'],['task','تذكير المهمة الأكاديمية'],['eprep','الاستعداد للغد'],['bed','وقت النوم'],['pray','الصلوات'],['mom','رسايل الرسمة (الغدا، الاستراحة، الشبكة، النوم)'],['acct','حساب اليوم']];
 const ASCRIT=['wake','depart'];
 function AS(){if(!S.as)S.as={on:{wake:1,prep:1,depart:1,energy:1,task:1,eprep:1,bed:1},study:[['18:00','20:00']],meals:{b:'06:30',l:'17:15',d:'20:30'},rest:['17:00','18:00'],quiet:['23:00','05:30'],critQuiet:1,follow:1,snzMin:10,hideTitles:1,learn:1,st:{},snz:{},seen:{},sugg:{}};return S.as}
 const inRange=(m,a,b)=>{a=tmn(a);b=tmn(b);if(a==null||b==null)return false;return a<=b?m>=a&&m<b:m>=a||m<b};
 function asQuiet(m){const Q=AS().quiet;return inRange(m,Q[0],Q[1])}
 function asPlan(k){const A=AS(),E=EX(),c=E.cfg,out=[],work=isWork(k)&&!AX().rest[k],r=E.att[k]||{},dep=exDep(),wk=tmn(c.wake),bed=tmn(c.bed),en=(E.en||{})[k];
  const add2=(id,cat,at,title,body,extra)=>{if(!A.on[cat])return;at=(A.snz[k+'|'+id]!=null)?A.snz[k+'|'+id]:at;if(asQuiet(at)&&!(A.critQuiet&&ASCRIT.includes(cat)))return;out.push(Object.assign({id,cat,at,title,body,crit:ASCRIT.includes(cat)},extra||{}))};
- if(work){if(r.wake==null){add2('wake','wake',wk,'حان وقت الاستيقاظ','الخروج '+fmn(dep)+'. سجّلي "استيقظت".');if(A.follow>0)add2('wake2','wake',wk+10,'لم يُسجَّل الاستيقاظ بعد','متبقٍ '+(dep-wk-10)+' دقيقة على الخروج.',{fu:1})}
-  if(r.left==null){add2('prep','prep',dep-35,'ابدئي بالتجهيز','الملابس والحقيبة جاهزة من أمس. الخروج بعد 35 دقيقة.');add2('depart','depart',dep-10,'الخروج بعد 10 دقائق',(c.useBus?'موعد خط النقل ':'موعد الخروج ')+fmn(dep)+'.')}}
+ if(work){if(r.wake==null){add2('wake','wake',wk,'صباح الخير يا نعسانة، قومي غسلي وجهج','الخروج '+fmn(dep)+'. سجّلي «استيقظت».');if(A.follow>0)add2('wake2','wake',wk+10,'بعدج نايمة؟','باقي '+AR(dep-wk-10)+' دقيقة على الخروج وما سجّلتي الاستيقاظ.',{fu:1})}
+  if(r.left==null){add2('prep','prep',dep-35,'جهّزي نفسج','باقي ٣٥ دقيقة على الخروج.');add2('depart','depart',dep-10,'يلا الدوام، لا تنسين جنطتج','باقي ١٠ دقايق. '+(c.useBus?'موعد خط النقل ':'موعد الخروج ')+fmn(dep)+'.')}}
  const st=(A.study[0]||[])[0],stM=tmn(st),recOn=E.recOn===k;
- if(stM!=null&&!AX().rest[k]){if(!en&&!recOn)add2('energy','energy',stM,'كيف مستوى طاقتك الآن؟','يتحدد حجم عمل الليلة حسب إجابتك.');
-  if(en!=='low'||true){const x=axNext();if(x&&!AX().log.some(l=>l.d===k&&l.type==='start')){const nm=A.hideTitles?'مهمة '+AXP[x.pk].n:x.t.t;add2('task','task',stM+10,en==='low'?'خطوة من 10 دقائق':'وقت العمل الأكاديمي',nm,{tid:x.t.id});if(A.follow>0&&!recOn)add2('task2','task',stM+30,'لم تبدئي بعد','اجعليها 10 دقائق فقط، أو اختاري سبباً.',{tid:x.t.id,fu:1})}}}
- if(isWork(add(k,1))&&exPrepState(k).done<exPrepState(k).n)add2('eprep','eprep',bed-90,'استعدّي للغد','الملابس، الحقيبة، الطعام، المفاتيح، المنبّه.');
- {const Q=QR();if(A.on.quran==null)A.on.quran=1;if(Q.on&&!qrDone(k))add2('quran','quran',tmn(Q.at),TX.qrT,Q.min+' دقيقة: '+Math.max(5,Q.min-5)+' للقراءة والباقي للتأمل.')}
- add2('bed','bed',bed-30,'موعد النوم بعد نصف ساعة','ضعي الهاتف للشحن بعيداً عن السرير.');
+ if(stM!=null&&!AX().rest[k]){if(!en&&!recOn)add2('energy','energy',stM,'شلون طاقتج هسه؟','شغل الليلة يتحدد حسب جوابج.');
+  if(en!=='low'||true){const x=axNext();if(x&&!AX().log.some(l=>l.d===k&&l.type==='start')){const nm=A.hideTitles?'مهمة '+AXP[x.pk].n:x.t.t;add2('task','task',stM+10,en==='low'?'خطوة من ١٠ دقايق':'وقت البحث، ابدئي بأول خطوة',nm,{tid:x.t.id});if(A.follow>0&&!recOn)add2('task2','task',stM+30,'بعدج ما بديتي','ابدي ١٠ دقايق بس، أو سجّلي السبب.',{tid:x.t.id,fu:1})}}}
+ if(isWork(add(k,1))&&exPrepState(k).done<exPrepState(k).n)add2('eprep','eprep',bed-90,'جهّزي لباجر','الملابس، الجنطة، الأكل، المفاتيح، المنبّه.');
+ {const Q=QR();if(A.on.quran==null)A.on.quran=1;if(Q.on&&!qrDone(k))add2('quran','quran',tmn(Q.at),'وقت ورد القرآن',AR(Q.min)+' دقيقة: '+AR(Math.max(5,Q.min-5))+' للقراءة والباقي للتأمل.')}
+ add2('bed','bed',bed-30,'قرّب وقت النوم، سدّي الشاشة','باقي نص ساعة. خلّي الموبايل يشحن بعيد عن السرير.');
  return out.sort((a,b)=>a.at-b.at)}
 function asStatus(k,id){return ((AS().st[k]||{})[id])||{}}
 function asSet(k,id,o){const A=AS();(A.st[k]||(A.st[k]={}))[id]=Object.assign(asStatus(k,id),o)}
-function asDue(){const k=todayK(),m=nowMin(),all=asAll(k),lastHr=all.filter(x=>x.cat==='hr'&&x.at<=m).slice(-1)[0];return all.filter(x=>x.at<=m&&m-x.at<=90&&!asStatus(k,x.id).r&&!asStatus(k,x.id).dis&&(x.cat!=='hr'||x===lastHr)).sort((a,b)=>(a.cat==='hr')-(b.cat==='hr')||a.at-b.at)}
+function asDue(){if(asWant){const x=asAll(todayK()).find(y=>y.id===asWant),z=x&&asStatus(todayK(),x.id);if(x&&!z.r)return [x].concat(asDue0().filter(y=>y.id!==asWant))}return asDue0()}
+let asWant=null;
+function asDue0(){const k=todayK(),m=nowMin(),all=asAll(k).filter(x=>!MOMC.includes(x.cat)),lastHr=all.filter(x=>x.cat==='hr'&&x.at<=m).slice(-1)[0];return all.filter(x=>x.at<=m&&m-x.at<=90&&!asStatus(k,x.id).r&&!asStatus(k,x.id).dis&&(x.cat!=='hr'||x===lastHr)).sort((a,b)=>(a.cat==='hr')-(b.cat==='hr')||a.at-b.at)}
 function asNextRem(){const k=todayK(),m=nowMin();return asAll(k).find(x=>x.at>m&&!asStatus(k,x.id).r)||null}
 function asUnconfirmed(){const k=todayK(),m=nowMin();let ch=0;asPlan(k).forEach(x=>{const s=asStatus(k,x.id);if(!s.r&&m-x.at>90&&!s.u&&!x.fu){asSet(k,x.id,{u:1});axLog('nomiss',{nid:x.id,cat:x.cat,tid:x.tid});ch=1}});if(ch)save()}
 function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff||!asOpen)return '';const k=todayK(),s=asStatus(k,d.id),f=d.tid&&axFind(d.tid);const b=(r,l,c)=>`<button class="${c||'acb2'}" data-asr="${d.id}:${r}">${l}</button>`;
@@ -2358,11 +2374,17 @@ function asRespHTML(){const d=asDue()[0];if(!d||asSheetOff||!asOpen)return '';co
  else if(d.cat==='depart')btns=b('ok','خرجت','acb')+b('miss','فاتني خط النقل');
  else if(d.cat==='energy')btns=ENL.map(([e,l])=>b('en-'+e,l,e==='mid'?'acb':'acb2')).join('');
  else if(d.cat==='task')btns=b('start','ابدئي','acb')+b('done','أنجزتها')+b('small','مهمة أصغر: 10 دقائق')+b('tired','أشعر بالتعب')+b('snz','تأجيل '+AS().snzMin+' دقائق')+b('resch','تغيير الموعد')+b('skip','تخطٍّ مع ذكر السبب');
- else if(d.cat==='hr')btns=(d.ref?b('cf-ok','تم','acb')+b('cf-no','لم يتم'):'')+(d.tid?b('done','أنجزت خطوة','acb')+b('start','بدأت')+b('part','أنجزت جزءاً')+b('skip','لم أبدأ (السبب)')+b('small','مهمة أصغر'):'')+b('resch','تغيير الموعد');
+ else if(d.cat==='pray')btns=b('mo-pray','صلّيت','acb')+b('snz','تأجيل '+AR(AS().snzMin)+' دقايق');
+ else if(d.id==='ofc'&&(EX().att[k]||{}).arr==null)btns=b('mo-arr','وصلت','acb');
+ else if(d.cat==='acct')btns=b('mo-life','سجّلي الباقي','acb')+b('mo-ok','بعدين');
+ else if(d.cat==='mom')btns=b('mo-ok','تمام','acb');
+ else if(d.cat==='hr')btns=d.ref?b('cf-ok','صار','acb')+b('cf-no','ما صار'):(d.tid?b('done','خلّصت خطوة','acb')+b('start','بديت')+b('part','خلّصت جزء')+b('skip','ما بديت (السبب)')+b('small','مهمة أصغر'):'')+b('resch','غيّري الموعد');
  else if(d.cat==='eprep')btns=b('open','فتح قائمة الاستعداد','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='quran')btns=b('qr-full',TX.qrFull,'acb')+b('qr-part',TX.qrPart)+b('snz','تأجيل '+AS().snzMin+' دقائق');
  else if(d.cat==='bed')btns=b('open','روتين النوم','acb')+b('snz','تأجيل '+AS().snzMin+' دقائق');
- return `<div class="sh asr" data-asclose><div><small class="acl">${fmn(d.at)} · ${d.cat==='hr'?'المراجعة الدورية':(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
+ return `<div class="sh asr" data-asclose><div><div class="asart">${ILL[asArt(d)]||ILL.ok}</div><small class="acl">${fmn(d.at)} · ${d.cat==='hr'?'المتابعة':d.cat==='mom'?'تذكير':(ASCAT.find(c=>c[0]===d.cat)||['',''])[1]}${d.crit?' · مهم':''}</small><h3>${esc(d.title)}</h3><p class="note" style="text-align:start;margin:0 0 10px">${esc(f&&d.cat==='task'?f.t.t:d.body)}</p>${asSkip===d.id?`<div class="chips">${AXWHY.map(([w,l])=>`<button data-asskip="${d.id}:${w}">${l}</button>`).join('')}</div>`:asRes===d.id?`<div class="chips">${asSlots().map(m=>`<button data-asres="${d.id}:${m}">${fmn(m)}</button>`).join('')}<button data-asres="${d.id}:tmr">غداً</button></div>`:`<div class="asbtns">${btns}</div>`}<div class="shf"><button data-asclose>لاحقاً</button></div></div></div>`}
+const asArt=d=>d.sc&&ILL[d.sc]?d.sc:({wake:'wake',prep:'bag',depart:'work',energy:'tea',task:'papers',eprep:'bag',quran:'quran',bed:'night',hr:'papers'}[d.cat]||'ok');
+const ASEMO={wake:'☀️',prep:'👜',depart:'👜',energy:'☕️',task:'📄',eprep:'👜',quran:'📖',bed:'🌙',pray:'🕌',acct:'📝',hr:'✍️'},ASEMI={ofc:'💻',lun:'🍽️',tea:'☕️',slp:'🌙'};
 let asSkip=null,asRes=null,asSheetOff=false;
 function asSlots(){const m=nowMin(),bed=tmn(EX().cfg.bed),out=[];for(let t=Math.ceil((m+15)/15)*15;t<=bed-60&&out.length<4;t+=30)if(!asConflict(t))out.push(t);return out}
 function asConflict(t){const k=todayK(),p=asPlan(k).filter(x=>x.crit||x.cat==='eprep');return p.some(x=>Math.abs(x.at-t)<15)||t>=tmn(EX().cfg.bed)-60}
@@ -2428,7 +2450,7 @@ function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?No
  <p class="note" style="text-align:start;margin:4px 0 0">تُتخطى المراجعة إذا كان هناك تذكير آخر خلال 20 دقيقة، وفي ساعات الهدوء ووقت الراحة. عدد المراجعات لا يزيد عند التأخير.</p></div>
  <div class="card"><h2>ساعات الهدوء</h2><label class="slsel">من ${tm('quiet.0',A.quiet[0])} إلى ${tm('quiet.1',A.quiet[1])}</label>
  <label class="slsel"><input type="checkbox" data-asb="critQuiet" ${A.critQuiet?'checked':''}> إشعارات الاستيقاظ والخروج تصل حتى في ساعات الهدوء</label></div>
- <div class="card"><h2>أنواع الإشعارات</h2>${ASCAT.map(([k,l])=>`<label class="slsel"><input type="checkbox" data-ason="${k}" ${A.on[k]?'checked':''}> ${l}${ASCRIT.includes(k)?' <small>(أولوية عالية)</small>':''}</label>`).join('')}</div>
+ <div class="card"><h2>أنواع الإشعارات</h2>${ASCAT.map(([k,l])=>`<label class="slsel"><input type="checkbox" data-ason="${k}" ${asOnC(k)?'checked':''}> ${l}${ASCRIT.includes(k)?' <small>(أولوية عالية)</small>':''}</label>`).join('')}</div>
  <div class="card"><h2>سلوك المساعد</h2>
  <label class="slsel">تذكير ثانٍ عند عدم الرد <select data-asn="follow"><option value="0" ${!A.follow?'selected':''}>لا</option><option value="1" ${A.follow?'selected':''}>مرة واحدة</option></select></label>
  <label class="slsel">مدة التأجيل <select data-asn="snzMin">${[5,10,15,20].map(v=>`<option value="${v}" ${A.snzMin===v?'selected':''}>${v} دقائق</option>`).join('')}</select></label>
@@ -2442,11 +2464,15 @@ function asData(){const A=AX(),E=EX(),L=A.log.slice(-120).reverse(),ks=Object.ke
  <div class="card"><h2>الدوام</h2>${ks.map(k=>{const r=E.att[k];return `<div class="asdl"><span><b>${fd(k)}</b> · استيقظت ${fmn(r.wake)} · خرجت ${fmn(r.left)} · وصلت ${fmn(r.arr)}${r.missed?' · فاتني خط النقل':''}${r.abs?' · غايبة':''}</span><button class="x" data-asdelatt="${k}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">لا يوجد.</p>'}</div>
  <button class="acgh" data-v="as">رجوع للمساعد</button>`}
 app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.dataset&&e.target.dataset.asclose!==undefined?e.target:null);if(!b)return;const a=b.dataset;let h=true;const A=AS(),k=todayK();
- if(a.asclose!==undefined){const d=asDue()[0];if(d)asSet(k,d.id,{later:1});asSheetOff=true;asOpen=false;setTimeout(()=>{asSheetOff=false},15*60000);asSkip=asRes=null}
+ if(a.asclose!==undefined){const d=asDue()[0];if(d)asSet(k,d.id,{later:1});asWant=null;asSheetOff=true;asOpen=false;setTimeout(()=>{asSheetOff=false},15*60000);asSkip=asRes=null}
  else if(a.asr){const[id,r]=a.asr.split(':'),d=asAll(k).find(x=>x.id===id);if(!d)return;axLog('nresp',{nid:id,r});const base=id.replace(/2$/,''),done=()=>{asSet(k,base,{r});asSet(k,base+'2',{r:'auto'});asOpen=false};
   if(r==='snz'){if(asSnooze(id))flash('أُجّل '+A.snzMin+' دقائق')}
   else if(r==='ok'){if(d.cat==='wake'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.wake==null)R.wake=nowMin();asSet(k,'wake2',{r:'auto'})}if(d.cat==='depart'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.left==null)R.left=nowMin()}done()}
   else if(r==='miss'){const E=EX(),R=E.att[k]||(E.att[k]={});R.missed=1;done()}
+  else if(r==='mo-pray'){const i=+id.slice(2),p=D(k).p,j=[0,1,2,3,4].find(y=>y<i&&!OK(p[y])&&!pxOn(k,y));if(j!=null){flash('سجّلي '+PR[j]+' أول');asOpen=false;view='life'}else{p[i]=1;done()}}
+  else if(r==='mo-arr'){const E=EX(),R=E.att[k]||(E.att[k]={});if(R.arr==null)R.arr=nowMin();const l=exLate(R);flash(l?'تأخرتي '+AR(l)+' دقيقة':'وصلتي بالوقت');asOpen=false}
+  else if(r==='mo-life'){done();view='life'}
+  else if(r==='mo-ok')done()
   else if(r.startsWith('en-')){const E=EX();(E.en||(E.en={}))[k]=r.slice(3);done()}
   else if(r==='start'){axStart(d.tid,exEnergy()==='low');done();asSet(k,'task2',{r:'auto'});view='day'}
   else if(r==='done'){const f=axFind(d.tid);if(f){const x=axAct(f.t);if(x){x.done=1;axLog('act',{tid:d.tid})}else{f.t.st='done';axLog('done',{tid:d.tid,pk:f.pk})}}done();asSet(k,'task2',{r:'auto'})}
@@ -2522,7 +2548,7 @@ async function asConnect(){const step=t=>{asChk='step:'+t;render()};
   step('٤/٥ تسجيل الجهاز');await to(asApi('/sub',{sub:sub.toJSON()}),20000,'تسجيل الجهاز');PSset({ok:1});
   step('٥/٥ إرسال جدول اليوم');localStorage.removeItem('dpush_last');await to(asSync(),20000,'إرسال الجدول');asChk=null;flash('تم الربط. جرّبي الإشعار الآن');render()}
  catch(e){asChk='bad:'+(e&&e.message||e);render()}}
-function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asAll(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title,body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
+function asItems(){const out=[],now=Date.now();[todayK(),add(todayK(),1)].forEach(k=>{const d=parse(k);asAll(k).forEach(x=>{if(asStatus(k,x.id).r)return;const at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,x.at).getTime();if(at<now-600000)return;out.push({id:k+'|'+x.id,at,title:x.title+' '+(ASEMI[x.id]||ASEMO[x.cat]||''),body:x.body,tag:x.id.replace(/2$/,''),url:'./?r='+x.id,crit:x.crit})})});return out}
 async function asSync(){if(!asPushOk())return;const it=asItems(),sig=JSON.stringify(it);if(localStorage.getItem('dpush_last')===sig)return;try{await asApi('/plan',{items:it});localStorage.setItem('dpush_last',sig);PSset({at:Date.now()})}catch(e){}}
 function asSyncSoon(){clearTimeout(asSyncSoon.t);asSyncSoon.t=setTimeout(asSync,3000)}
 function asLinkCard(perm,sa){const p=PS();if(p.ok)return `<button class="acgh" data-asunlink>فصل الربط على هذا الجهاز</button>`;
@@ -2534,11 +2560,11 @@ function asLinkCard(perm,sa){const p=PS();if(p.ok)return `<button class="acgh" d
  <button class="acb2" data-aslinksave>حفظ وتحقق</button>
  ${asChk?`<p class="note" style="text-align:start;${asChk.startsWith('bad')?'color:var(--alert);font-weight:700':''}">${asChk==='ok'?'الـ Worker جاهز.':asChk==='half'?'الـ Worker يستجيب، لكن ينقصه KV أو Secret.':asChk.startsWith('step:')?'جارٍ الربط: '+esc(asChk.slice(5)):'تعذّر: '+esc(asChk.slice(4))}</p>`:''}
  ${p.url&&(asChk==='ok'||(asChk||'').startsWith('bad:')||(asChk||'').startsWith('step:'))?(sa?`<p class="note" style="text-align:start;margin:10px 0 6px">٣. تذكّرك الإشعارات بالاستيقاظ والخروج والمهمة في وقتها، حتى والتطبيق مغلق. يمكنك إيقاف أي نوع من الأسفل.</p><button class="acb" data-asperm>تفعيل الإشعارات</button>`:'<p class="note" style="text-align:start">٣. افتحي التطبيق من أيقونة الشاشة الرئيسية لتتمكني من التفعيل.</p>'):''}</div>`}
-try{const q=new URLSearchParams(location.search).get('r');if(q){history.replaceState(null,'',location.pathname);asSheetOff=false;asOpen=true}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('r');if(q){asWant=q;history.replaceState(null,'',location.pathname);asSheetOff=false;asOpen=true}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{asSyncSoon()}catch(e){}}});
 setTimeout(()=>{try{asSync()}catch(e){}},2000);
 
-try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){asSheetOff=false;asOpen=true;render()}})}catch(e){}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){try{asWant=new URL(ev.data.open).searchParams.get('r')}catch(e){}asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
 function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(view==='rev'||view==='rep'){view='fu';fuTab='proj'}if(view==='cal'){view='fu';fuTab='att'}if(['stats','old','mon'].includes(view))view='fu';if(view==='idx')view='day';if(view==='me')view='life';if(view==='it'&&!itKey)view='day';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach','arc','cons','gal','ltr','paper'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','fu'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,arc:arcPage,cons:consPage,gal:galPage,ltr:ltrPage,paper:paperPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
@@ -2993,9 +3019,9 @@ function roadPage0(){const k=todayK(),X=dayCtx(),L=tdItems(),op=L.filter(x=>!x.d
  ${sent.length?`<section class="rsec"><h3>المرسلة</h3>${sent.map(pk=>`<div class="rrow">${stk('local','sm')}<b>${AXP[pk].n}</b><button class="rbk" data-unsent="${pk}">رجعت</button></div>`).join('')}</section>`:''}
  <section class="rsec"><h3>طرقي</h3><button class="rrow" data-road="net">${stk('net','sm')}<b>طريق الشبكات</b><small>${esc(dvStage(DV().goals.find(g=>g.key==='net'))||'')}</small><i>‹</i></button><button class="rrow" data-road="en">${stk('en','sm')}<b>طريق الإنجليزية</b><small>${esc(dvStage(DV().goals.find(g=>g.key==='en'))||'')}</small><i>‹</i></button></section>`}
 function subList(pk,tasks){const k=todayK(),op=tasks.filter(t=>t.st!=='done').sort((a,b)=>(b.st==='doing')-(a.st==='doing')),dn=tasks.filter(t=>t.st==='done').sort((a,b)=>(b.dd||'')>(a.dd||'')?1:-1);
- return `<div class="sadd"><input id="stin" maxlength="160" placeholder="شنو الخطوة الجاية؟"><button data-stadd="${pk}">إضافة</button></div>
- <ul class="subl">${op.map(t=>`<li class="${t.st}"><button class="ck" data-sttog="${t.id}" aria-label="أنجزتها"></button><span><b>${esc(t.t)}</b>${t.st==='wait'?'<small>بانتظار رد</small>':t.st==='doing'?'<small>بدأتِ بها</small>':''}</span>${t.ret?'<em class="ret">رجعت</em>':''}<button class="pl1" data-stgo="${t.id}" aria-label="ابدئي">▶</button></li>`).join('')||'<li class="emp">ما في خطوات بعد. أضيفي أول خطوة صغيرة.</li>'}</ul>
- ${dn.length?`<details class="sdone" data-sec="sd-${pk}" ${OPEN['sd-'+pk]?'open':''}><summary>مكتملة (${AR(dn.length)})</summary><ul class="subl">${dn.map(t=>`<li class="done"><span class="ckd">✓</span><span><b>${esc(t.t)}</b>${t.dd?`<small>${fd(t.dd)}</small>`:''}</span><button class="rbk" data-stret="${t.id}">رجوع</button></li>`).join('')}</ul></details>`:''}`}
+ return `<div class="sadd"><input id="stin" maxlength="160" placeholder="شنو الخطوة الجاية؟"><button data-stadd="${pk}">إضافة</button></div>${undoBar(pk)}
+ <ul class="subl">${op.map(t=>`<li class="${t.st}"><button class="ck" data-sttog="${t.id}" aria-label="أنجزتها"></button><span><b>${esc(t.t)}</b>${t.st==='wait'?'<small>بانتظار رد</small>':t.st==='doing'?'<small>بدأتِ بها</small>':''}</span>${t.ret?'<em class="ret">رجعت</em>':''}<button class="pl1" data-stgo="${t.id}" aria-label="ابدئي">▶</button><button class="sdel" data-stdel="${t.id}" aria-label="حذف الخطوة">×</button></li>`).join('')||'<li class="emp">ما في خطوات بعد. أضيفي أول خطوة صغيرة.</li>'}</ul>
+ ${dn.length?`<details class="sdone" data-sec="sd-${pk}" ${OPEN['sd-'+pk]?'open':''}><summary>مكتملة (${AR(dn.length)})</summary><ul class="subl">${dn.map(t=>`<li class="done"><span class="ckd">✓</span><span><b>${esc(t.t)}</b>${t.dd?`<small>${fd(t.dd)}</small>`:''}</span><button class="rbk" data-stret="${t.id}">رجوع</button><button class="sdel" data-stdel="${t.id}" aria-label="حذف الخطوة">×</button></li>`).join('')}</ul></details>`:''}`}
 function itemPage0(){const k=todayK(),key=itKey,d=D(k),x=tdItems().find(y=>y.key===key)||{t:'',art:'badge'};
  const head=`<div class="ith">${stk(x.art,'big')}<h1>${esc(x.t||(AXP[key]||{}).n||'')}</h1>${x.ret?'<em class="ret">رجعت</em>':''}</div>`;
  if(key==='pray'){const pt=ptimes(parse(k));return head+`<ul class="prl">${PR.map((p,i)=>`<li class="${OK(d.p[i])?'done':''}"><button data-prt="${i}"><span class="ckb">${OK(d.p[i])?'✓':''}</span><b>${p}</b><small class="mono">${fmn(pt[i])}</small></button></li>`).join('')}</ul>`}
@@ -3006,8 +3032,8 @@ function itemPage0(){const k=todayK(),key=itKey,d=D(k),x=tdItems().find(y=>y.key
  if(['local','sa','sb','thesis'].includes(key)){const P=axP(key);return head+(isSent(key)?`<p class="itn">مُرسل. إذا رجعلج بتعديلات، دوسي «رجعت».</p><button class="go ghost" data-unsent="${key}">رجعت</button>`:subList(key,P.tasks)+(key!=='thesis'?`<button class="go send" data-sent="${key}">أرسلته ✓</button>`:'')+`<button class="rrow" data-pjgo="${key}"><b>تفاصيل المشروع والجاهزية</b><i>‹</i></button>`)}
  return head}
 function ntList(){const N=TD().nt,op=N.filter(x=>!x.done),dn=N.filter(x=>x.done);
- return `<div class="sadd"><input id="ntin" maxlength="160" placeholder="مثلاً: لاب VLAN على Packet Tracer"><button data-ntadd>إضافة</button></div><ul class="subl">${op.map(x=>`<li><button class="ck" data-nttog="${x.id}" aria-label="أنجزتها"></button><span><b>${esc(x.t)}</b></span>${x.ret?'<em class="ret">رجعت</em>':''}</li>`).join('')||'<li class="emp">ما في خطوات بعد.</li>'}</ul>
- ${dn.length?`<details class="sdone" data-sec="sd-nt" ${OPEN['sd-nt']?'open':''}><summary>مكتملة (${AR(dn.length)})</summary><ul class="subl">${dn.map(x=>`<li class="done"><span class="ckd">✓</span><span><b>${esc(x.t)}</b>${x.dd?`<small>${fd(x.dd)}</small>`:''}</span><button class="rbk" data-ntret="${x.id}">رجوع</button></li>`).join('')}</ul></details>`:''}`}
+ return `<div class="sadd"><input id="ntin" maxlength="160" placeholder="مثلاً: لاب VLAN على Packet Tracer"><button data-ntadd>إضافة</button></div>${undoBar('net')}<ul class="subl">${op.map(x=>`<li><button class="ck" data-nttog="${x.id}" aria-label="أنجزتها"></button><span><b>${esc(x.t)}</b></span>${x.ret?'<em class="ret">رجعت</em>':''}<button class="sdel" data-ntdel="${x.id}" aria-label="حذف الخطوة">×</button></li>`).join('')||'<li class="emp">ما في خطوات بعد.</li>'}</ul>
+ ${dn.length?`<details class="sdone" data-sec="sd-nt" ${OPEN['sd-nt']?'open':''}><summary>مكتملة (${AR(dn.length)})</summary><ul class="subl">${dn.map(x=>`<li class="done"><span class="ckd">✓</span><span><b>${esc(x.t)}</b>${x.dd?`<small>${fd(x.dd)}</small>`:''}</span><button class="rbk" data-ntret="${x.id}">رجوع</button><button class="sdel" data-ntdel="${x.id}" aria-label="حذف الخطوة">×</button></li>`).join('')}</ul></details>`:''}`}
 function roadMapPage(){const g=DV().goals.find(x=>x.key===rdKey);if(!g)return '';return `<div class="ith">${stk(rdKey==='en'?'en':'net','big')}<h1>${esc(g.n)}</h1></div>`+dvPath(g,[g])}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-it],#app [data-road],#app [data-prt],#app [data-stadd],#app [data-sttog],#app [data-stret],#app [data-stgo],#app [data-sent],#app [data-unsent],#app [data-qrundo],#app [data-ntadd],#app [data-nttog],#app [data-ntret]');if(!b)return;
  const a=b.dataset,k=todayK(),A=AX(),T0=TD();e.stopImmediatePropagation();
@@ -3718,6 +3744,18 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  if(b){e.stopImmediatePropagation();const E=EX(),k=b.dataset.abs,r=E.att[k]||(E.att[k]={});if(r.abs){delete r.abs;if(!Object.keys(r).length)delete E.att[k];flash('انشال الغياب')}else{r.abs=1;flash('انسجّل الغياب')}save();render();return}
  if(c){absSel=absSel===c.dataset.absday?null:c.dataset.absday;render();return}
  if(absSel&&e.target.closest&&e.target.closest('#app [data-v],#app [data-fut]'))absSel=null},true);
+
+// ===== v24: delete a step, with undo =====
+let delSt=null,delT=0;
+function undoBar(pk){return delSt&&delSt.pk===pk?`<div class="undob"><span>انحذفت «${esc(delSt.x.t)}»</span><button data-stundo>تراجع</button></div>`:''}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-stdel],#app [data-ntdel],#app [data-stundo]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset;
+ const inp=document.getElementById('stin')||document.getElementById('ntin'),iv=inp?inp.value:'';
+ if(a.stundo!==undefined){if(delSt){const L=delSt.pk==='net'?TD().nt:axP(delSt.pk).tasks;L.splice(Math.min(delSt.i,L.length),0,delSt.x);delSt=null;clearTimeout(delT)}}
+ else{let pk='net',L=TD().nt,id=a.ntdel;
+  if(a.stdel){id=a.stdel;const f=axFind(id);if(!f)return;if(AX().sess&&AX().sess.tid===id){flash('وكّفي الجلسة أول');return}pk=f.pk;L=axP(pk).tasks;AX().log.forEach(l=>{if(l.tid===id&&!l.pk)l.pk=pk})}
+  const i=L.findIndex(y=>y.id===id);if(i<0)return;delSt={pk,i,x:L[i]};L.splice(i,1);
+  clearTimeout(delT);delT=setTimeout(()=>{delSt=null;const u=document.querySelector('#app .undob');if(u)u.remove()},8000)}
+ save();render();const n=document.getElementById('stin')||document.getElementById('ntin');if(n)n.value=iv},true);
 
 render();
 }</script>
