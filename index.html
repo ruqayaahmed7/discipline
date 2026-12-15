@@ -775,6 +775,8 @@ html,body{overflow-x:hidden!important}
 .cal7 .ad.a-ok{background:var(--cg1)}
 .cal7 .ad.a-late{background:var(--ink);color:var(--card)}
 .cal7 .ad.a-nr{background:transparent;border:1.5px dashed var(--cg2);color:var(--cg3)}
+.cal7 .ad.a-abs{background:transparent;border:1.5px solid var(--ink)}.cal7 .ad.s-sel{outline:2px solid var(--cg3);outline-offset:1px}
+.absp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
 .cal7 .ad.a-off{background:transparent;color:var(--cg2);cursor:default}
 .cal7 .ad.a-fut{background:transparent;border:1px solid var(--line);color:var(--mute);cursor:default}
 .chgo{display:block;width:100%;margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:start}
@@ -1632,7 +1634,9 @@ function axSessHTML0(t){const ph=axPhase();if(!ph||ph.done)return '';const a=axA
  <div class="acb3"><button class="acb2" data-axpart="${t.id}">أنجزت جزءاً</button><button class="acb2" data-axnodone="${t.id}">لم أُنجز</button></div>
  <button class="acgh" data-axstop>إيقاف الجلسة</button></div>`}
 const PREP=[['c','الملابس'],['b','حقيبة العمل'],['f','طعام العمل'],['k','المفاتيح'],['a','المنبّه على '+'${W}']];
-const isWork=k=>EX().cfg.days.includes(parse(k).getDay());
+const isWork0=k=>EX().cfg.days.includes(parse(k).getDay());
+const isAbs=k=>!!((EX().att[k]||{}).abs)&&isWork0(k);
+const isWork=k=>isWork0(k)&&!isAbs(k);
 function exDep(){const c=EX().cfg,st=tmn(c.start),bus=tmn(c.bus),calc=st-(+c.cmax||60)-(+c.buf||0);return c.useBus&&bus!=null?Math.min(bus,calc):calc}
 function exWakeBy(){return exDep()-(+EX().cfg.prep||60)}
 function exLate(r){const st=tmn(EX().cfg.start);return r&&r.arr!=null?Math.max(0,r.arr-st):null}
@@ -2435,7 +2439,7 @@ function asSettings(){const A=AS(),c=EX().cfg,perm=('Notification' in window)?No
 const LOGN={start:'بدء',done:'أُنجزت مهمة',act:'أُنجزت خطوة',avoid:'لم تبدأ',snz:'تأجيل مهمة',sess:'جلسة',shown:'عُرضت',rev:'مراجعة ليلية',nresp:'رد على تذكير',nsnz:'تأجيل تذكير',nomiss:'تذكير بدون رد',partial:'إنجاز جزئي',ping:'متابعة المشرف',audit:'جرد',rest:'يوم راحة'};
 function asData(){const A=AX(),E=EX(),L=A.log.slice(-120).reverse(),ks=Object.keys(E.att).sort().reverse().slice(0,30);
  return `<div class="card"><h2>سجلاتي <small>آخر 120</small></h2><p class="note" style="text-align:start;margin:0 0 6px">كل شيء محفوظ على هذا الجهاز فقط.</p>${L.map((x,i)=>{const f=x.tid&&axFind(x.tid);return `<div class="asdl"><span><b>${fd(x.d)} ${hm(x.tm)}</b> · ${LOGN[x.type]||x.type}${f?' · '+esc(f.t.t.slice(0,40)):''}${x.min?' · '+x.min+' د':''}${x.r?' · '+esc(x.r):''}</span><button class="x" data-asdel="${A.log.length-1-i}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">لا توجد سجلات.</p>'}</div>
- <div class="card"><h2>الدوام</h2>${ks.map(k=>{const r=E.att[k];return `<div class="asdl"><span><b>${fd(k)}</b> · استيقظت ${fmn(r.wake)} · خرجت ${fmn(r.left)} · وصلت ${fmn(r.arr)}${r.missed?' · فاتني خط النقل':''}</span><button class="x" data-asdelatt="${k}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">لا يوجد.</p>'}</div>
+ <div class="card"><h2>الدوام</h2>${ks.map(k=>{const r=E.att[k];return `<div class="asdl"><span><b>${fd(k)}</b> · استيقظت ${fmn(r.wake)} · خرجت ${fmn(r.left)} · وصلت ${fmn(r.arr)}${r.missed?' · فاتني خط النقل':''}${r.abs?' · غايبة':''}</span><button class="x" data-asdelatt="${k}" aria-label="حذف">×</button></div>`}).join('')||'<p class="note">لا يوجد.</p>'}</div>
  <button class="acgh" data-v="as">رجوع للمساعد</button>`}
 app.addEventListener('click',e=>{const b=e.target.closest('button')||(e.target.dataset&&e.target.dataset.asclose!==undefined?e.target:null);if(!b)return;const a=b.dataset;let h=true;const A=AS(),k=todayK();
  if(a.asclose!==undefined){const d=asDue()[0];if(d)asSet(k,d.id,{later:1});asSheetOff=true;asOpen=false;setTimeout(()=>{asSheetOff=false},15*60000);asSkip=asRes=null}
@@ -3090,7 +3094,7 @@ function itemPage(){const k=todayK(),x=rdStations().L.find(y=>y.key===itKey)||{t
  if(itKey==='sadaqa'){const n=D(k).sq||0;return hd+(n?`<p class="itn">تصدّقتِ اليوم${n>1?' '+AR(n)+' مرات':''} ✓</p><div class="itb"><button data-rq="sadaqa">مرة ثانية</button><button data-squndo>رجوع</button></div>`:`<button class="go" data-rq="sadaqa">تصدّقت</button>`)}
  return itemPage0()+(itKey==='thesis'?dqHTML():'')}
 function ptsDay(k){const d=S.days[k]||{},o={},r=EX().att[k],lg=AX().log.filter(l=>l.d===k),G=GL();
- o.pray=(d.p||[]).filter(OK).length;o.quran=d.ps&&d.ps.q?2:(QR().part||{})[k]?1:0;o.sadaqa=(d.sq||0)>0?1:0;o.work=r&&r.arr!=null?(exLate(r)?1:2):0;
+ o.pray=(d.p||[]).filter(OK).length;o.quran=d.ps&&d.ps.q?2:(QR().part||{})[k]?1:0;o.sadaqa=(d.sq||0)>0?1:0;o.work=r&&r.arr!=null&&!isAbs(k)?(exLate(r)?1:2):0;
  o.steps=3*lg.filter(l=>l.type==='done').length;o.sent=10*lg.filter(l=>l.type==='sent').length;o.goals=G.items.filter(x=>x.f==='d'&&gOn(x,k)).length;
  o.net=2*(DV().log.filter(l=>l.d===k&&(l.t==='done'||l.t==='part')).length+TD().nt.filter(x=>x.dd===k).length);
  let t=0;for(const v in o)t+=o[v];o.total=t;return o}
@@ -3160,7 +3164,7 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  const st=(x,i)=>{const w=hp(x)?lastWin(x.key):null;return `<div class="st${(man?i===0:x.cur)?' cur':''}${x.state==='pass'?' pass':''}${hp(x)?' hasp':''}" ${ordMode?'':x.road?`data-road="${x.key}"`:`data-it="${x.key}"`} role="button" tabindex="0"><span class="sn">${AR(i+1)}</span>${stk(x.art)}<span class="stt"><b>${esc(x.t)}</b>${nxOf(x.key)?`<small class="nxl">تكملين من: ${esc(nxOf(x.key))}</small>`:`<small>${esc(subOf(x))}</small>`}${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}${x.pri||x.ret?`<span class="bdg">${x.pri?`<em class="pri">أولوية${GP[x.key]?' · صار لج '+dys(GP[x.key]):''}</em>`:''}${x.ret?'<em class="ret">رجعت</em>':''}</span>`:''}</span>${ordMode?`<span class="ordb"><button data-ordup="${x.key}" aria-label="لفوق"${i===0?' disabled':''}>▲</button><button data-orddn="${x.key}" aria-label="لجوّا"${i===op.length-1?' disabled':''}>▼</button></span>`:'<i class="chev">‹</i>'}${hp(x)?pushHTML(x.key):''}</div>`};
  const top=!op.length?'done':R.cur&&R.cur.key==='net'?'net':'papers';
  return `${qtHTML()}
- <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
+ <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${isAbs(k)?'غايبة عن الدوام':X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
  ${dayShut()?'':todayTiles()}
  ${jrRow()}
@@ -3183,7 +3187,7 @@ function lifePage0(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k)
  ${nudgeHTML(N,1)}${sdCard()}${ill('pray')}
  <section class="lsec"><h3 class="prh"><span>الصلوات${EXC().on?'':pb('pray')}</span><button class="excb${EXC().on?' on':''}" data-exc>${EXC().on?'✓ معذورة':'معذورة'}</button></h3>${EXC().on?'<p class="lnote">الصلوات ما تنحسب عليج لحد ما تطفين «معذورة».</p>':''}${pr}</section>
  ${PRI.has('quran')||PRI.has('sadaqa')?EVD:''}
- ${X.work?`<section class="lsec"><h3>الدوام${pb('work')}</h3>${[['wake','استيقظت',c.wake?fmn(tmn(c.wake)):''],['left','خرجت',fmn(exDep())],['arr','وصلت',fmn(tmn(c.start))],['back','رجعت للبيت','']].map(([id,l,ref])=>row(`data-latt="${id}"`,r[id]!=null,l,r[id]!=null?(id==='arr'&&exLate(r)?'تأخرتِ '+AR(exLate(r))+' دقيقة':'الساعة '+fmn(r[id])):ref?'الموعد '+ref:'','')).join('')}<button class="lmore" data-v="cal">سجل الدوام وتعديل الأوقات ‹</button></section>`:''}
+ ${X.work?`<section class="lsec"><h3 class="prh"><span>الدوام${pb('work')}</span><button class="excb" data-abs="${k}">غايبة اليوم</button></h3>${[['wake','استيقظت',c.wake?fmn(tmn(c.wake)):''],['left','خرجت',fmn(exDep())],['arr','وصلت',fmn(tmn(c.start))],['back','رجعت للبيت','']].map(([id,l,ref])=>row(`data-latt="${id}"`,r[id]!=null,l,r[id]!=null?(id==='arr'&&exLate(r)?'تأخرتِ '+AR(exLate(r))+' دقيقة':'الساعة '+fmn(r[id])):ref?'الموعد '+ref:'','')).join('')}<button class="lmore" data-v="cal">سجل الدوام وتعديل الأوقات ‹</button></section>`:isAbs(k)?`<section class="lsec"><h3 class="prh"><span>الدوام</span><button class="excb on" data-abs="${k}">✓ غايبة اليوم</button></h3><p class="lnote">انحسب اليوم غياب، مو تأخير. إذا ضغطتي بالغلط، اضغطي مرة ثانية.</p><button class="lmore" data-v="cal">سجل الدوام ‹</button></section>`:''}
  ${ill2(a,b)}
  ${PRI.has('quran')||PRI.has('sadaqa')?'':EVD}
  <section class="lsec"><h3>أهدافي <small>${AR(daily.filter(x=>gOn(x,k)).length)} من ${AR(daily.length)}</small></h3>${daily.map(x=>row(`data-goal="${x.id}"`,gOn(x,k),esc(x.t),x.n?esc(x.n):'','')).join('')||'<p class="lnote">ما عندج أهداف يومية بعد.</p>'}
@@ -3539,16 +3543,16 @@ function exReports(){const A=AX(),k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-
  <div class="card chc"><div class="chh"><h3>ليش تأجّلت المهام</h3><small>عدد المرات</small></div>${wy.length?hBar(wy)+'<p class="chn">السبب الأطول هو اللي تحليه أول. إذا المهمة كبيرة قسّميها، وإذا ما عندج طاقة حطيها بوقت تركيزج العالي.</p>':'<p class="chn" style="margin:0">ما تأجّلت ولا مهمة بسبب مسجّل هذا الأسبوع.</p>'}</div>
  <div class="card chc"><div class="chh"><h3>بانتظار شخص آخر</h3><small>${waits.length?AR(waits.length):''}</small></div>${waits.map(w=>`<p class="wtl">${esc(w)}</p>`).join('')||'<p class="chn" style="margin:0">ولا شي.</p>'}</div>`}
 // attendance calendar
-function attCell(k){const E=EX(),r=E.att[k],late=exLate(r),t=todayK(),f0=Object.keys(E.att).sort()[0]||t;
- const cls=!isWork(k)||AX().rest[k]?'off':k>t?'fut':!r||r.arr==null?(k<t&&k>=f0?'nr':'fut'):late>0?'late':'ok';
- return {cls:'a-'+cls,mk:cls==='late'?AR(late)+'د':cls==='ok'?'✓':cls==='nr'?'؟':'',tip:{off:'عطلة',fut:'بعده',nr:'ما مسجّل',late:'تأخرتِ '+AR(late)+' دقيقة',ok:'وصلتي بالوقت'}[cls]}}
-function exCal(){const t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+1)%7,k0=todayK(),E=EX();let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
- for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),c=attCell(k);cells+=`<div class="ad ${c.cls}${k===k0?' s-td':''}" data-tip="${esc(dayNm(k)+': '+c.tip)}"><b>${AR(d)}</b><small>${c.mk}</small></div>`}
+function attCell(k){const E=EX(),r=E.att[k],late=exLate(r),t=todayK(),f0=Object.keys(E.att).filter(x=>['wake','left','arr','back'].some(f=>E.att[x][f]!=null)).sort()[0]||t;
+ const cls=isAbs(k)&&k<=t?'abs':!isWork(k)||AX().rest[k]?'off':k>t?'fut':!r||r.arr==null?(k<t&&k>=f0?'nr':'fut'):late>0?'late':'ok';
+ return {cls:'a-'+cls,mk:cls==='abs'?'غ':cls==='late'?AR(late)+'د':cls==='ok'?'✓':cls==='nr'?'؟':'',tip:{abs:'غايبة',off:'عطلة',fut:'بعده',nr:'ما مسجّل',late:'تأخرتِ '+AR(late)+' دقيقة',ok:'وصلتي بالوقت'}[cls]}}
+function exCal(){const t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+1)%7,k0=todayK(),E=EX();let cells='',absN=0;for(let i=0;i<first;i++)cells+='<span></span>';
+ for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),c=attCell(k);if(c.cls==='a-abs')absN++;cells+=`<div class="ad ${c.cls}${k===k0?' s-td':''}${k===absSel?' s-sel':''}"${k<=k0&&isWork0(k)&&!AX().rest[k]?` data-absday="${k}"`:''} data-tip="${esc(dayNm(k)+': '+c.tip)}"><b>${AR(d)}</b><small>${c.mk}</small></div>`}
  const S30=exAttStats(30),S7=exAttStats(7),ot=x=>x.rec.length-x.lateD.length;
  const fnd=(()=>{const L=S30.rec;if(L.length<5)return '';const w=L.filter(x=>exPrepState(add(x.k,-1)).done>=PREP.length),wo=L.filter(x=>exPrepState(add(x.k,-1)).done<PREP.length);if(!w.length||!wo.length)return '';const r1=Math.round(w.filter(x=>x.late>0).length/w.length*100),r2=Math.round(wo.filter(x=>x.late>0).length/wo.length*100);
   return `<div class="card chc"><div class="chh"><h3>التجهيز بالليل يفرق؟</h3><small>نسبة أيام التأخير</small></div>${hBar([{l:'جهّزتِ كل شي',v:r1,t:AR(r1)+'٪',tip:'جهّزتِ كل شي: تأخرتِ '+AR(r1)+'٪ من الأيام'},{l:'ما جهّزتِ',v:r2,t:AR(r2)+'٪',tip:'ما جهّزتِ: تأخرتِ '+AR(r2)+'٪ من الأيام'}],{max:100,track:1})}</div>`})();
- return `<div class="card chc"><div class="chh"><h3>${MN[mo]}</h3><small>الدوام</small></div><div class="cal7 att">${WO7.map(i=>`<span class="h">${SD7[i]}</span>`).join('')}${cells}</div>
- <p class="chl"><span><i class="lk k4"></i>بالوقت</span><span><i class="lk k1"></i>متأخرة (الرقم دقائق)</span><span><i class="lk k3"></i>ما مسجّل</span></p></div>
+ return `<div class="card chc"><div class="chh"><h3>${MN[mo]}</h3><small>${absN?'الغياب: '+dysN(absN):'ماكو غياب'}</small></div><div class="cal7 att">${WO7.map(i=>`<span class="h">${SD7[i]}</span>`).join('')}${cells}</div>
+ <p class="chl"><span><i class="lk k4"></i>بالوقت</span><span><i class="lk k1"></i>متأخرة (الرقم دقائق)</span><span><i class="lk k3"></i>ما مسجّل</span><span><i class="lk k2"></i>غ = غايبة</span></p>${absPick()}</div>
  <p class="idxs">آخر ٣٠ يوم</p>
  <div class="kpis">${kpiH('وصلتي بالوقت',AR(ot(S30)),'من '+AR(S30.rec.length),'هذا الأسبوع '+AR(ot(S7))+' من '+AR(S7.rec.length))}${kpiH('دقائق التأخير',AR(S30.tot),'','هذا الأسبوع '+AR(S7.tot))}${kpiH('فاتك خط النقل',AR(S30.missed),'','هذا الأسبوع '+AR(S7.missed))}${kpiH('الاستيقاظ بالوقت',AR(S30.wakeOk),'من '+AR(S30.wkN),'المعدل '+fmn(S30.wakeAvg))}</div>${fnd}`}
 // paper page with a rubber stamp
@@ -3704,6 +3708,16 @@ function exPrepCard(k){return exPrepCard0(k).replace(/<div class="pchips">[\s\S]
 function jrRow(){const k=todayK(),w=(S.jr||[]).some(x=>x.ts&&iso(new Date(x.ts))===k);return `<button class="jrb${w?' ok':''}" data-v="jr"><span class="jri">✎</span><span class="jrt"><b>خواطري</b><small>${w?'كتبتي اليوم ✓':'شنو ببالج اليوم؟ سطر واحد يكفي'}</small></span><i>‹</i></button>`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-prepspin]');if(!b)return;e.stopImmediatePropagation();const ids=b.dataset.prepspin.split(',').filter(Boolean);if(!ids.length)return;
  const E=EX(),k=todayK(),P=E.prep[k]||(E.prep[k]={}),id=ids[Math.floor(Math.random()*ids.length)];P.spin=id;prepAnim=matchMedia('(prefers-reduced-motion: reduce)').matches?null:id;save();render();setTimeout(()=>{prepAnim=null},1500)},true);
+
+// ===== v22: absence from work, today or any past work day =====
+let absSel=null;
+const dysN=n=>n===1?'يوم واحد':n===2?'يومين':AR(n)+(n<=10?' أيام':' يوم');
+function absPick(){if(!absSel)return '<p class="chn">اضغطي على أي يوم دوام حتى تسجّلين الغياب بيه.</p>';const a=isAbs(absSel);
+ return `<div class="absp"><span><b>${dayNm(absSel)}</b> · ${attCell(absSel).tip}</span><button class="excb${a?' on':''}" data-abs="${absSel}">${a?'✓ غايبة':'كنت غايبة'}</button></div>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-abs]'),c=e.target.closest&&e.target.closest('#app [data-absday]');
+ if(b){e.stopImmediatePropagation();const E=EX(),k=b.dataset.abs,r=E.att[k]||(E.att[k]={});if(r.abs){delete r.abs;if(!Object.keys(r).length)delete E.att[k];flash('انشال الغياب')}else{r.abs=1;flash('انسجّل الغياب')}save();render();return}
+ if(c){absSel=absSel===c.dataset.absday?null:c.dataset.absday;render();return}
+ if(absSel&&e.target.closest&&e.target.closest('#app [data-v],#app [data-fut]'))absSel=null},true);
 
 render();
 }</script>
