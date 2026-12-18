@@ -777,7 +777,7 @@ html,body{overflow-x:hidden!important}
 .cal7 .ad.a-late{background:var(--ink);color:var(--card)}
 .cal7 .ad.a-nr{background:transparent;border:1.5px dashed var(--cg2);color:var(--cg3)}
 .cal7 .ad.a-abs{background:transparent;border:1.5px solid var(--ink)}.cal7 .ad.s-sel{outline:2px solid var(--cg3);outline-offset:1px}
-.absp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+.absp .excb{white-space:nowrap;flex:none}.absp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
 .cal7 .ad.a-off{background:transparent;color:var(--cg2);cursor:default}
 .cal7 .ad.a-fut{background:transparent;border:1px solid var(--line);color:var(--mute);cursor:default}
 .chgo{display:block;width:100%;margin:12px 0 0;padding:10px 0 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:start}
@@ -1180,7 +1180,11 @@ function focusCard(d){if(cur!==todayK())return '';const f=S.focus,l=focusLeft();
  return `<div class="focus"><div><b>جلسة تركيز</b><small>تايمر للورقة، ومن يخلص يرن</small></div>${[15,25,40].map(m=>`<button data-fgo="${m}">${m} د</button>`).join('')}</div>`}
 const fmtMs=l=>{const s2=Math.max(0,Math.round(l/1000));return String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};
 function focusTick(){const e=document.getElementById('ftime'),l=focusLeft();if(e&&l!=null&&l>0)e.textContent=fmtMs(l);
- if(S.focus&&S.focus.start&&l!=null&&l<=0&&!S.focus.rang){S.focus.rang=1;const d=D(todayK());d.fs=(d.fs||0)+1;d.fm=(d.fm||0)+S.focus.mins;save();alarm(true);setTimeout(()=>{if(!overdue()&&!testK)alarm(false)},6000);render()}}
+ if(S.focus&&S.focus.start&&l!=null&&l<=0&&!S.focus.rang){S.focus.rang=1;const d=D(todayK());d.fs=(d.fs||0)+1;d.fm=(d.fm||0)+S.focus.mins;save();alarm(true);setTimeout(()=>{if(!overdue()&&!testK)alarm(false)},6000);softRender()}}
+// timers never redraw while she is typing; the redraw waits until the field loses focus
+const typing=()=>{const a=document.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
+let softPend=false;function softRender(){if(typing()){softPend=true;return}softPend=false;render()}
+document.addEventListener('focusout',()=>{if(softPend)setTimeout(()=>{if(softPend&&!typing()){softPend=false;render()}},300)});
 setInterval(focusTick,1000);
 function hero(d){const dt=parse(cur),T=cur===todayK(),ms=msOf(cur),v=d.vow,prev=peek(add(cur,-1));let hd='';try{hd=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'}).format(dt)}catch(e){}
  const title=(v&&v.t)||(ms&&ms.t)||'';const nm=nextMs(cur);const acc=PUB.filter(([k])=>pst(k).st>=4).length,left=Math.max(0,diff(todayK(),DLN()));
@@ -1640,7 +1644,10 @@ const isAbs=k=>!!((EX().att[k]||{}).abs)&&isWork0(k);
 const isWork=k=>isWork0(k)&&!isAbs(k);
 function exDep(){const c=EX().cfg,st=tmn(c.start),bus=tmn(c.bus),calc=st-(+c.cmax||60)-(+c.buf||0);return c.useBus&&bus!=null?Math.min(bus,calc):calc}
 function exWakeBy(){return exDep()-(+EX().cfg.prep||60)}
-function exLate(r){const st=tmn(EX().cfg.start);return r&&r.arr!=null?Math.max(0,r.arr-st):null}
+function exLate0(r){const st=tmn(EX().cfg.start);return r&&r.arr!=null?Math.max(0,r.arr-st):null}
+function exLate(r){const l=exLate0(r);return l&&r.busl?0:l}
+// the bus has no exact minute: leaving is judged by arrival, and a late bus is not counted on her
+function exDepSt(k){const c=EX().cfg,r=EX().att[k]||{},d=exDep();if(!c.useBus)return r.left==null?null:r.left<=d+5;if(r.busl)return true;if(r.missed)return false;return r.arr==null?null:!exLate0(r)}
 function exAttBtn(k,lbl,v){return `<button class="${v!=null?'acb2 dn':'acb'}" data-exatt="${k}">${v!=null?'✓ '+lbl+' '+fmn(v):lbl}</button>`}
 function exPrepState(k){const P=EX().prep[k]||{};const items=PREP.map(([id])=>id);const done=items.filter(i=>P[i]||(i==='f'&&P.ff)).length+(P.first?1:0);return {P,done,n:items.length+1,first:P.first||''}}
 function exMorning(){const E=EX(),k=todayK(),r=E.att[k]||{},m=nowMin(),dep=exDep(),wk=tmn(E.cfg.wake),yp=exPrepState(add(k,-1));
@@ -1712,8 +1719,8 @@ function exPersonal(){const k=todayK(),d=D(k),ps=d.ps||{},E=EX(),low=exEnergy()=
  <div class="card"><h2>النوم</h2><p class="note" style="text-align:start;margin:0">${(E.bed||{})[add(k,-1)]!=null?'نمتِ أمس الساعة '+fmn(E.bed[add(k,-1)])+'.':'لم يُسجَّل نوم أمس.'} الهدف ${fmn(tmn(E.cfg.bed))}.</p></div>
  <div class="card"><h2>صدقة</h2>${row('sq','تصدّقتُ اليوم',d.sq)}</div>
  <div class="acbtns"><button class="acb2" data-v="jr">خواطري</button><button class="acb2" data-v="stats">السجل القديم</button></div>`}
-function exAttStats(n){const E=EX(),out=[];for(let j=n-1;j>=0;j--){const k=add(todayK(),-j);if(!isWork(k)||AX().rest[k])continue;const r=E.att[k];out.push({k,r,late:exLate(r)})}const rec=out.filter(x=>x.r&&x.r.arr!=null);const lateD=rec.filter(x=>x.late>0);
- const wk=out.filter(x=>x.r&&x.r.wake!=null).map(x=>x.r.wake);return {out,rec,lateD,tot:lateD.reduce((a,x)=>a+x.late,0),missed:out.filter(x=>x.r&&x.r.missed).length,wakeAvg:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,wakeOk:wk.filter(w=>w<=tmn(E.cfg.wake)).length,wkN:wk.length}}
+function exAttStats(n){const E=EX(),out=[];for(let j=n-1;j>=0;j--){const k=add(todayK(),-j);if(!isWork(k)||AX().rest[k])continue;const r=E.att[k];out.push({k,r,late:exLate(r)})}const busM=out.reduce((a,x)=>a+(x.r&&x.r.busl?exLate0(x.r)||0:0),0),rec=out.filter(x=>x.r&&x.r.arr!=null&&!(x.r.busl&&exLate0(x.r)));const lateD=rec.filter(x=>x.late>0);
+ const wk=out.filter(x=>x.r&&x.r.wake!=null).map(x=>x.r.wake);return {out,rec,lateD,busM,tot:lateD.reduce((a,x)=>a+x.late,0),missed:out.filter(x=>x.r&&x.r.missed).length,wakeAvg:wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,wakeOk:wk.filter(w=>w<=tmn(E.cfg.wake)).length,wkN:wk.length}}
 function exCal0(){const E=EX(),t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+1)%7;let cells='';for(let i=0;i<first;i++)cells+='<i></i>';
  const f0=Object.keys(E.att).sort()[0]||todayK();for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),r=E.att[k],late=exLate(r),cls=!isWork(k)?'off':AX().rest[k]?'off':k>todayK()?'fut':!r||r.arr==null?(k<todayK()&&k>=f0?'nr':'fut'):late>0?'late':'ok';cells+=`<div class="exd ${cls} ${k===todayK()?'td':''}"><b>${d}</b><small>${cls==='late'?late+'د':cls==='ok'?'✓':cls==='off'?'':cls==='nr'?'؟':''}</small></div>`}
  const S30=exAttStats(30),S7=exAttStats(7);
@@ -1969,7 +1976,7 @@ function dvRank(){const D0=DV(),t=todayK(),act=D0.goals.filter(g=>g.active&&g.ke
 function dvPick(){return dvRank()[0]||null}
 function dvToday(){const D0=DV(),t=todayK();if(!D0.today||D0.today.d!==t||!dvS(D0.today.sid)||D0.today.done){const s=dvPick();if(!D0.today||D0.today.d!==t)D0.today=s?{d:t,sid:s.id}:null;else if(D0.today.done)return D0.today;else D0.today=s?{d:t,sid:s.id}:null}return D0.today}
 function dvSelf(){const E=EX(),A=AX(),c=E.cfg,wk=tmn(c.wake),dep=exDep(),ks=[];for(let j=0;j<14&&ks.length<7;j++){const k=add(todayK(),-j);if(isWork(k)&&!A.rest[k])ks.push(k)}
- const w=ks.filter(k=>E.att[k]&&E.att[k].wake!=null&&E.att[k].wake<=wk+10).length,l=ks.filter(k=>E.att[k]&&E.att[k].left!=null&&E.att[k].left<=dep).length,pr=ks.filter(k=>{const p=(E.prep||{})[add(k,-1)];return p&&p.first}).length;
+ const w=ks.filter(k=>E.att[k]&&E.att[k].wake!=null&&E.att[k].wake<=wk+10).length,l=ks.filter(k=>exDepSt(k)===true).length,pr=ks.filter(k=>{const p=(E.prep||{})[add(k,-1)];return p&&p.first}).length;
  const [s0,e0]=weekOf(todayK()),L=A.log.filter(x=>x.d>=s0&&x.d<=e0),pl0=new Set(L.filter(x=>['shown','start'].includes(x.type)).map(x=>x.tid)).size,dn=new Set(L.filter(x=>x.type==='done').map(x=>x.tid)).size,sz=L.filter(x=>x.type==='snz'||x.type==='nsnz').length;
  const pl=Math.max(pl0,dn);return {n:ks.length,w,l,pr,pl,dn,sz}}
 let dvEv=null,dvSh=null,dvPG=null,dvStO={};
@@ -2153,7 +2160,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // ===== Discipline: clear rules + planning → execution → self-monitoring =====
 function RL(){if(!S.rl){S.rl={since:todayK()};setTimeout(save,0)}return S.rl}
 function ruleList(){const E=EX(),c=E.cfg,A=AS(),wk=tmn(c.wake),dep=exDep(),bed=tmn(c.bed),st=tmn((A.study[0]||[])[0]),se=tmn((A.study[0]||[])[1]);
- const L=[{id:'wake',sh:'الاستيقاظ',t:'الاستيقاظ الساعة '+fmn(wk),s:'أيام الدوام · يُحسب حتى '+fmn(wk+10)},{id:'dep',sh:'الخروج',t:'الخروج من البيت الساعة '+fmn(dep),s:'أيام الدوام'}];
+ const L=[{id:'wake',sh:'الاستيقاظ',t:'الاستيقاظ الساعة '+fmn(wk),s:'أيام الدوام · يُحسب حتى '+fmn(wk+10)},c.useBus?{id:'dep',sh:'الخروج',t:'الخروج ويا الخط، حوالي '+fmn(dep),s:'أيام الدوام · ينحسب حسب وصولج للدوام، مو دقيقة الخط'}:{id:'dep',sh:'الخروج',t:'الخروج من البيت الساعة '+fmn(dep),s:'أيام الدوام'}];
  if(st!=null)L.push({id:'study',sh:'البحث',t:'خطوة حقيقية في البحث بين '+fmn(st)+' و'+fmn(se),s:'كل يوم · فتح الملف وحده لا يُحسب'});
  L.push({id:'plan',sh:'تخطيط الغد',t:'تحديد أول مهمة للغد قبل النوم',s:'قبل كل يوم دوام'});
  L.push({id:'bed',sh:'النوم',t:'النوم الساعة '+fmn(bed),s:'كل يوم · يُحسب حتى '+fmn(bed+15)});
@@ -2161,7 +2168,7 @@ function ruleList(){const E=EX(),c=E.cfg,A=AS(),wk=tmn(c.wake),dep=exDep(),bed=t
 function ruleSt(id,k){const E=EX(),c=E.cfg,t=todayK();if(k>t)return 'fut';if(k<RL().since)return 'na';
  const past=k<t,m=past?1e9:nowMin(),rest=!!AX().rest[k],work=isWork(k)&&!rest,r=E.att[k]||{},bed=tmn(c.bed);
  if(id==='wake'){if(!work)return 'na';const w=tmn(c.wake);if(r.wake!=null)return r.wake<=w+10?'ok':'no';return m>w+60?'nd':'pend'}
- if(id==='dep'){if(!work)return 'na';const d=exDep();if(r.left!=null)return r.left<=d+5?'ok':'no';return m>d+30?'nd':'pend'}
+ if(id==='dep'){if(!work)return 'na';const v=exDepSt(k);if(v!=null)return v?'ok':'no';return m>(c.useBus?tmn(c.start)+120:exDep()+30)?'nd':'pend'}
  if(id==='study'){if(rest)return 'na';if(AX().log.some(l=>l.d===k&&(['act','done','partial'].includes(l.type)||(l.type==='sess'&&+l.min>=10))))return 'ok';const se=tmn((AS().study[0]||[])[1]);return m>(se!=null?se:20*60)?'no':'pend'}
  if(id==='plan'){if(!isWork(add(k,1)))return 'na';if(((E.prep||{})[k]||{}).first)return 'ok';return m>bed?'no':'pend'}
  if(id==='bed'){const B=E.bed||{},v=B[k],nx=B[add(k,1)];if(v!=null&&v>=300)return v<=bed+15?'ok':'no';if(nx!=null&&nx<300)return 'no';return past?'nd':'pend'}
@@ -2353,7 +2360,7 @@ function asQuiet(m){const Q=AS().quiet;return inRange(m,Q[0],Q[1])}
 function asPlan(k){const A=AS(),E=EX(),c=E.cfg,out=[],work=isWork(k)&&!AX().rest[k],r=E.att[k]||{},dep=exDep(),wk=tmn(c.wake),bed=tmn(c.bed),en=(E.en||{})[k];
  const add2=(id,cat,at,title,body,extra)=>{if(!A.on[cat])return;at=(A.snz[k+'|'+id]!=null)?A.snz[k+'|'+id]:at;if(asQuiet(at)&&!(A.critQuiet&&ASCRIT.includes(cat)))return;out.push(Object.assign({id,cat,at,title,body,crit:ASCRIT.includes(cat)},extra||{}))};
  if(work){if(r.wake==null){add2('wake','wake',wk,'صباح الخير يا نعسانة، قومي غسلي وجهج','الخروج '+fmn(dep)+'. سجّلي «استيقظت».');if(A.follow>0)add2('wake2','wake',wk+10,'بعدج نايمة؟','باقي '+AR(dep-wk-10)+' دقيقة على الخروج وما سجّلتي الاستيقاظ.',{fu:1})}
-  if(r.left==null){add2('prep','prep',dep-35,'جهّزي نفسج','باقي ٣٥ دقيقة على الخروج.');add2('depart','depart',dep-10,'يلا الدوام، لا تنسين جنطتج','باقي ١٠ دقايق. '+(c.useBus?'موعد خط النقل ':'موعد الخروج ')+fmn(dep)+'.')}}
+  if(r.left==null){add2('prep','prep',dep-35,'جهّزي نفسج','باقي ٣٥ دقيقة على الخروج.');add2('depart','depart',dep-10,'يلا الدوام، لا تنسين جنطتج','باقي ١٠ دقايق. '+(c.useBus?'الخط يجي حوالي ':'موعد الخروج ')+fmn(dep)+'.')}}
  const st=(A.study[0]||[])[0],stM=tmn(st),recOn=E.recOn===k;
  if(stM!=null&&!AX().rest[k]){if(!en&&!recOn)add2('energy','energy',stM,'شلون طاقتج هسه؟','شغل الليلة يتحدد حسب جوابج.');
   if(en!=='low'||true){const x=axNext();if(x&&!AX().log.some(l=>l.d===k&&l.type==='start')){const nm=A.hideTitles?'مهمة '+AXP[x.pk].n:x.t.t;add2('task','task',stM+10,en==='low'?'خطوة من ١٠ دقايق':'وقت البحث، ابدئي بأول خطوة',nm,{tid:x.t.id});if(A.follow>0&&!recOn)add2('task2','task',stM+30,'بعدج ما بديتي','ابدي ١٠ دقايق بس، أو سجّلي السبب.',{tid:x.t.id,fu:1})}}}
@@ -2525,7 +2532,7 @@ app.addEventListener('change',e=>{const t=e.target,ds=t.dataset||{},A=AS();let h
  else h=false;
  if(h){e.stopPropagation();save();render()}},true);
 async function asTest(){if(asPushOk()){try{const j=await asApi('/test',{});flash(j.ok?'أُرسل من Cloudflare. أغلقي التطبيق وانتظري':'لم يصل: '+j.status)}catch(err){flash('تعذّر التنفيذ: '+err.message)}return}try{if(!('Notification' in window)){flash('الإشعارات غير مدعومة هنا');return}if(Notification.permission!=='granted'){flash('فعّلي الإشعارات أولاً');return}const reg=await navigator.serviceWorker.ready;await reg.showNotification('تجربة من الانضباط',{body:'إذا ظهر هذا فالإذن يعمل. الإرسال والتطبيق مغلق يحتاج ربط Cloudflare.',tag:'test',data:{url:'./?r=test'}});flash('أُرسل')}catch(err){flash('تعذّر التنفيذ: '+(err&&err.message||''))}}
-function asTick(){try{const d=asDue()[0],id=d?d.id:null;if(id!==asLastDue){asLastDue=id;if(view==='day'&&!document.querySelector('.sh'))render()}}catch(e){}if(0)asUnconfirmed();try{const k=todayK(),E=EX();if(HRC().on&&E.recAuto!==k&&E.rec!==k&&hrMissed(k,nowMin())>=3&&axNext()){E.recOn=k;E.recAuto=k;save()}}catch(e){}if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))render()}
+function asTick(){try{const d=asDue()[0],id=d?d.id:null;if(id!==asLastDue){asLastDue=id;if(view==='day'&&!document.querySelector('.sh'))softRender()}}catch(e){}if(0)asUnconfirmed();try{const k=todayK(),E=EX();if(HRC().on&&E.recAuto!==k&&E.rec!==k&&hrMissed(k,nowMin())>=3&&axNext()){E.recOn=k;E.recAuto=k;save()}}catch(e){}if(asDue().length&&!document.querySelector('.asr')&&!document.querySelector('.sh'))softRender()}
 setInterval(asTick,30000);
 // ===== Push link (phase B client) =====
 const PS=()=>{try{return JSON.parse(localStorage.getItem('dpush')||'{}')||{}}catch(e){return {}}};
@@ -2724,8 +2731,8 @@ app.addEventListener('change',e=>{const t=e.target,a=t.dataset;
  else if(a.pn){(S.papers[a.pn]||(S.papers[a.pn]={})).next=t.value}else return;save()});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ni'){e.preventDefault();app.querySelector('[data-addidea]').click()}});
 let lastT=todayK(),lastH=new Date().getHours();
-function tick(){if(overdue()&&!document.querySelector('.pfo')&&!greet)render();const t=todayK(),h=new Date().getHours();const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
- if(t!==lastT){if(cur===lastT)cur=t;lastT=t;sheet=null;if(document.activeElement)document.activeElement.blur();render();flash('بدأ يوم جديد')}
+function tick(){if(overdue()&&!document.querySelector('.pfo')&&!greet)softRender();const t=todayK(),h=new Date().getHours();const busy=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+ if(t!==lastT){if(cur===lastT)cur=t;lastT=t;sheet=null;softRender();flash('بدأ يوم جديد')}
  else if(view==='day'&&h>=23&&!busy&&!sheet)render();lastH=h}
 setInterval(tick,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else{if(hiddenAt&&Date.now()-hiddenAt>5*60000){view='day';cur=todayK();render()}tick()}});
 document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('pointerdown',unlockDua,{once:true});
@@ -3116,7 +3123,7 @@ function roadPage(){const k=todayK(),X=dayCtx(),R=rdStations(),L=R.L,op=L.filter
  <section class="rsec"><h3>Follow up</h3><button class="rrow fu" data-v="fu">${stk('badge','sm')}<b>النقاط والتقرير المفصّل</b><small>اليوم ${AR(ptsDay(k).total)} نقطة</small><i>‹</i></button><button class="rrow" data-v="jr">${stk('thesis','sm')}<b>خواطري</b><i>‹</i></button><button class="rrow" data-v="set"><span class="gic">${GEARI}</span><b>الإعدادات والنسخة الاحتياطية</b><i>‹</i></button></section>
  ${pf?`<div class="puff" aria-hidden="true">${STK[pf.art]||''}${P8.map(([x,y])=>`<i style="--x:${x}px;--y:${y}px"></i>`).join('')}</div>`:''}`}
 function itemPage(){const k=todayK(),x=rdStations().L.find(y=>y.key===itKey)||{t:'',art:'badge'},hd=`<div class="ith">${stk(x.art,'big')}<h1>${esc(x.t)}</h1>${x.ret?'<em class="ret">رجعت</em>':''}</div>`;
- if(itKey==='work'){const r=EX().att[k]||{},l=exLate(r);return hd+`<div class="wkb">${[['wake','استيقظت'],['left','خرجت'],['arr','وصلت'],['back','رجعت للبيت']].map(([c,lb])=>exAttBtn(c,lb,r[c])).join('')}</div>${r.arr!=null?`<p class="itn">${l?'تأخرتِ '+AR(l)+' دقيقة':'وصلتِ بالوقت'}</p>`:''}<button class="rrow" data-v="cal"><b>سجل الدوام وتعديل الأوقات</b><i>‹</i></button>`}
+ if(itKey==='work'){const r=EX().att[k]||{},l=exLate(r);return hd+`<div class="wkb">${[['wake','استيقظت'],['left','خرجت'],['arr','وصلت'],['back','رجعت للبيت']].map(([c,lb])=>exAttBtn(c,lb,r[c])).join('')}</div>${r.arr!=null?`<p class="itn">${l?'تأخرتِ '+AR(l)+' دقيقة':exLate0(r)?'الخط تأخر، ما انحسب عليج':'وصلتِ بالوقت'}</p>`:''}<button class="rrow" data-v="cal"><b>سجل الدوام وتعديل الأوقات</b><i>‹</i></button>`}
  if(itKey==='sadaqa'){const n=D(k).sq||0;return hd+(n?`<p class="itn">تصدّقتِ اليوم${n>1?' '+AR(n)+' مرات':''} ✓</p><div class="itb"><button data-rq="sadaqa">مرة ثانية</button><button data-squndo>رجوع</button></div>`:`<button class="go" data-rq="sadaqa">تصدّقت</button>`)}
  return itemPage0()+(itKey==='thesis'?dqHTML():'')}
 function ptsDay(k){const d=S.days[k]||{},o={},r=EX().att[k],lg=AX().log.filter(l=>l.d===k),G=GL();
@@ -3213,7 +3220,7 @@ function lifePage0(){const k=todayK(),X=dayCtx(),d=D(k),m=X.m,pt=ptimes(parse(k)
  ${nudgeHTML(N,1)}${sdCard()}${ill('pray')}
  <section class="lsec"><h3 class="prh"><span>الصلوات${EXC().on?'':pb('pray')}</span><button class="excb${EXC().on?' on':''}" data-exc>${EXC().on?'✓ معذورة':'معذورة'}</button></h3>${EXC().on?'<p class="lnote">الصلوات ما تنحسب عليج لحد ما تطفين «معذورة».</p>':''}${pr}</section>
  ${PRI.has('quran')||PRI.has('sadaqa')?EVD:''}
- ${X.work?`<section class="lsec"><h3 class="prh"><span>الدوام${pb('work')}</span><button class="excb" data-abs="${k}">غايبة اليوم</button></h3>${[['wake','استيقظت',c.wake?fmn(tmn(c.wake)):''],['left','خرجت',fmn(exDep())],['arr','وصلت',fmn(tmn(c.start))],['back','رجعت للبيت','']].map(([id,l,ref])=>row(`data-latt="${id}"`,r[id]!=null,l,r[id]!=null?(id==='arr'&&exLate(r)?'تأخرتِ '+AR(exLate(r))+' دقيقة':'الساعة '+fmn(r[id])):ref?'الموعد '+ref:'','')).join('')}<button class="lmore" data-v="cal">سجل الدوام وتعديل الأوقات ‹</button></section>`:isAbs(k)?`<section class="lsec"><h3 class="prh"><span>الدوام</span><button class="excb on" data-abs="${k}">✓ غايبة اليوم</button></h3><p class="lnote">انحسب اليوم غياب، مو تأخير. إذا ضغطتي بالغلط، اضغطي مرة ثانية.</p><button class="lmore" data-v="cal">سجل الدوام ‹</button></section>`:''}
+ ${X.work?`<section class="lsec"><h3 class="prh"><span>الدوام${pb('work')}</span><button class="excb" data-abs="${k}">غايبة اليوم</button></h3>${[['wake','استيقظت',c.wake?fmn(tmn(c.wake)):''],['left','خرجت',fmn(exDep())],['arr','وصلت',fmn(tmn(c.start))],['back','رجعت للبيت','']].map(([id,l,ref])=>row(`data-latt="${id}"`,r[id]!=null,l,r[id]!=null?(id==='arr'&&exLate(r)?'تأخرتِ '+AR(exLate(r))+' دقيقة':'الساعة '+fmn(r[id])):ref?(id==='left'&&c.useBus?'الخط حوالي ':'الموعد ')+ref:'','')).join('')}${c.useBus&&r.left!=null&&(r.busl||r.left>exDep()+5||exLate0(r))?`<div class="absp" style="margin-top:0"><span>التأخير بسبب الخط؟</span>${buslB(k)}</div>`:''}<button class="lmore" data-v="cal">سجل الدوام وتعديل الأوقات ‹</button></section>`:isAbs(k)?`<section class="lsec"><h3 class="prh"><span>الدوام</span><button class="excb on" data-abs="${k}">✓ غايبة اليوم</button></h3><p class="lnote">انحسب اليوم غياب، مو تأخير. إذا ضغطتي بالغلط، اضغطي مرة ثانية.</p><button class="lmore" data-v="cal">سجل الدوام ‹</button></section>`:''}
  ${ill2(a,b)}
  ${PRI.has('quran')||PRI.has('sadaqa')?'':EVD}
  <section class="lsec"><h3>أهدافي <small>${AR(daily.filter(x=>gOn(x,k)).length)} من ${AR(daily.length)}</small></h3>${daily.map(x=>row(`data-goal="${x.id}"`,gOn(x,k),esc(x.t),x.n?esc(x.n):'','')).join('')||'<p class="lnote">ما عندج أهداف يومية بعد.</p>'}
@@ -3570,7 +3577,8 @@ function exReports(){const A=AX(),k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-
  <div class="card chc"><div class="chh"><h3>بانتظار شخص آخر</h3><small>${waits.length?AR(waits.length):''}</small></div>${waits.map(w=>`<p class="wtl">${esc(w)}</p>`).join('')||'<p class="chn" style="margin:0">ولا شي.</p>'}</div>`}
 // attendance calendar
 function attCell(k){const E=EX(),r=E.att[k],late=exLate(r),t=todayK(),f0=Object.keys(E.att).filter(x=>['wake','left','arr','back'].some(f=>E.att[x][f]!=null)).sort()[0]||t;
- const cls=isAbs(k)&&k<=t?'abs':!isWork(k)||AX().rest[k]?'off':k>t?'fut':!r||r.arr==null?(k<t&&k>=f0?'nr':'fut'):late>0?'late':'ok';
+ const cls=isAbs(k)&&k<=t?'abs':!isWork(k)||AX().rest[k]?'off':k>t?'fut':!r||r.arr==null?(k<t&&k>=f0?'nr':'fut'):late>0?'late':'ok',bl=r&&r.busl?exLate0(r):0;
+ if(cls==='ok'&&bl)return {cls:'a-ok',mk:'خ',tip:'وصلتي بعد الدوام بـ '+AR(bl)+' دقيقة، الخط تأخر'};
  return {cls:'a-'+cls,mk:cls==='abs'?'غ':cls==='late'?AR(late)+'د':cls==='ok'?'✓':cls==='nr'?'؟':'',tip:{abs:'غايبة',off:'عطلة',fut:'بعده',nr:'ما مسجّل',late:'تأخرتِ '+AR(late)+' دقيقة',ok:'وصلتي بالوقت'}[cls]}}
 function exCal(){const t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+1)%7,k0=todayK(),E=EX();let cells='',absN=0;for(let i=0;i<first;i++)cells+='<span></span>';
  for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d)),c=attCell(k);if(c.cls==='a-abs')absN++;cells+=`<div class="ad ${c.cls}${k===k0?' s-td':''}${k===absSel?' s-sel':''}"${k<=k0&&isWork0(k)&&!AX().rest[k]?` data-absday="${k}"`:''} data-tip="${esc(dayNm(k)+': '+c.tip)}"><b>${AR(d)}</b><small>${c.mk}</small></div>`}
@@ -3578,9 +3586,9 @@ function exCal(){const t=parse(todayK()),y=t.getFullYear(),mo=t.getMonth(),n=new
  const fnd=(()=>{const L=S30.rec;if(L.length<5)return '';const w=L.filter(x=>exPrepState(add(x.k,-1)).done>=PREP.length),wo=L.filter(x=>exPrepState(add(x.k,-1)).done<PREP.length);if(!w.length||!wo.length)return '';const r1=Math.round(w.filter(x=>x.late>0).length/w.length*100),r2=Math.round(wo.filter(x=>x.late>0).length/wo.length*100);
   return `<div class="card chc"><div class="chh"><h3>التجهيز بالليل يفرق؟</h3><small>نسبة أيام التأخير</small></div>${hBar([{l:'جهّزتِ كل شي',v:r1,t:AR(r1)+'٪',tip:'جهّزتِ كل شي: تأخرتِ '+AR(r1)+'٪ من الأيام'},{l:'ما جهّزتِ',v:r2,t:AR(r2)+'٪',tip:'ما جهّزتِ: تأخرتِ '+AR(r2)+'٪ من الأيام'}],{max:100,track:1})}</div>`})();
  return `<div class="card chc"><div class="chh"><h3>${MN[mo]}</h3><small>${absN?'الغياب: '+dysN(absN):'ماكو غياب'}</small></div><div class="cal7 att">${WO7.map(i=>`<span class="h">${SD7[i]}</span>`).join('')}${cells}</div>
- <p class="chl"><span><i class="lk k4"></i>بالوقت</span><span><i class="lk k1"></i>متأخرة (الرقم دقائق)</span><span><i class="lk k3"></i>ما مسجّل</span><span><i class="lk k2"></i>غ = غايبة</span></p>${absPick()}</div>
+ <p class="chl"><span><i class="lk k4"></i>بالوقت</span><span><i class="lk k1"></i>متأخرة (الرقم دقائق)</span><span><i class="lk k3"></i>ما مسجّل</span><span><i class="lk k2"></i>غ = غايبة</span><span><i class="lk k4"></i>خ = الخط تأخر</span></p>${absPick()}</div>
  <p class="idxs">آخر ٣٠ يوم</p>
- <div class="kpis">${kpiH('وصلتي بالوقت',AR(ot(S30)),'من '+AR(S30.rec.length),'هذا الأسبوع '+AR(ot(S7))+' من '+AR(S7.rec.length))}${kpiH('دقائق التأخير',AR(S30.tot),'','هذا الأسبوع '+AR(S7.tot))}${kpiH('فاتك خط النقل',AR(S30.missed),'','هذا الأسبوع '+AR(S7.missed))}${kpiH('الاستيقاظ بالوقت',AR(S30.wakeOk),'من '+AR(S30.wkN),'المعدل '+fmn(S30.wakeAvg))}</div>${fnd}`}
+ <div class="kpis">${kpiH('وصلتي بالوقت',AR(ot(S30)),'من '+AR(S30.rec.length),'هذا الأسبوع '+AR(ot(S7))+' من '+AR(S7.rec.length))}${kpiH('دقائق التأخير',AR(S30.tot),'',S30.busM?'وبسبب الخط '+AR(S30.busM):'هذا الأسبوع '+AR(S7.tot))}${kpiH('فاتك خط النقل',AR(S30.missed),'','هذا الأسبوع '+AR(S7.missed))}${kpiH('الاستيقاظ بالوقت',AR(S30.wakeOk),'من '+AR(S30.wkN),'المعدل '+fmn(S30.wakeAvg))}</div>${fnd}`}
 // paper page with a rubber stamp
 function stampSVG(t,k,fid,ov){fid=fid||'stx';const [en,ar]=ov||stampTxt(t),d=parse(k),MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],dt=d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(),sd=d.getDate()%9+1;
  return `<svg class="stmp" viewBox="0 0 240 136" role="img" aria-label="${ar}"><defs><filter id="${fid}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
@@ -3738,8 +3746,10 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 // ===== v22: absence from work, today or any past work day =====
 let absSel=null;
 const dysN=n=>n===1?'يوم واحد':n===2?'يومين':AR(n)+(n<=10?' أيام':' يوم');
+const buslB=k=>{const on=(EX().att[k]||{}).busl;return `<button class="excb${on?' on':''}" data-busl="${k}">${on?'✓ الخط تأخر':'الخط تأخر'}</button>`};
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-busl]');if(!b)return;e.stopImmediatePropagation();const r=EX().att[b.dataset.busl];if(!r)return;if(r.busl){delete r.busl;flash('انشال')}else{r.busl=1;flash('ما ينحسب التأخير عليج')}save();render()},true);
 function absPick(){if(!absSel)return '<p class="chn">اضغطي على أي يوم دوام حتى تسجّلين الغياب بيه.</p>';const a=isAbs(absSel);
- return `<div class="absp"><span><b>${dayNm(absSel)}</b> · ${attCell(absSel).tip}</span><button class="excb${a?' on':''}" data-abs="${absSel}">${a?'✓ غايبة':'كنت غايبة'}</button></div>`}
+ return `<div class="absp"><span><b>${dayNm(absSel)}</b> · ${attCell(absSel).tip}</span><button class="excb${a?' on':''}" data-abs="${absSel}">${a?'✓ غايبة':'كنت غايبة'}</button></div>${!a&&EX().cfg.useBus&&exLate0(EX().att[absSel])?`<div class="absp"><span>التأخير بسبب الخط؟</span>${buslB(absSel)}</div>`:''}`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-abs]'),c=e.target.closest&&e.target.closest('#app [data-absday]');
  if(b){e.stopImmediatePropagation();const E=EX(),k=b.dataset.abs,r=E.att[k]||(E.att[k]={});if(r.abs){delete r.abs;if(!Object.keys(r).length)delete E.att[k];flash('انشال الغياب')}else{r.abs=1;flash('انسجّل الغياب')}save();render();return}
  if(c){absSel=absSel===c.dataset.absday?null:c.dataset.absday;render();return}
