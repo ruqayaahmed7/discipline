@@ -499,6 +499,9 @@ html,body{background-color:var(--bg)!important;background-image:url("data:image/
 .mxc .two{display:flex;gap:8px}.mxc .two button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px;font:inherit;font-size:14px;font-weight:600}.mxc .two button.on{background:var(--ink);color:var(--bg)}
 .fzb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;margin:0 0 10px}.fzb b{display:block;font-size:14px}.fzb small{display:block;font-size:12px;opacity:.75;margin-top:2px}.fzb button{border:1.5px solid currentColor;background:none;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;flex:none}
 .fzp{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}.fzp p{margin:0 0 10px;font-size:13px;color:var(--mute);line-height:1.7}.fzl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.fzi{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px}.fzi i{width:16px;height:16px;border:1.5px solid var(--line);border-radius:5px;font-style:normal;font-size:11px;line-height:13px;text-align:center}.fzi.on{border-color:var(--ink)}.fzi.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fzgo{width:100%;border:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:600}
+.ech{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 10px;color:var(--ink);font:inherit}.ech svg{width:44px;height:44px;flex:none}.ech b{display:block;font-size:15px}.ech small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.echo{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 18px 14px;margin:0 0 10px;animation:echin .6s ease both}.echo q{display:block;quotes:none;font-size:17px;line-height:2.05;white-space:pre-wrap;margin:0 0 10px}.echo small{display:block;color:var(--mute);font-size:12px;margin-bottom:10px}.echo .ea{display:flex;gap:8px}.echo .ea button{flex:none;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 16px;font:inherit;font-size:13px}
+@keyframes echin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.echo{animation:none}}
 .subl{list-style:none;margin:0;padding:0}.subl li{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}.subl li>span{flex:1;min-width:0;display:flex;flex-direction:column}.subl b{font-size:15px;font-weight:600}.subl small{color:var(--mute);font-size:12px}.subl small.stage{font-size:11px}.subl small.stage.old{color:var(--ink);font-weight:600}.subl li.emp{color:var(--mute);font-size:13px;justify-content:center}
 .sdel{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:36px;height:40px;padding:0;flex:none;margin-inline-end:-6px}.undob{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14px}.undob span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undob button{border:0;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;flex:none;min-height:32px}
 .subl li.doing{border:2px solid var(--lapis)}.subl li.done b{text-decoration:line-through;color:var(--mute)}
@@ -3216,6 +3219,7 @@ function taskPage(){const k=todayK(),X=dayCtx(),R=rdTasks(),L=R.L,op=L.filter(x=
  <header class="rh"><div class="rht"><small>${TX.days[parse(k).getDay()]} ${fd(k)} · ${isAbs(k)?'غايبة عن الدوام':X.work?'يوم دوام':X.rest?'يوم راحة':'يوم عطلة'}</small><h1>اليوم</h1><p class="ayah">${VERSE}</p></div>${gearB()}</header>
  ${momHTML(moment()||{sc:top,t:top==='done'?'خلّصتِ مهام اليوم':top==='net'?'جلسة الشبكات تنتظرج':'شنو أول خطوة اليوم؟'})}
  ${dayShut()?'':todayTiles()}
+ ${echoRow()}
  ${jrRow()}
  ${nudgeHTML(R.N.filter(n=>LIFEK.includes(n.key)))}
  ${roadHead()}
@@ -3832,6 +3836,19 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
  if(a.sprp!==undefined){sprOpen=!sprOpen;render();return}
  if(a.sprk){const ks=sprKeys().slice(),i=ks.indexOf(a.sprk);if(i>=0)ks.splice(i,1);else ks.push(a.sprk);P.keys=ks;save();render();return}
  if(a.sprgo!==undefined){const ks=sprKeys();if(!P.on){if(!ks.length){flash('اختاري شي واحد على الأقل');return}S.spr={on:true,f:k,keys:ks};sprOpen=false;flash('وضع التركيز شغّال')}else{(S.sprR||(S.sprR=[])).push({f:P.f||k,t:k});S.spr={on:false,keys:ks};flash('رجع كل شي')}save();render()}},true);
+
+/* v28: echo of her own writing */
+function echoPool(){const k=todayK(),t0=parse(k).getTime();return (S.jr||[]).filter(x=>x&&x.ts&&x.t&&String(x.t).trim().length>=12&&Math.floor((t0-parse(iso(new Date(x.ts))).getTime())/864e5)>=2)}
+function echoPick(k,skip){const P=echoPool();if(!P.length)return null;const pool=P.filter(x=>x.id!==skip),L=(pool.length?pool:P),W=L.filter(x=>x.star).concat(L);let h=0;const sd=k+':'+((S.echo&&S.echo.n)||0);for(let i=0;i<sd.length;i++)h=(h*31+sd.charCodeAt(i))>>>0;return W[h%W.length].id}
+function echoRow(){try{const k=todayK();if(!S.echo||S.echo.d!==k||!(S.jr||[]).some(x=>x.id===S.echo.id)){const id=echoPick(k);if(!id){return ''}S.echo={d:k,id,open:0,n:0}}
+ const x=S.jr.find(y=>y.id===S.echo.id);if(!x)return '';
+ if(!S.echo.open)return `<button class="ech" data-echo><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="38" height="26" rx="4"/><path d="M6 14l18 13 18-13"/><circle cx="24" cy="27" r="3" fill="currentColor" stroke="none"/></svg><span><b>رسالة من كلامج</b><small>ظرف اليوم، مختوم</small></span></button>`;
+ const n=Math.floor((parse(k).getTime()-parse(iso(new Date(x.ts))).getTime())/864e5),ago=n===2?'قبل يومين':n<=10?'قبل '+AR(n)+' أيام':n<30?'قبل '+AR(n)+' يوم':n<60?'قبل شهر':'قبل '+AR(Math.round(n/30))+' شهور';
+ return `<div class="echo"><small>كتبتيها ${ago}</small><q>${esc(x.t)}</q><div class="ea"><button data-echocp>نسخ</button>${S.echo.n<1&&echoPool().length>1?'<button data-echonx>ثانية</button>':''}</div></div>`}catch(e){return ''}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-echo],#app [data-echocp],#app [data-echonx]');if(!b)return;e.stopImmediatePropagation();if(!S.echo)return;
+ if(b.dataset.echo!==undefined){S.echo.open=1;save();render();return}
+ if(b.dataset.echocp!==undefined){const x=(S.jr||[]).find(y=>y.id===S.echo.id);if(x)copyTxt(x.t);return}
+ if(b.dataset.echonx!==undefined){S.echo.n=(S.echo.n||0)+1;const id=echoPick(S.echo.d,S.echo.id);if(id)S.echo.id=id;save();render()}},true);
 render();
 }</script>
 </body></html>
