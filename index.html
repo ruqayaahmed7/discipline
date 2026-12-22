@@ -483,6 +483,20 @@ html,body{background-color:var(--bg)!important;background-image:url("data:image/
 .rbk{border:1.5px solid var(--ink);background:var(--accs);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12px;color:var(--ink);font-family:inherit;flex:none}
 .ith{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 18px;text-align:center}.ith h1{font-family:"Aref Ruqaa",serif!important;font-size:34px;font-weight:700!important;margin:0}
 .sadd{display:flex;gap:8px;margin-bottom:12px}.sadd input{flex:1;min-width:0;border:2px solid var(--ink);border-radius:14px;padding:12px;font-size:15px;background:var(--card);color:var(--ink)}.sadd button{border:2px solid var(--ink);border-radius:14px;background:var(--gold);font-weight:700;padding:0 16px;color:#2B2019;box-shadow:2px 3px 0 var(--ink);font-family:inherit}
+.bot{width:46px;height:52px;flex:none;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.bot svg{display:block;width:100%;height:100%;overflow:visible}
+.bot .eyes{transform-origin:24px 22px;transform-box:view-box}.bot.idle .eyes{animation:bblink 5.2s infinite}.bot.idle .look{animation:blook 9s infinite}
+.bot.tap{animation:bhop .45s ease}.bot.sleepy .zz{animation:bzz 2.6s infinite}
+@keyframes bblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes blook{0%,40%,100%{transform:translateX(0)}45%,60%{transform:translateX(-2.5px)}65%,80%{transform:translateX(2.5px)}}
+@keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+@keyframes bzz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(3px,-6px)}}
+@media (prefers-reduced-motion:reduce){.bot *,.bot{animation:none!important}}
+.mxr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;margin-bottom:14px}.mxr b{font-size:14px;font-weight:600}.mxr small{color:var(--mute);font-size:12px;text-align:end}.mxr .meter{grid-column:1/-1;margin:6px 0 0}
+.mxw p{margin:0 0 8px;font-size:14px;line-height:1.8}.mxw small{color:var(--mute);font-size:12px}
+.mxc .mh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.mxc .mh p{margin:0;font-size:14px;line-height:1.8}.mxc .bot{cursor:default}
+.mxc ul{list-style:none;margin:8px 0;padding:0}.mxc li{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}.mxc li:last-child{border:0}
+.mxc .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mxc .chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px}.mxc .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mxc .two{display:flex;gap:8px}.mxc .two button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px;font:inherit;font-size:14px;font-weight:600}.mxc .two button.on{background:var(--ink);color:var(--bg)}
 .subl{list-style:none;margin:0;padding:0}.subl li{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}.subl li>span{flex:1;min-width:0;display:flex;flex-direction:column}.subl b{font-size:15px;font-weight:600}.subl small{color:var(--mute);font-size:12px}.subl small.stage{font-size:11px}.subl small.stage.old{color:var(--ink);font-weight:600}.subl li.emp{color:var(--mute);font-size:13px;justify-content:center}
 .sdel{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:36px;height:40px;padding:0;flex:none;margin-inline-end:-6px}.undob{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14px}.undob span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undob button{border:0;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;flex:none;min-height:32px}
 .subl li.doing{border:2px solid var(--lapis)}.subl li.done b{text-decoration:line-through;color:var(--mute)}
@@ -1049,7 +1063,7 @@ function occCard(){const k=cur,t=occ(k),tn=tonight(k),tm=occ(add(k,1)),late=new 
  return `<div class="card occ"><h2>اليوم والليلة <small>${esc(hd)}</small></h2>${body||'<p class="note">ماكو مناسبة خاصة اليوم أو باجر</p>'}<p class="note">التاريخ الهجري حسب تقويم أم القرى، وممكن يفرق يوم عن الإعلان الرسمي بالعراق</p></div>`}
 function firstDay(){const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return d&&(d.p.some(v=>OK(v)||NO(v))||Object.keys(d.h).length||d.vow)}).sort();return ks[0]||todayK()}
 function streak(h){let k=todayK(),n=0,gap=0;const f=firstDay();if(!OK((peek(k)||{h:{}}).h[h]))k=add(k,-1);
- while(k>=f){const raw=(peek(k)||{h:{}}).h[h],v=OK(raw);if(v){n++;gap=0}else if(SV(raw)){}else{gap++;if(gap>=2)break}k=add(k,-1)}return n}
+ while(k>=f){const raw=(peek(k)||{h:{}}).h[h],v=OK(raw);if(v){n++;gap=0}else if(SV(raw)||isAbs(k)){}else{gap++;if(gap>=2)break}k=add(k,-1)}return n}
 function vowCard(d){if(cur!==todayK()||LOCK(cur))return '';const prev=peek(add(cur,-1));
  if(!d.vow)return `<div class="card vow"><h2>عهد اليوم <small>قبل أي شي ثاني</small></h2>
  <label class="f">شنو الشي الوحيد اللي لازم يصير اليوم؟</label><input id="vt" value="${esc(prev&&prev.next||'')}" placeholder="مثلاً: أصلّح جدول 3 بالورقة">
@@ -1260,7 +1274,7 @@ function monthView(){const dt=parse(cur),y=dt.getFullYear(),m=dt.getMonth(),n=ne
  <div class="card"><h2>الالتزام الكلي <small>هدفي 70% مو 100%</small></h2><div class="big">${past.length?all+'%':'—'}</div><div class="meter"><i style="width:${all}%"></i></div></div>
  <div class="card"><div class="grid"><table><tr><th class="hn">العادة</th>${ks.map(k=>{const d=parse(k);return `<th class="${d.getDay()===5?'fri':''}">${d.getDate()}<br>${DL[d.getDay()]}</th>`}).join('')}<th>%</th></tr>
  ${TR.map(([h,l])=>`<tr><td class="hn">${l}</td>${ks.map(k=>{const v=habitDone(k,h),f=parse(k).getDay()===5?' fri':'';return `<td class="c${f}${v===1?' on':v>0?' part':''}" data-cell="${k}|${h}">${v===1?'✓':v>0?Math.round(v*5):''}</td>`}).join('')}<td class="pc">${past.length?pct(past,h)+'%':''}</td></tr>`).join('')}</table></div>
- <p class="note">الصلوات: الرقم = كم صلاة · الأيام الرمادية جمعة</p></div>`}
+ <p class="note">الصلوات: الرقم = كم صلاة · الأيام الرمادية جمعة</p></div>`+monthExtra(y,m,ks,past)}
 function AITEMS(){return PR.map((p,i)=>['pr:'+i,'صلاة '+p,d=>d.p[i]]).concat(HB.filter(([k])=>k!=='side').map(([k,t])=>['h:'+k,t,d=>d.h[k]]))}
 function anaDays(n){const f=firstDay(),out=[];for(let j=n-1;j>=0;j--){const k=add(todayK(),-j);if(k>=f&&k<todayK())out.push(k)}return out}
 const hm=m=>m==null?'':(Math.floor(m/60)%24)+':'+String(m%60).padStart(2,'0');
@@ -3695,9 +3709,9 @@ function tabOf(v){if(['fu','rev','rep','cal','arc','ach','cons','gal','ltr','mon
 function nextOf(pk){const P=AX().p[pk];if(!P)return '';const op=P.tasks.filter(t=>t.st!=='done'&&t.st!=='wait'),t=op.find(x=>x.st==='doing')||op[0];if(!t)return '';const a=(t.acts||[]).find(y=>!y.done);return a?a.t:t.t}
 function subOf(x){if(!/شنو سويتي/.test(x.sub||''))return x.sub;const n=nextOf(x.key);return n?'الجاية: '+n:'ماكو خطوة جاية · ضيفي وحدة'}
 function fuPage(){const k=todayK(),ds=wkDays(k),strip=h=>h.replace(/^\s*<div class="pageh">[\s\S]*?<\/p><\/div>/,'');
- const seg=`<div class="fseg" role="tablist">${[['all','الأسبوع'],['proj','المشاريع'],['att','الدوام']].map(([v,l])=>`<button role="tab" data-fut="${v}" class="${fuTab===v?'on':''}" aria-selected="${fuTab===v}">${l}</button>`).join('')}</div>`;
- const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():fuWeek();
- return `<header class="rh"><div class="rht"><small>الأسبوع ${fd(ds[0])} – ${fd(ds[6])}</small><h1>التقرير</h1></div>${gearB()}</header>${seg}${body}
+ const seg=`<div class="fseg" role="tablist">${[['all','الأسبوع'],['proj','المشاريع'],['att','الدوام'],['month','الشهر']].map(([v,l])=>`<button role="tab" data-fut="${v}" class="${fuTab===v?'on':''}" aria-selected="${fuTab===v}">${l}</button>`).join('')}</div>`;
+ const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():fuTab==='month'?monthView():fuWeek();
+ return `<header class="rh"><div class="rht"><small>الأسبوع ${fd(ds[0])} – ${fd(ds[6])}</small><h1>التقرير</h1></div>${gearB()}</header>${seg}${fuTab==='month'?'':mxEntry()}${body}
  <div class="idxl" style="margin-top:6px"><button class="idxr arcr" data-v="arc"><span class="fi">${ICARC}</span><span class="it"><b>أرشيفي</b><small>إنجازاتي، النجوم، المحاولات، الرسائل</small></span><span class="ia">‹</span></button></div>`}
 function lifePage(){return lifePage0()+`<section class="lsec"><h3>تحضير باجر</h3>${prepSpin(todayK(),PREP)}</section><div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button></div>`}
 function setPage(){return exSettings()+`<div class="setl" style="margin-top:14px"><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`}
@@ -3768,6 +3782,44 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
   clearTimeout(delT);delT=setTimeout(()=>{delSt=null;const u=document.querySelector('#app .undob');if(u)u.remove()},8000)}
  save();render();const n=document.getElementById('stin')||document.getElementById('ntin');if(n)n.value=iv},true);
 
+
+/* v27: month page: per-habit summary, weak link, month close */
+const MBE={idle:'<g class="look"><g class="eyes"><rect x="15" y="17" width="5" height="10" rx="2.5"/><rect x="28" y="17" width="5" height="10" rx="2.5"/></g></g>',happy:'<g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24l3.5-4.5 3.5 4.5M27 24l3.5-4.5 3.5 4.5"/></g>',stern:'<path d="M14 19l7 2.5v5h-7zM34 19l-7 2.5v5h7z"/>'};
+const mxBot=md=>`<span class="bot ${md}" aria-hidden="true"><svg viewBox="0 0 48 54"><path d="M18 41h12l3 9H15z" fill="var(--accs)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="22" r="20" fill="var(--accs)" stroke="var(--ink)" stroke-width="2"/><circle cx="24" cy="22" r="15" fill="#1F1B18"/><g fill="#F4F3F0" stroke="#F4F3F0">${MBE[md]}</g></svg></span>`;
+let mcSel='';
+function mxBest(h,past){let n=0,b=0;past.forEach(k=>{const v=habitDone(k,h),raw=h==='pray'?0:(peek(k)||{h:{}}).h[h];if(v===1){n++;if(n>b)b=n}else if(SV(raw)||isAbs(k)){}else n=0});return b}
+function monthExtra(y,m,ks,past){
+ if(past.length<3)return '';
+ const TA=TR.filter(h=>h[0]!=='side'),ym=y+'-'+String(m+1).padStart(2,'0'),now=todayK(),tym=now.slice(0,7);
+ const rows=TA.map(([h,l])=>({h,l,p:pct(past,h),b:mxBest(h,past),d:past.filter(k=>habitDone(k,h)===1).length}));
+ let out='';
+ const pc=(S.mclose||{})[add(ym+'-01',-1).slice(0,7)];
+ if(pc&&pc.h&&ym<=tym){const hh=TR.find(x=>x[0]===pc.h);if(hh)out+=`<div class="card mxw"><p>من إغلاق الشهر الماضي: ${pc.do==='up'?'ارفعي':'خفّفي'} «${esc(hh[1])}» هذا الشهر.</p></div>`}
+ out+=`<div class="card"><h2>كل عادة لوحدها <small>أطول تتابع بهذا الشهر</small></h2>${rows.map(r=>`<div class="mxr"><b>${esc(r.l)}</b><small>${AR(r.d)} من ${AR(past.length)}${r.b>1?' · تتابع '+AR(r.b):''}</small><div class="meter"><i style="width:${r.p}%"></i></div></div>`).join('')}</div>`;
+ let weak=null;
+ if(past.length>=7){const c=rows.filter(r=>r.p<100).sort((a,b)=>a.p-b.p)[0];if(c){const by={};past.forEach(k=>{const w=parse(k).getDay();(by[w]=by[w]||[]).push(habitDone(k,c.h))});let wd=null,wv=2;Object.keys(by).forEach(w=>{if(by[w].length>=2){const a=by[w].reduce((x,y)=>x+y,0)/by[w].length;if(a<wv){wv=a;wd=+w}}});weak={c,wd,wv}}}
+ if(weak){const h=HO(weak.c.h),fix=h.min||'سوّيها بنسختها الأقل بس، دقيقتين تكفي';
+  out+=`<div class="card mxw"><h2>الحلقة الضعيفة</h2><p>أكثر عادة تنكسر عندج: «${esc(weak.c.l)}» (${AR(weak.c.p)}%).${weak.wd!=null&&weak.wv<0.5?' وأضعف يوم إلها: '+DN[weak.wd]+'.':''}</p><small>خطوة صغيرة: ${esc(fix)}</small></div>`}
+ const left=new Date(y,m+1,0).getDate()-parse(now).getDate();
+ if(past.length>=7&&(ym<tym||(ym===tym&&left<=2))){
+  const all=rows.length?Math.round(rows.reduce((a,r)=>a+r.p,0)/rows.length):0;
+  const wk={};past.forEach(k=>{const w=wkStart(k);(wk[w]=wk[w]||[]).push(k)});
+  let bw=null;Object.keys(wk).forEach(w=>{if(wk[w].length>=4){const a=TA.reduce((x,h)=>x+pct(wk[w],h[0]),0)/(TA.length||1);if(!bw||a>bw.a)bw={w,a}}});
+  const sv=(S.mclose||{})[ym],md=all>=70?'happy':all<40?'stern':'idle';
+  out+=`<div class="card mxc"><div class="mh">${mxBot(md)}<p>${ym<tym?'هذا الشهر انتهى.':'الشهر قرب يخلص.'} التزامج الكلي ${AR(all)}%.</p></div><ul>${bw?`<li>أفضل أسبوع: من ${AR(parse(bw.w).getDate())} إلى ${AR(parse(add(bw.w,6)).getDate())}</li>`:''}${weak?`<li>أضعف عادة: ${esc(weak.c.l)}</li>`:''}<li>أقوى عادة: ${esc(rows.slice().sort((a,b)=>b.p-a.p)[0].l)}</li></ul>
+  <label class="f" style="display:block;margin-top:10px">عادة وحدة للشهر الجاي، شنو تسوين بيها؟</label><div class="chips">${TA.map(([h,l])=>`<button data-mcsel="${h}" class="${(mcSel||(sv&&sv.h))===h?'on':''}">${esc(l)}</button>`).join('')}</div>
+  <div class="two"><button data-mcdo="up" data-ym="${ym}" class="${sv&&sv.do==='up'&&(!mcSel||mcSel===sv.h)?'on':''}">أرفعها</button><button data-mcdo="down" data-ym="${ym}" class="${sv&&sv.do==='down'&&(!mcSel||mcSel===sv.h)?'on':''}">أخففها</button></div></div>`}
+ return out}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-mcsel],#app [data-mcdo]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.mcsel){mcSel=b.dataset.mcsel;render();return}
+ const hh=mcSel||((S.mclose||{})[b.dataset.ym]||{}).h;if(!hh){flash('اختاري العادة أول');return}
+ if(!S.mclose)S.mclose={};S.mclose[b.dataset.ym]={h:hh,do:b.dataset.mcdo};mcSel='';save();render();flash('تسجّل')},true);
+
+function mxEntry(){try{const k=todayK(),t=parse(k),left=new Date(t.getFullYear(),t.getMonth()+1,0).getDate()-t.getDate(),pym=add(k.slice(0,7)+'-01',-1).slice(0,7);
+ const endNow=left<=2&&!(S.mclose||{})[k.slice(0,7)],justEnded=t.getDate()<=3&&!(S.mclose||{})[pym]&&firstDay()<k.slice(0,7)+'-01';
+ if(!endNow&&!justEnded)return '';return `<button class="acb2" data-mxgo style="width:100%;margin-bottom:8px">${endNow?'الشهر قرب يخلص: اغلقيه':'الشهر الماضي ما اتسكّر'}</button>`}catch(e){return ''}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-mxgo]');if(!b)return;e.stopImmediatePropagation();
+ const t=parse(todayK());cur=t.getDate()<=3?add(todayK().slice(0,7)+'-01',-1):todayK();fuTab='month';view='fu';window.scrollTo(0,0);render()},true);
 render();
 }</script>
 </body></html>
