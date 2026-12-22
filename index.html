@@ -497,6 +497,8 @@ html,body{background-color:var(--bg)!important;background-image:url("data:image/
 .mxc ul{list-style:none;margin:8px 0;padding:0}.mxc li{font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}.mxc li:last-child{border:0}
 .mxc .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mxc .chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px}.mxc .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mxc .two{display:flex;gap:8px}.mxc .two button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px;font:inherit;font-size:14px;font-weight:600}.mxc .two button.on{background:var(--ink);color:var(--bg)}
+.fzb{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;margin:0 0 10px}.fzb b{display:block;font-size:14px}.fzb small{display:block;font-size:12px;opacity:.75;margin-top:2px}.fzb button{border:1.5px solid currentColor;background:none;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;flex:none}
+.fzp{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}.fzp p{margin:0 0 10px;font-size:13px;color:var(--mute);line-height:1.7}.fzl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.fzi{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px}.fzi i{width:16px;height:16px;border:1.5px solid var(--line);border-radius:5px;font-style:normal;font-size:11px;line-height:13px;text-align:center}.fzi.on{border-color:var(--ink)}.fzi.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}.fzgo{width:100%;border:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px;font:inherit;font-size:15px;font-weight:600}
 .subl{list-style:none;margin:0;padding:0}.subl li{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}.subl li>span{flex:1;min-width:0;display:flex;flex-direction:column}.subl b{font-size:15px;font-weight:600}.subl small{color:var(--mute);font-size:12px}.subl small.stage{font-size:11px}.subl small.stage.old{color:var(--ink);font-weight:600}.subl li.emp{color:var(--mute);font-size:13px;justify-content:center}
 .sdel{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:36px;height:40px;padding:0;flex:none;margin-inline-end:-6px}.undob{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14px}.undob span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undob button{border:0;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;flex:none;min-height:32px}
 .subl li.doing{border:2px solid var(--lapis)}.subl li.done b{text-decoration:line-through;color:var(--mute)}
@@ -3189,7 +3191,7 @@ function decoHTML(key,s){const an=ANK[(s>>>3)%ANK.length],tr=TRKK[(s>>>6)%TRKK.l
 function ill2(a,b){return `<div class="ill2">${ill(a,'p')}${ill(b,'p')}</div>`}
 function tabOf0(v){return v==='life'||v==='cal'||v==='rcp'?'life':['set','as','data','stats','old','why','me','jr'].includes(v)?'set':'day'}
 function head5x(){if(view==='paper')return '';const t=tabOf(view),b=(v,l,ic)=>`<button data-v="${v}" class="${t===v?'on':''}" aria-label="${l}">${ic}<span>${l}</span></button>`;return `<nav class="tabs nt3">${b('day','Task',ICT)}${b('life','Lifestyle',ICL)}${b('set','الإعدادات',GEARI)}</nav>`}
-function nudgeList(keys){const k=todayK(),M=tid2pk();if(EXC().on)keys=keys.filter(x=>x!=='pray');if(SPR().on)keys=keys.filter(x=>x!=='net');return keys.map(key=>({key,art:key,ok:domDone(key,k,M),g:gapOf(key,M)})).filter(n=>n.g>=NUDGE_N).sort((a,b)=>b.g-a.g).slice(0,3)}
+function nudgeList(keys){const k=todayK(),M=tid2pk();if(EXC().on)keys=keys.filter(x=>x!=='pray');if(SPR().on){const fz=sprKeys();keys=keys.filter(x=>!fz.includes(x))}return keys.map(key=>({key,art:key,ok:domDone(key,k,M),g:gapOf(key,M)})).filter(n=>n.g>=NUDGE_N).sort((a,b)=>b.g-a.g).slice(0,3)}
 function taskKeys(){return ['thesis','local','sa','sb'].filter(pk=>pk==='thesis'||!isSent(pk)).concat('net')}
 function nudgeHTML0(N,life){return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key);return `<button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${!L&&!n.ok&&lastWin(n.key)?`<small class="ndw">آخر إنجاز: ${esc(lastWin(n.key).t)} · ${fd(lastWin(n.key).d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>`}).join('')}</section>`:''}
 function rdTasks(){const k=todayK(),T0=TD(),L=[];
@@ -3200,7 +3202,7 @@ function rdTasks(){const k=todayK(),T0=TD(),L=[];
  const eg=DV().goals.find(g=>g.key==='en');if(eg){const ids=new Set(DV().skills.filter(x=>x.g===eg.id).map(x=>x.id)),end=DV().log.some(l=>l.d===k&&(l.t==='done'||l.t==='part')&&ids.has(l.sid));L.push({key:'en',t:'الإنجليزية',art:'en',road:1,state:end?'done':'pass',sub:end?'خلّصتِ جلسة اليوم':'الطريق: '+(dvStage(eg)||'الأساس')})}
  L.forEach(x=>{if(x.state==='done')T0.seen[x.key]=k;x.ret=(x.state!=='done'&&T0.seen[x.key]===k)||T0.ret[x.key]===k});
  L.forEach(x=>{const X=S.subm&&S.subm[x.key];if(X&&X.st==='rev'&&x.state!=='done')x.sub='تعديلات مطلوبة · '+x.sub});
- const F=SPR().on?L.filter(x=>x.key==='net'||x.key==='en'):[];F.forEach(f=>L.splice(L.indexOf(f),1));
+ const F=SPR().on?L.filter(x=>sprKeys().includes(x.key)):[];F.forEach(f=>L.splice(L.indexOf(f),1));
  const N=nudgeList(taskKeys().concat(LIFEK)),pri=new Set(N.map(n=>n.key));L.forEach(x=>x.pri=pri.has(x.key)&&x.state!=='done');
  const R=L.filter(x=>x.pri).concat(L.filter(x=>!x.pri)),cur=R.find(x=>x.state==='open'&&x.doing)||R.find(x=>x.state==='open')||null;if(cur)cur.cur=1;
  return {L:R,N,cur,F}}
@@ -3386,6 +3388,7 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 
 // ===== v12: 10-minute start on nudges, submission tracker, sprint mode, defense questions, closing the day =====
 function SPR(){if(!S.spr)S.spr={on:false};return S.spr}
+function sprKeys(){return SPR().keys||['net','en']}
 function inSpr(d){const P=S.spr;if(P&&P.on&&P.f&&d>=P.f)return true;return (S.sprR||[]).some(r=>d>=r.f&&d<=r.t)}
 function nudgeHTML(N,life){if(!life&&dayShut())return '';return N.length?`<section class="nud">${N.map(n=>{const L=LIFEK.includes(n.key),lv=n.ok?'':n.g>=14?' lv3':n.g>=7?' lv2':'',w=!L&&!n.ok?lastWin(n.key):null,ten=!L&&!n.ok&&!life;
  return `<div class="ndw2${lv}"><button class="nd" ${L?'data-v="life"':`data-it="${n.key}"`}>${stk(n.art,'sm')}<span><b>${nudgeMsg(n)}</b>${w?`<small class="ndw">آخر إنجاز: ${esc(w.t)} · ${fd(w.d)}</small>`:''}<small>${n.ok?'✓ رجعتيله اليوم':life?'علّمته أولوية بالقائمة تحت':L?'تلقينه بـ Lifestyle ‹':'صعّدته أول المهام'}</small></span></button>${ten?pushHTML(n.key):''}</div>`}).join('')}</section>`:''}
@@ -3720,7 +3723,11 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 // ===== v20: reorder tasks by hand; a shorter report that says what each number means =====
 let ordMode=false;
 function ordered(op){const O=S.tord||[];return op.map((x,i)=>[x,i]).sort((a,b)=>{const ia=O.indexOf(a[0].key),ib=O.indexOf(b[0].key);return (ia<0?1000+a[1]:ia)-(ib<0?1000+b[1]:ib)}).map(p=>p[0])}
-function roadHead(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><span class="rhb"><button class="excb${ordMode?' on':''}" data-ordm>${ordMode?'✓ خلصت الترتيب':'ترتيب'}</button><button class="excb${on?' on':''}" data-spr>${on?'✓ وضع التسليم':'وضع التسليم'}</button></span></div>${on?'<p class="lnote">وضع التسليم شغّال: الشبكات والإنجليزية مجمّدة، وعدّاد الترك واكف إلهن.</p>':''}${ordMode?'<p class="lnote">حرّكي المهام بالأسهم. الترتيب ينحفظ ويبقى لحد ما تغيّريه.</p>':ghNow()}`}
+function roadHead(){const on=SPR().on;return `<div class="roadh"><h3>مهام اليوم</h3><span class="rhb"><button class="excb${ordMode?' on':''}" data-ordm>${ordMode?'✓ خلصت الترتيب':'ترتيب'}</button><button class="excb${on||sprOpen?' on':''}" data-sprp>${on?'✓ وضع التركيز':'وضع التركيز'}</button></span></div>${fzBanner()}${sprOpen?fzPanel():''}${ordMode?'<p class="lnote">حرّكي المهام بالأسهم. الترتيب ينحفظ ويبقى لحد ما تغيّريه.</p>':ghNow()}`}
+let sprOpen=false;
+function fzAll(){const R=rdTasks();return R.L.concat(R.F||[])}
+function fzBanner(){if(!SPR().on)return '';const fz=sprKeys(),nm=fzAll().filter(x=>fz.includes(x.key)).map(x=>x.t);return `<div class="fzb"><div><b>وضع التركيز شغّال</b><small>${nm.length?'مجمّد: '+esc(nm.join('، ')):'ماكو شي مجمّد'}</small></div><button data-sprgo>طفّي</button></div>`}
+function fzPanel(){const on=SPR().on,fz=sprKeys();return `<div class="fzp"><p>اختاري الي مو أولوية هسه، وبعدين شغّلي التركيز. ترجع كل شي بضغطة.</p><div class="fzl">${fzAll().map(x=>`<button class="fzi${fz.includes(x.key)?' on':''}" data-sprk="${x.key}"><i>${fz.includes(x.key)?'✓':''}</i>${esc(x.t)}</button>`).join('')}</div><button class="fzgo" data-sprgo>${on?'طفّي التركيز':'شغّلي التركيز'}</button></div>`}
 function fuWeek(){const k=todayK(),ds=wkDays(k),pds=wkDays(add(ds[0],-1)),sofar=ds.filter(d=>d<=k),st=cStart();
  const real=sofar.filter(d=>d>=st&&cDay(d)).length,realN=sofar.filter(d=>d>=st).length,realP=pds.slice(0,sofar.length).filter(d=>d>=st&&cDay(d)).length,dN=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?AR(n)+' أيام':AR(n)+' يوم';
  const W=rwAt(k),WP=rwAt(pds[0]),rp=W.n?Math.round(W.o/W.n*100):null,rpp=WP.n?Math.round(WP.o/WP.n*100):null;
@@ -3820,6 +3827,11 @@ function mxEntry(){try{const k=todayK(),t=parse(k),left=new Date(t.getFullYear()
  if(!endNow&&!justEnded)return '';return `<button class="acb2" data-mxgo style="width:100%;margin-bottom:8px">${endNow?'الشهر قرب يخلص: اغلقيه':'الشهر الماضي ما اتسكّر'}</button>`}catch(e){return ''}}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-mxgo]');if(!b)return;e.stopImmediatePropagation();
  const t=parse(todayK());cur=t.getDate()<=3?add(todayK().slice(0,7)+'-01',-1):todayK();fuTab='month';view='fu';window.scrollTo(0,0);render()},true);
+
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-sprp],#app [data-sprk],#app [data-sprgo]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset,k=todayK(),P=SPR();
+ if(a.sprp!==undefined){sprOpen=!sprOpen;render();return}
+ if(a.sprk){const ks=sprKeys().slice(),i=ks.indexOf(a.sprk);if(i>=0)ks.splice(i,1);else ks.push(a.sprk);P.keys=ks;save();render();return}
+ if(a.sprgo!==undefined){const ks=sprKeys();if(!P.on){if(!ks.length){flash('اختاري شي واحد على الأقل');return}S.spr={on:true,f:k,keys:ks};sprOpen=false;flash('وضع التركيز شغّال')}else{(S.sprR||(S.sprR=[])).push({f:P.f||k,t:k});S.spr={on:false,keys:ks};flash('رجع كل شي')}save();render()}},true);
 render();
 }</script>
 </body></html>
