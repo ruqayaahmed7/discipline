@@ -511,6 +511,14 @@ html,body{background-color:var(--bg)!important;background-image:url("data:image/
 .mk.hi .kw{top:24%!important}
 .mk .momf>svg:not(.fx):not(.scr){filter:drop-shadow(2px 0 0 var(--bg)) drop-shadow(-2px 0 0 var(--bg)) drop-shadow(0 2px 0 var(--bg)) drop-shadow(0 -2px 0 var(--bg))}
 .mk .ai{position:absolute;left:12%;right:12%;top:64px;bottom:24px;display:block}.mk.ph .momf{height:246px}.mk.ph .ai{top:84px;bottom:22px;left:22%;right:22%;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line)}.mk.ph.hi .kw{top:17%!important;font-size:68px!important}.mk.ph .kwa{bottom:-2px}.mk.ph .scr{display:none}.mk .ai img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px}.mk .ai img.bl{animation:bl 4.4s infinite}@keyframes bl{0%,86%,100%{opacity:0}90%,95%{opacity:1}}@media (prefers-reduced-motion:reduce){.mk .ai img.bl{animation:none}}
+.wyr{position:relative;width:min(100%,310px);aspect-ratio:1;margin:4px auto 10px}.wyr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.wyc{position:absolute;inset:26%;display:flex;align-items:center;justify-content:center;text-align:center;font:600 14px/1.55 Cairo;padding:6px;overflow:hidden;color:var(--ink)}
+.wgd{fill:none;stroke:var(--line);stroke-width:.7;stroke-dasharray:1.5 5}.wdk{fill:var(--accs);opacity:.55}
+.wln{fill:none;stroke:url(#wyg);stroke-width:1.2;stroke-linecap:round}.whi{fill:none;stroke:#fff;stroke-width:.7;stroke-linecap:round;opacity:.85}.wyr .wln+.whi{transform:translate(-.8px,-.8px)}.wsh{fill:none;stroke:var(--ink);stroke-width:2.2;opacity:.1;filter:url(#wyb);transform:translate(.8px,1px)}
+.wnd .wnb{fill:var(--card);stroke:var(--line);stroke-width:.9}.wnd.on .wnb{stroke:url(#wyg);stroke-width:1.2}.wng{fill:url(#wyn)}.wsp{fill:#fff;opacity:.75}.wnd text{font:600 10px Cairo;fill:var(--mute)}.wnd.on text{fill:var(--ink)}
+.wyr g.nw path[pathLength]{stroke-dasharray:1;stroke-dashoffset:1;animation:wyd 1.2s cubic-bezier(.3,.6,.2,1) forwards}.wnd.nw{animation:wyp .6s ease both}@keyframes wyd{to{stroke-dashoffset:0}}@keyframes wyp{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.wyr g.nw path[pathLength]{animation:none;stroke-dashoffset:0}.wnd.nw{animation:none}}
+.wyn{margin:6px 0 0;font:600 12px Cairo;color:var(--mute)}.wyp{margin:2px 0 0;font:500 14px/1.6 Cairo;color:var(--mute);overflow-wrap:anywhere}.wyq{margin:4px 0 8px;font:700 19px/1.5 Cairo}
+.wysol{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 2px;margin:6px 0 8px;font:500 15px/1.9 Cairo;overflow-wrap:anywhere}.wysol b{font-weight:700}
 .subl li.emp{color:var(--mute);font-size:13px;justify-content:center}
 .sdel{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:36px;height:40px;padding:0;flex:none;margin-inline-end:-6px}.undob{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 10px;font-size:14px}.undob span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.undob button{border:0;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;flex:none;min-height:32px}
 .subl li.doing{border:2px solid var(--lapis)}.subl li.done b{text-decoration:line-through;color:var(--mute)}
@@ -1206,7 +1214,7 @@ async function publish(){if(!art)return;if(document.activeElement&&/INPUT|TEXTAR
 
 const NAVI={"dv":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6\"/></svg>","rev":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","day": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>", "pj": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>", "me": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z\"/></svg>", "rep": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>"};
 const CHAP=[['plan','الخطة'],['day','اليوم'],['mon','المراجعة']];
-function parentOf(v){return {arc:'fu',cons:'day',gal:'day',ltr:'day',paper:'day',ach:'day',woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',rep:'set'}[v]||(v==='day'?null:'day')}
+function parentOf(v){return {arc:'fu',cons:'day',gal:'day',ltr:'day',paper:'day',ach:'day',woop:'day',rcp:'life',it:'day',road:'day',fu:'day',set:'day',why:'day',dv:'day',plan:'day',idx:'day',mon:'fu',pj:'it',rules:'fu',rev:'fu',hr:'fu',cal:'fu',as:'set',data:'set',stats:'set',old:'set',me:'set',jr:'day',wy5:'life',rep:'set'}[v]||(v==='day'?null:'day')}
 function backOf(v){if(['day','life','fu'].includes(v))return null;const p=navFrom[v]&&navFrom[v]!==v?navFrom[v]:parentOf(v);return p?[p,'رجوع']:null}
 function chapOf(v){const p=parentOf(v)||v;return CHAP.findIndex(c=>c[0]===p)}
 const ICO={plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
@@ -2636,8 +2644,8 @@ setTimeout(()=>{try{asSync()}catch(e){}},2000);
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.open){try{asWant=new URL(ev.data.open).searchParams.get('r')}catch(e){}asSheetOff=false;asOpen=true;render()}})}catch(e){}
 
 function applyTheme(){const r=document.documentElement;if(S.theme)r.dataset.theme=S.theme;else delete r.dataset.theme}
-function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(view==='rev'||view==='rep'){view='fu';fuTab='proj'}if(view==='cal'){view='fu';fuTab='att'}if(['stats','old','mon'].includes(view))view='fu';if(view==='idx')view='day';if(view==='me')view='life';if(view==='it'&&!itKey)view='day';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach','arc','cons','gal','ltr','paper'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','fu'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,arc:arcPage,cons:consPage,gal:galPage,ltr:ltrPage,paper:paperPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
-const PGO={arc:5.5,idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,ach:2.6,cons:2.6,gal:2.6,ltr:2.6,paper:2.6,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:7,jr:7,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
+function render(){applyTheme();const y=scrollY;if(!testK&&!camFor&&!overdue())camStop();if(['month','week'].includes(view))view='prog';if(view==='proj')view='res';if(view==='th'){AX().pv='thesis';view='pj'}if(view==='lp'){AX().pv='local';view='pj'}if(view==='sc'){AX().pv='sa';view='pj'}if(view==='pg')view='rep';if(view==='rev'||view==='rep'){view='fu';fuTab='proj'}if(view==='cal'){view='fu';fuTab='att'}if(['stats','old','mon'].includes(view))view='fu';if(view==='idx')view='day';if(view==='me')view='life';if(view==='it'&&!itKey)view='day';if(!['day','pj','cal','me','rep','jr','stats','set','old','as','data','hr','dv','rev','idx','rules','plan','mon','why','it','road','fu','life','rcp','woop','ach','arc','cons','gal','ltr','paper','wy5'].includes(view))view='day';if(lastV&&lastV!==view&&!goingBack&&!['day','life','fu'].includes(view))navFrom[view]=lastV;goingBack=false;const fo=lastV&&lastV!==view&&PGO[lastV]!=null&&PGO[view]!=null&&app.firstElementChild&&!matchMedia('(prefers-reduced-motion: reduce)').matches?{old:app.innerHTML,y:lastY,dir:PGO[view]>PGO[lastV]?1:-1}:null;app.innerHTML=head()+(backOf(view)?`<button class="bk" data-v="${backOf(view)[0]}">› ${backOf(view)[1]}</button>`:'')+({why:whyView,rules:rulesPage,plan:planPage,mon:monPage,dv:dvView,hr:hrView,as:asSettings,data:asData,day:taskPage,life:lifePage,rcp:rcpPage,woop:woopPage,ach:achPage,arc:arcPage,cons:consPage,gal:galPage,ltr:ltrPage,paper:paperPage,it:itemPage,road:roadMapPage,fu:fuPage,idx:idxView,rev:rvView,pj:exProjects,cal:()=>exCal()+exAttEdit(),me:exPersonal,rep:exReportsWrap,jr:journalView,wy5:wyView,stats:statsView,set:setPage,old:oldView})[view]()+axSheetHTML()+asRespHTML()+asMenuHTML()+axMoreHTML()+dvSheetHTML()+nowSheetHTML()+qtSheet()+rcpSheet()+playerHTML()+wipHTML()+sheetHTML()+letterHTML()+qcHTML()+pfMenuHTML()+greetHTML()+proofHTML()+refHTML();if(document.getElementById('cam'))camStart();if(!overdue())alarm(false);scrollTo(0,y);lastV=view;if(fo)flipRun(fo)}
+const PGO={arc:5.5,idx:0,plan:1,rules:1.5,pj:3,dv:2.5,day:2,life:4,rcp:4.5,woop:2.5,ach:2.6,cons:2.6,gal:2.6,ltr:2.6,paper:2.6,it:2.5,road:2.5,fu:2.5,mon:3,rev:3.5,hr:3.5,cal:3.5,me:5,set:7,jr:7,wy5:7.2,why:8};let lastV=null,lastY=0;addEventListener('scroll',()=>{lastY=scrollY},{passive:true});
 function flipClone(html,y,cls){const w=document.createElement('div');w.className='flipw '+cls;w.setAttribute('aria-hidden','true');w.innerHTML='<div class="flipp"><div class="flipi"></div></div>';const i=w.querySelector('.flipi');i.innerHTML=html;i.querySelectorAll('nav.tabs,.sh').forEach(e=>e.remove());i.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(t=>{if(t.name==='id'||t.name.startsWith('data-'))e.removeAttribute(t.name)})});w.inert=true;i.style.transform='translateY('+(-y)+'px)';document.body.appendChild(w);return w}
 function flipRun(f){document.querySelectorAll('.flipw').forEach(x=>x.remove());const ws=[];if(f.dir>0)ws.push(flipClone(f.old,f.y,'nx'));else{ws.push(flipClone(f.old,f.y,'st'));ws.push(flipClone(app.innerHTML,0,'pv'))}let done=0;const end=()=>{if(done)return;done=1;ws.forEach(w=>w.remove())};ws[ws.length-1].querySelector('.flipp').addEventListener('animationend',e=>{if(e.target.classList.contains('flipp')&&!e.pseudoElement)end()});setTimeout(end,1100)}
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lrn!==undefined){const x=D(cur),v=t.value.trim();x.lrn=v;const id='l'+cur;S.jr=S.jr.filter(y=>y.id!==id);if(v)S.jr.unshift({id,t:'تعلمت: '+v,ts:parse(cur).getTime()+20*3600000,star:0});save();flash('حُفظت')}},true);
@@ -3757,7 +3765,7 @@ const ICR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="c
 const gearB=()=>`<div class="hside"><button class="gearb" data-v="set" aria-label="الإعدادات">${GEARI}</button></div>`;
 let fuTab='all';
 function head5(){if(view==='paper')return '';const t=tabOf(view),b=(v,l,ic)=>`<button data-v="${v}" class="${t===v?'on':''}" aria-label="${l}">${ic}<span>${l}</span></button>`;return `<nav class="tabs nt3">${b('day','اليوم',ICT)}${b('life','حياتي',ICL)}${b('fu','التقرير',ICR)}</nav>`}
-function tabOf(v){if(['fu','rev','rep','cal','arc','ach','cons','gal','ltr','mon','hr','stats'].includes(v))return 'fu';if(v==='jr')return 'life';if(['set','as','data','why'].includes(v))return 'set';return tabOf0(v)}
+function tabOf(v){if(['fu','rev','rep','cal','arc','ach','cons','gal','ltr','mon','hr','stats'].includes(v))return 'fu';if(v==='jr'||v==='wy5')return 'life';if(['set','as','data','why'].includes(v))return 'set';return tabOf0(v)}
 function nextOf(pk){const P=AX().p[pk];if(!P)return '';const op=P.tasks.filter(t=>t.st!=='done'&&t.st!=='wait'),t=op.find(x=>x.st==='doing')||op[0];if(!t)return '';const a=(t.acts||[]).find(y=>!y.done);return a?a.t:t.t}
 function subOf(x){if(!/شنو سويتي/.test(x.sub||''))return x.sub;const n=nextOf(x.key);return n?'الجاية: '+n:'ماكو خطوة جاية · ضيفي وحدة'}
 function fuPage(){const k=todayK(),ds=wkDays(k),strip=h=>h.replace(/^\s*<div class="pageh">[\s\S]*?<\/p><\/div>/,'');
@@ -3765,7 +3773,7 @@ function fuPage(){const k=todayK(),ds=wkDays(k),strip=h=>h.replace(/^\s*<div cla
  const body=fuTab==='proj'?strip(exReports()):fuTab==='att'?exCal()+exAttEdit():fuTab==='month'?monthView():fuWeek();
  return `<header class="rh"><div class="rht"><small>الأسبوع ${fd(ds[0])} – ${fd(ds[6])}</small><h1>التقرير</h1></div>${gearB()}</header>${seg}${fuTab==='month'?'':mxEntry()}${body}
  <div class="idxl" style="margin-top:6px"><button class="idxr arcr" data-v="arc"><span class="fi">${ICARC}</span><span class="it"><b>أرشيفي</b><small>إنجازاتي، النجوم، المحاولات، الرسائل</small></span><span class="ia">‹</span></button></div>`}
-function lifePage(){return lifePage0()+`<section class="lsec"><h3>تحضير باجر</h3>${prepSpin(todayK(),PREP)}</section><div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button></div>`}
+function lifePage(){return lifePage0()+`<section class="lsec"><h3>تحضير باجر</h3>${prepSpin(todayK(),PREP)}</section><div class="idxl" style="margin-top:6px"><button class="idxr" data-v="jr"><span class="it"><b>خواطري</b><small>اللي تكتبيه لنفسج</small></span><span class="ia">‹</span></button><button class="idxr" data-v="wy5"><span class="it"><b>خمس ليش</b><small>حلقة من ٥ أسباب توصلج للجذر والحل</small></span><span class="ia">‹</span></button></div>`}
 function setPage(){return exSettings()+`<div class="setl" style="margin-top:14px"><button class="rrow" data-v="why">${stk('rosette','sm')}<b>ليش هيج</b><small>المصادر</small><i>‹</i></button></div>`}
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#app [data-fut]');if(!b)return;e.stopImmediatePropagation();fuTab=b.dataset.fut;render();scrollTo(0,0)},true);
 
@@ -4065,6 +4073,78 @@ function emp(t){t=String(t||'');const ws=t.trim().split(/\s+/);if(ws.length<2)re
  if(!key){let b=-1;ws.forEach(w=>{const c=emc(w);if(c.length>=4&&!EMS.has(c)&&c.length>b){b=c.length;key=c}})}
  if(!key)return esc(t);let used=0;
  return ws.map(w=>{const c=emc(w);if(!used&&c===key){used=1;return `<b class="emk">${esc(w)}</b>`}return `<span class="ems">${esc(w)}</span>`}).join(' ')+(/\s$/.test(t)?' ':'')}
+/* ---- خمس ليش: حلقة ٥ أسباب، والحل يطلع من جواب آخر سبب ---- */
+const WY=()=>(S.wyd=S.wyd&&typeof S.wyd==='object'&&Array.isArray(S.wyd.c)?S.wyd:{p:'',c:[],done:0});
+let wyAnim=0;
+const wyNorm=t=>String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\w\s]/g,'').replace(/\s+/g,' ').trim();
+const WYR=[
+ {k:/خوف|خايف|خايفه|قلق|توتر|ارتباك|رهبه|فشل|خجل|ما اكدر|مو كفو|ما اقدر/,
+  w:'يصير عندي خوف أو توتر قبل ما أبدأ',a:'أفتح الشغلة وأشتغل عليها خمس دقايق فقط، بدون ما أحكم على الناتج، وأكتب بعدها أسوأ شي ممكن يصير وشلون أتصرف وياه'},
+ {k:/نوم|سهر|نعس|نعسان|تعب|ارهاق|ارق|مرتاح/,
+  w:'يقرب وقت نومي المحدد',a:'أحط التلفون خارج الغرفة وأطفي النور بنفس الوقت كل ليلة، مو أقرر بالمزاج'},
+ {k:/تلفون|موبايل|هاتف|تصفح|سكرول|ريلز|انستا|تيك|يوتيوب|شاشه|سوشل|اشعار/,
+  w:'أكون قريبة من التلفون وأنا أريد أشتغل',a:'أبعده عن مكاني، وأقفل إشعاراته، وأفتحه بعد ما أخلص جلسة محددة'},
+ {k:/ما اعرف|ما ادري|مدري|مو واضح|غير واضح|ضايع|تشتت|ما عندي خطه|ما احدد|ما اعرف شنو/,
+  w:'ما أعرف من وين أبدأ',a:'أكتب أول خطوة بجملة وحدة أقدر أخلصها بعشر دقايق، وأبدأ بيها قبل أي شي ثاني'},
+ {k:/كثير|زحمه|ضغط|مهام|مشغول|ما يكفي|ما يكفون|كلشي/,
+  w:'تتجمع عندي أكثر من شغلة وحدة',a:'أختار شغلة وحدة وأكتب الباقي بقائمة تأجيل صريحة، وما أرجع أفتحها إلا بعد ما أخلص الأولى'},
+ {k:/ملل|كسل|ضوج|ضايج|ثقيل|ما احب|ما اريد|مزاج|حماس|ما ارتاح/,
+  w:'تبين الشغلة ثقيلة أو ممله',a:'أبدأ بأقل جهد ممكن لدقيقتين، وبعدها أقرر أكمل لو لا، وغالباً أكمل'},
+ {k:/كامل|مثالي|ما يعجبني|مو زين|احسن|اعيد|اعدل/,
+  w:'أريدها تطلع كاملة من أول مرة',a:'أخلي المسودة الأولى ناقصة بقصد، وأحدد وقت منفصل للتحسين بعدين'},
+ {k:/وقت|متاخر|تاخير|ما الحك|مزحوم|الساعه/,
+  w:'ما يكون لها وقت ثابت بيومي',a:'أحجز لها موعد بنفس الساعة كل يوم وأتعامل وياه مثل موعد رسمي، وما أنقله إلا بسبب'}];
+function wySolve(p,c){
+ let hit=null,from=c.length-1;
+ for(let i=c.length-1;i>=0&&!hit;i--){const n=wyNorm(c[i]);const r=WYR.find(x=>x.k.test(n));if(r){hit=r;from=i}}
+ const root=c[c.length-1];
+ if(hit)return {w:hit.w,a:hit.a,from,root,gen:0};
+ return {w:'يصير «'+root+'»',a:'أحدد متى بالضبط يصير هذا، وأحط فعل واحد صغير (دقيقتين أو أقل) قبل هاي اللحظة مباشرة',from:c.length-1,root,gen:1}}
+function wyRing(n,done,p){
+ const R=112,C=150,pt=(a,r)=>{const t=a*Math.PI/180;return [C+r*Math.cos(t),C+r*Math.sin(t)]};
+ const ang=i=>-90+72*i;
+ const arc=(i,j)=>{const g=7,[x1,y1]=pt(ang(i)+g,R),[x2,y2]=pt(ang(j)-g,R);return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+ const arcs=[];for(let i=1;i<n;i++)arcs.push([i,arc(i-1,i)]);if(done)arcs.push([5,arc(4,5)]);
+ const last=wyAnim?arcs.length-1:-1;
+ const ln=arcs.map(([i,d],k)=>`<g class="${k===last?'nw':''}"><path d="${d}" pathLength="1" class="wsh"/><path d="${d}" pathLength="1" class="wln"/><path d="${d}" pathLength="1" class="whi"/></g>`).join('');
+ const nodes=[0,1,2,3,4].map(i=>{const [x,y]=pt(ang(i),R),on=i<n;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="wnd${on?' on':''}${wyAnim&&i===n-1?' nw':''}"><circle r="12" class="wnb"/>${on?'<circle r="12" class="wng"/><ellipse cx="-4.2" cy="-7.2" rx="3" ry="1" transform="rotate(-38)" class="wsp"/>':''}<text y="3.6" text-anchor="middle">${AR(i+1)}</text></g>`}).join('');
+ const t=String(p||'');const txt=t.length>64?t.slice(0,62)+'…':t;
+ return `<div class="wyr"><svg viewBox="0 0 300 300" aria-hidden="true"><defs>
+ <linearGradient id="wyg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ink)" stop-opacity=".8"/><stop offset=".5" style="stop-color:var(--ink)" stop-opacity=".2"/><stop offset="1" style="stop-color:var(--ink)" stop-opacity=".65"/></linearGradient>
+ <radialGradient id="wyn" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="wyc" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="wyb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".7"/></filter></defs>
+ <circle cx="150" cy="150" r="${R}" class="wgd"/>
+ <circle cx="150" cy="150" r="66" class="wdk"/><circle cx="150" cy="150" r="66" fill="url(#wyc)"/><path d="M104 132A50 50 0 0 1 142 103" class="whi" style="stroke-width:1.1;opacity:.45"/>
+ ${ln}${nodes}</svg><div class="wyc">${txt?esc(txt):'؟'}</div></div>`}
+function wyView(){
+ const d=WY(),n=d.c.length;const hist=(S.wy||[]);
+ let body='';
+ if(!d.p){body=`<p class="wyq">شنو المشكلة اللي تعيدين بيها نفسج؟</p><textarea id="wyi" rows="2" placeholder="مثلاً: ما أخلص بحثي بالوقت"></textarea><div class="shf"><button class="go" data-wystart>ابدئي</button></div><p class="note" style="text-align:start">اكتبيها جملة وحدة، مشكلة تصير فعلاً مو شي تتوقعينه.</p>`}
+ else if(!d.done){body=`<p class="wyn">السبب ${AR(n+1)} من ٥</p><p class="wyp">${esc(n?d.c[n-1]:d.p)}</p><p class="wyq">ليش؟</p><textarea id="wyi" rows="2" placeholder="${n===4?'هذا آخر سبب، اكتبيه بصدق':'اكتبي السبب مو العذر'}"></textarea><div class="shf"><button data-wyback>${n?'رجّعي خطوة':'غيّري المشكلة'}</button><button class="go" data-wynext>${n===4?'كمّلي الحلقة':'التالي'}</button></div>`}
+ else{const s=wySolve(d.p,d.c);
+  body=`<p class="wyn">الجذر</p><p class="wyp" style="font-size:16px;color:var(--ink)">${esc(s.root)}</p><p class="wyn" style="margin-top:14px">الحل اللي طلع</p><div class="wysol"><b>إذا</b> ${esc(s.w)}، <b>فـ</b> ${esc(s.a)}.</div>${s.gen?'<p class="note" style="text-align:start">ما لقيت بجوابج نمط أعرفه، فهذا حل عام مبني على جملتج. إذا ما يناسب، ارجعي واكتبي السبب بكلمات أوضح.</p>':s.from<d.c.length-1?`<p class="note" style="text-align:start">بنيته من السبب ${AR(s.from+1)} لأن آخر سبب ما فيه كلمة أقدر أبني عليها.</p>`:''}<p class="note" style="text-align:start">اختبار الجذر: لو انحل «${esc(s.root)}»، هل راحت «${esc(d.p)}»؟ إذا الجواب لا، ارجعي واكتبي سبب ثاني.</p><div class="shf"><button data-wyback>رجّعي خطوة</button><button class="go" data-wynew>مشكلة جديدة</button></div>`}
+ return `<div class="card">${wyRing(n,d.done,d.p)}${body}</div>${hist.length?`<div class="card"><h2>حلقاتي القديمة</h2>${hist.map(h=>{const s=h.s||wySolve(h.p,h.c);return `<div class="idea"><span>${esc(h.p)}<br><small>الجذر: ${esc(h.c[h.c.length-1])}</small><br><small>إذا ${esc(s.w)}، فـ ${esc(s.a)}</small></span><div class="sort"><button data-wydel="${h.id}">✕</button></div></div>`}).join('')}</div>`:''}`}
+function wyGo(){wyAnim=1;render();setTimeout(()=>{const t=document.getElementById('wyi');if(t)t.focus({preventScroll:true})},60)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-wystart],[data-wynext],[data-wyback],[data-wynew],[data-wydel]');if(!b)return;
+ e.stopPropagation();e.preventDefault();const d=WY(),ti=document.getElementById('wyi'),v=ti?ti.value.trim():'';
+ if(b.hasAttribute('data-wystart')){if(v.length<4){flash('اكتبي المشكلة بجملة');return}d.p=v;d.c=[];d.done=0;save();wyGo()}
+ else if(b.hasAttribute('data-wynext')){
+  if(v.length<3){flash('اكتبي السبب أول');return}
+  const prev=d.c.length?d.c[d.c.length-1]:d.p;
+  if(wyNorm(v)===wyNorm(prev)){flash('هذا نفس السابق، انزلي أعمق');return}
+  d.c.push(v);if(d.c.length===5){d.done=1;S.wy=S.wy||[];S.wy.unshift({id:'w'+Date.now().toString(36),ts:Date.now(),p:d.p,c:d.c.slice(),s:wySolve(d.p,d.c)})}
+  save();wyGo()}
+ else if(b.hasAttribute('data-wyback')){
+  if(d.done){d.done=0;if(S.wy&&S.wy[0]&&S.wy[0].p===d.p)S.wy.shift();d.c.pop()}
+  else if(d.c.length)d.c.pop();else d.p='';
+  save();wyAnim=0;render();setTimeout(()=>{const t=document.getElementById('wyi');if(t)t.focus({preventScroll:true})},60)}
+ else if(b.hasAttribute('data-wynew')){S.wyd={p:'',c:[],done:0};save();wyAnim=0;render()}
+ else if(b.hasAttribute('data-wydel')){S.wy=(S.wy||[]).filter(x=>x.id!==b.getAttribute('data-wydel'));save();wyAnim=0;render()}
+},true);
+const jrRow0=jrRow;jrRow=function(){const k=todayK(),w=(S.wy||[]).some(x=>x.ts&&iso(new Date(x.ts))===k),d=S.wyd&&S.wyd.p&&!S.wyd.done;return jrRow0()+`<button class="jrb${w?' ok':''}" data-v="wy5"><span class="jri">◌</span><span class="jrt"><b>خمس ليش</b><small>${d?'عندج حلقة ما كملت':w?'كملتي حلقة اليوم ✓':'شي يتكرر؟ فكّيه بخمس أسباب'}</small></span><i>‹</i></button>`};
 render();
 }</script>
 </body></html>
