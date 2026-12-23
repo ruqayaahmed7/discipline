@@ -4077,6 +4077,7 @@ function emp(t){t=String(t||'');const ws=t.trim().split(/\s+/);if(ws.length<2)re
 const WY=()=>(S.wyd=S.wyd&&typeof S.wyd==='object'&&Array.isArray(S.wyd.c)?S.wyd:{p:'',c:[],done:0});
 let wyAnim=0;
 const wyNorm=t=>String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\w\s]/g,'').replace(/\s+/g,' ').trim();
+const wyDK=t=>{const n=wyNorm(t).replace(/\s/g,'');return n.length<=14&&/^(ما?ا?عرف|ما?ادري|مدري|ماعرف|لااعرف|لاادري|مادري|ماعندي|ماكو|لاشي|مايهم|مااعرف)/.test(n)};
 const WYR=[
  {k:/خوف|خايف|خايفه|قلق|توتر|ارتباك|رهبه|فشل|خجل|ما اكدر|مو كفو|ما اقدر/,
   w:'يصير عندي خوف أو توتر قبل ما أبدأ',a:'أفتح الشغلة وأشتغل عليها خمس دقايق فقط، بدون ما أحكم على الناتج، وأكتب بعدها أسوأ شي ممكن يصير وشلون أتصرف وياه'},
@@ -4084,7 +4085,7 @@ const WYR=[
   w:'يقرب وقت نومي المحدد',a:'أحط التلفون خارج الغرفة وأطفي النور بنفس الوقت كل ليلة، مو أقرر بالمزاج'},
  {k:/تلفون|موبايل|هاتف|تصفح|سكرول|ريلز|انستا|تيك|يوتيوب|شاشه|سوشل|اشعار/,
   w:'أكون قريبة من التلفون وأنا أريد أشتغل',a:'أبعده عن مكاني، وأقفل إشعاراته، وأفتحه بعد ما أخلص جلسة محددة'},
- {k:/ما اعرف|ما ادري|مدري|مو واضح|غير واضح|ضايع|تشتت|ما عندي خطه|ما احدد|ما اعرف شنو/,
+ {k:/ما ?ا?عرف|ما ?ادري|مدري|مو واضح|غير واضح|ضايع|تشتت|ما عندي خطه|ما احدد/,
   w:'ما أعرف من وين أبدأ',a:'أكتب أول خطوة بجملة وحدة أقدر أخلصها بعشر دقايق، وأبدأ بيها قبل أي شي ثاني'},
  {k:/كثير|زحمه|ضغط|مهام|مشغول|ما يكفي|ما يكفون|كلشي/,
   w:'تتجمع عندي أكثر من شغلة وحدة',a:'أختار شغلة وحدة وأكتب الباقي بقائمة تأجيل صريحة، وما أرجع أفتحها إلا بعد ما أخلص الأولى'},
@@ -4095,9 +4096,7 @@ const WYR=[
  {k:/وقت|متاخر|تاخير|ما الحك|مزحوم|الساعه/,
   w:'ما يكون لها وقت ثابت بيومي',a:'أحجز لها موعد بنفس الساعة كل يوم وأتعامل وياه مثل موعد رسمي، وما أنقله إلا بسبب'}];
 function wySolve(p,c){
- let hit=null,from=c.length-1;
- for(let i=c.length-1;i>=0&&!hit;i--){const n=wyNorm(c[i]);const r=WYR.find(x=>x.k.test(n));if(r){hit=r;from=i}}
- const root=c[c.length-1];
+ const root=c[c.length-1],hit=WYR.find(x=>x.k.test(wyNorm(root))),from=c.length-1;
  if(hit)return {w:hit.w,a:hit.a,from,root,gen:0};
  return {w:'يصير «'+root+'»',a:'أحدد متى بالضبط يصير هذا، وأحط فعل واحد صغير (دقيقتين أو أقل) قبل هاي اللحظة مباشرة',from:c.length-1,root,gen:1}}
 function wyRing(n,done,p){
@@ -4123,9 +4122,10 @@ function wyView(){
  let body='';
  if(!d.p){body=`<p class="wyq">شنو المشكلة اللي تعيدين بيها نفسج؟</p><textarea id="wyi" rows="2" placeholder="مثلاً: ما أخلص بحثي بالوقت"></textarea><div class="shf"><button class="go" data-wystart>ابدئي</button></div><p class="note" style="text-align:start">اكتبيها جملة وحدة، مشكلة تصير فعلاً مو شي تتوقعينه.</p>`}
  else if(!d.done){body=`<p class="wyn">السبب ${AR(n+1)} من ٥</p><p class="wyp">${esc(n?d.c[n-1]:d.p)}</p><p class="wyq">ليش؟</p><textarea id="wyi" rows="2" placeholder="${n===4?'هذا آخر سبب، اكتبيه بصدق':'اكتبي السبب مو العذر'}"></textarea><div class="shf"><button data-wyback>${n?'رجّعي خطوة':'غيّري المشكلة'}</button><button class="go" data-wynext>${n===4?'كمّلي الحلقة':'التالي'}</button></div>`}
+ else if(wyDK(d.c[d.c.length-1])){body=`<p class="wyn">الجذر</p><p class="wyp" style="font-size:16px;color:var(--ink)">${esc(d.c[d.c.length-1])}</p><p class="note" style="text-align:start">«ما أعرف» مو سبب، فما أقدر أطلع منه حل. ارجعي خطوة واكتبي أقرب تخمين، حتى لو مو متأكدة، مثلاً شنو اللي يصير فعلاً بهاي اللحظة.</p><div class="shf"><button class="go" data-wyback>رجّعي خطوة</button></div>`}
  else{const s=wySolve(d.p,d.c);
   body=`<p class="wyn">الجذر</p><p class="wyp" style="font-size:16px;color:var(--ink)">${esc(s.root)}</p><p class="wyn" style="margin-top:14px">الحل اللي طلع</p><div class="wysol"><b>إذا</b> ${esc(s.w)}، <b>فـ</b> ${esc(s.a)}.</div>${s.gen?'<p class="note" style="text-align:start">ما لقيت بجوابج نمط أعرفه، فهذا حل عام مبني على جملتج. إذا ما يناسب، ارجعي واكتبي السبب بكلمات أوضح.</p>':s.from<d.c.length-1?`<p class="note" style="text-align:start">بنيته من السبب ${AR(s.from+1)} لأن آخر سبب ما فيه كلمة أقدر أبني عليها.</p>`:''}<p class="note" style="text-align:start">اختبار الجذر: لو انحل «${esc(s.root)}»، هل راحت «${esc(d.p)}»؟ إذا الجواب لا، ارجعي واكتبي سبب ثاني.</p><div class="shf"><button data-wyback>رجّعي خطوة</button><button class="go" data-wynew>مشكلة جديدة</button></div>`}
- return `<div class="card">${wyRing(n,d.done,d.p)}${body}</div>${hist.length?`<div class="card"><h2>حلقاتي القديمة</h2>${hist.map(h=>{const s=h.s||wySolve(h.p,h.c);return `<div class="idea"><span>${esc(h.p)}<br><small>الجذر: ${esc(h.c[h.c.length-1])}</small><br><small>إذا ${esc(s.w)}، فـ ${esc(s.a)}</small></span><div class="sort"><button data-wydel="${h.id}">✕</button></div></div>`}).join('')}</div>`:''}`}
+ return `<div class="card">${wyRing(n,d.done,d.p)}${body}</div>${hist.length?`<div class="card"><h2>حلقاتي القديمة</h2>${hist.map(h=>{if(wyDK(h.c[h.c.length-1]))return `<div class="idea"><span>${esc(h.p)}<br><small>الجذر: ${esc(h.c[h.c.length-1])}</small><br><small>ما اكتملت، آخر سبب مو واضح</small></span><div class="sort"><button data-wydel="${h.id}">✕</button></div></div>`;const s=wySolve(h.p,h.c);return `<div class="idea"><span>${esc(h.p)}<br><small>الجذر: ${esc(h.c[h.c.length-1])}</small><br><small>إذا ${esc(s.w)}، فـ ${esc(s.a)}</small></span><div class="sort"><button data-wydel="${h.id}">✕</button></div></div>`}).join('')}</div>`:''}`}
 function wyGo(){wyAnim=1;render();setTimeout(()=>{const t=document.getElementById('wyi');if(t)t.focus({preventScroll:true})},60)}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-wystart],[data-wynext],[data-wyback],[data-wynew],[data-wydel]');if(!b)return;
@@ -4133,6 +4133,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-wystart')){if(v.length<4){flash('اكتبي المشكلة بجملة');return}d.p=v;d.c=[];d.done=0;save();wyGo()}
  else if(b.hasAttribute('data-wynext')){
   if(v.length<3){flash('اكتبي السبب أول');return}
+  if(wyDK(v)){flash('ما أعرف مو سبب، اكتبي أقرب تخمين');return}
   const prev=d.c.length?d.c[d.c.length-1]:d.p;
   if(wyNorm(v)===wyNorm(prev)){flash('هذا نفس السابق، انزلي أعمق');return}
   d.c.push(v);if(d.c.length===5){d.done=1;S.wy=S.wy||[];S.wy.unshift({id:'w'+Date.now().toString(36),ts:Date.now(),p:d.p,c:d.c.slice(),s:wySolve(d.p,d.c)})}
